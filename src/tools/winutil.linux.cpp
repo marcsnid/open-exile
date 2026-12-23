@@ -94,6 +94,12 @@ std::string get_os_version() {
 void _makeFrontWindow(ui::Window& win) {
 }
 
+void _makeFrontWindowAbove(ui::Window& win, ui::Window& prev) {
+}
+
+void _makeKeyWindow(ui::Window& win) {
+}
+
 void _setWindowFloating(ui::Window& win, bool floating) {
 	// Code adapted from <http://stackoverflow.com/a/16235920>
 	auto display = XOpenDisplay(NULL);
