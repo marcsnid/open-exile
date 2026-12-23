@@ -12,7 +12,6 @@
 #include <utility>
 
 #include <ui/Graphics/Shape.hpp>
-#include <boost/math/constants/constants.hpp>
 
 namespace boe {
 namespace gfx {

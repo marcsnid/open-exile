@@ -1,41 +1,122 @@
-name: CI
+name: ci
 
 on:
   push:
-    branches: [ master, marcsnid/update_for_modern ]
+    branches: [main]
+    tags: ["v*"]
   pull_request:
-    branches: [ master ]
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-latest, ubuntu-latest ]
-    runs-on: ${{ matrix.os }}
-
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: brew install cmake ninja sdl3 sdl3_image sdl3_ttf zlib
-
-      - name: Install dependencies (Linux)
-        if: runner.os == 'Linux'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build zlib1g-dev libx11-dev
-          # SDL3 packages are not available on all runners yet. If they are
-          # missing, build SDL3/SDL3_image/SDL3_ttf from source here.
-
+          sudo apt-get install -y \
+            cmake \
+            ninja-build \
+            pkg-config \
+            build-essential \
+            zlib1g-dev \
+            libpng-dev \
+            libfreetype-dev \
+            libharfbuzz-dev \
+            libx11-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxfixes-dev \
+            libxss-dev \
+            libxtst-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            wayland-protocols \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev \
+            libasound2-dev \
+            libpulse-dev \
+            libpipewire-0.3-dev \
+            libjack-jackd2-dev \
+            libsndio-dev \
+            libdrm-dev \
+            libgbm-dev \
+            libudev-dev \
+            libdbus-1-dev \
+            libibus-1.0-dev
+      - name: Install SDL3
+        run: .github/scripts/install-sdl3.sh "$RUNNER_TEMP/sdl3"
       - name: Configure
-        run: cmake --preset default
-
+        run: cmake --preset default -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/sdl3"
       - name: Build
         run: cmake --build --preset default -- -j4
-
       - name: Test
         run: ctest --preset default --output-on-failure
+
+  test-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake \
+            ninja-build \
+            pkg-config \
+            build-essential \
+            zlib1g-dev \
+            libpng-dev \
+            libfreetype-dev \
+            libharfbuzz-dev \
+            libx11-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libxcursor-dev \
+            libxi-dev \
+            libxfixes-dev \
+            libxss-dev \
+            libxtst-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            wayland-protocols \
+            libegl1-mesa-dev \
+            libgles2-mesa-dev \
+            libasound2-dev \
+            libpulse-dev \
+            libpipewire-0.3-dev \
+            libjack-jackd2-dev \
+            libsndio-dev \
+            libdrm-dev \
+            libgbm-dev \
+            libudev-dev \
+            libdbus-1-dev \
+            libibus-1.0-dev
+      - name: Install SDL3
+        run: .github/scripts/install-sdl3.sh "$RUNNER_TEMP/sdl3"
+      - name: Configure
+        run: cmake --preset release -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/sdl3"
+      - name: Build
+        run: cmake --build --preset release -- -j4
+      - name: Test
+        run: ctest --test-dir build/cmake --output-on-failure
+
+  audit:
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@349feacd90023a148735a5b92b3096cc47e6e9f8 # v2.8.1
+    with:
+      scan-args: |-
+        --include-git-root
+        -r
+        ./
+      runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
