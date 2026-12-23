@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "dialogxml/dialogs/dialog.hpp"
+class cDialog;
 
 extern void showError(std::string str1, std::string str2, cDialog* parent = nullptr);
 
@@ -116,7 +116,7 @@ void _setWindowFloating(ui::Window& win, bool floating) {
 		memset(&xclient, 0, sizeof(xclient));
 		
 		xclient.type = ClientMessage;
-		xclient.window = win.getSystemHandle(); // GDK_WINDOW_XID(window);
+		xclient.window = reinterpret_cast<Window>(win.getSystemHandle()); // GDK_WINDOW_XID(window);
 		xclient.message_type = wmNetWmState; //gdk_x11_get_xatom_by_name_for_display( display, "_NET_WM_STATE" );
 		xclient.format = 32;
 		xclient.data.l[0] = floating ? 1 : 0;
@@ -125,7 +125,7 @@ void _setWindowFloating(ui::Window& win, bool floating) {
 		xclient.data.l[3] = 0;
 		xclient.data.l[4] = 0;
 		XSendEvent(display,
-			win.getSystemHandle(), // !! DefaultRootWindow( display ) !!!
+			reinterpret_cast<Window>(win.getSystemHandle()), // !! DefaultRootWindow( display ) !!!
 			False,
 			SubstructureRedirectMask | SubstructureNotifyMask,
 			(XEvent *)&xclient
