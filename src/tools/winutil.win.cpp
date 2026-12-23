@@ -150,6 +150,20 @@ void _makeFrontWindow(ui::Window& win) {
 	BringWindowToTop(win_handle);
 }
 
+void _makeFrontWindowAbove(ui::Window& win, ui::Window& prev) {
+	HWND win_handle = static_cast<HWND>(win.getSystemHandle());
+	HWND prev_handle = static_cast<HWND>(prev.getSystemHandle());
+	// Place win immediately above prev in z-order without activating it.
+	HWND above_prev = GetWindow(prev_handle, GW_HWNDPREV);
+	SetWindowPos(win_handle, above_prev, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+}
+
+void _makeKeyWindow(ui::Window& win) {
+	HWND win_handle = static_cast<HWND>(win.getSystemHandle());
+	SetForegroundWindow(win_handle);
+	SetFocus(win_handle);
+}
+
 void _setWindowFloating(ui::Window& win, bool floating) {
 	HWND win_handle = static_cast<HWND>(win.getSystemHandle());
 	UINT flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
