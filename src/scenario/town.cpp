@@ -19,6 +19,8 @@
 #include "fileio/fileio.hpp"
 #include "utility.hpp"
 
+#include "town_import.tpp"
+
 void cTown::import_legacy(legacy::town_record_type& old){
 	town_chop_time = old.town_chop_time;
 	town_chop_key = old.town_chop_key;
@@ -323,3 +325,8 @@ void town_set_advanced(size_t which, cTown& town, cScenario& scenario, const tow
 	if(details.store_item_rect) scenario.store_item_rects[which] = *details.store_item_rect;
 	else scenario.store_item_rects.erase(which);
 }
+
+// Emit external definitions so every caller links, even when the optimizer internalizes implicit instantiations elsewhere.
+template void cTown::import_legacy<legacy::big_tr_type>(legacy::big_tr_type&, int);
+template void cTown::import_legacy<legacy::ave_tr_type>(legacy::ave_tr_type&, int);
+template void cTown::import_legacy<legacy::tiny_tr_type>(legacy::tiny_tr_type&, int);

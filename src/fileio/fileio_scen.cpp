@@ -30,10 +30,6 @@
 #include "fileio/resmgr/res_image.hpp"
 #include "fileio/resmgr/res_sound.hpp"
 
-// Because the full template definition needs to be visible in this file
-// Also, for some reason, it's not found in the include paths, so use a relative path
-#include "../scenario/town_import.tpp"
-
 bool cur_scen_is_mac = true;
 extern cCustomGraphics spec_scen_g;
 extern fs::path tempDir, scenDir, progDir;
