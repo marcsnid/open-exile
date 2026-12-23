@@ -9,6 +9,8 @@ fi
 install_prefix=$1
 build_root="${RUNNER_TEMP:-/tmp}/open-exile-sdl3-build"
 mkdir -p "$install_prefix" "$build_root"
+# Keep builds under build/: a sibling source-name prefix breaks CMake 4.5
+# source_group TREE checks, while SDL's sdl_source_group uses string prefixes.
 
 fetch_source() {
     repo=$1
@@ -73,7 +75,7 @@ fetch_source SDL_image release-3.4.8 SDL_image
 fetch_source SDL_ttf release-3.2.2 SDL_ttf
 
 # Static libraries and vendored dependencies avoid host package-manager differences.
-build_and_install "$build_root/SDL" "$build_root/SDL-build" \
+build_and_install "$build_root/SDL" "$build_root/build/SDL" \
     -DBUILD_SHARED_LIBS=OFF \
     -DSDL_SHARED=OFF \
     -DSDL_STATIC=ON \
@@ -83,7 +85,7 @@ build_and_install "$build_root/SDL" "$build_root/SDL-build" \
     -DSDL_INSTALL_TESTS=OFF \
     -DSDL_INSTALL_DOCS=OFF
 
-build_and_install "$build_root/SDL_image" "$build_root/SDL_image-build" \
+build_and_install "$build_root/SDL_image" "$build_root/build/SDL_image" \
     -DBUILD_SHARED_LIBS=OFF \
     -DSDLIMAGE_SAMPLES=OFF \
     -DSDLIMAGE_TESTS=OFF \
@@ -97,7 +99,7 @@ build_and_install "$build_root/SDL_image" "$build_root/SDL_image-build" \
     -DSDLIMAGE_SVG=ON \
     -DSDLIMAGE_JPG=ON
 
-build_and_install "$build_root/SDL_ttf" "$build_root/SDL_ttf-build" \
+build_and_install "$build_root/SDL_ttf" "$build_root/build/SDL_ttf" \
     -DBUILD_SHARED_LIBS=OFF \
     -DSDLTTF_SAMPLES=OFF \
     -DSDLTTF_INSTALL_MAN=OFF \
