@@ -11,6 +11,7 @@
 // Include this last because some #defines in the Windows headers cause compile errors in my headers.
 // Fortunately they're on symbols not used in this file, so this should work.
 #include <windows.h>
+#undef FILE_OPEN
 
 // This is the index of each menu on the menubar
 enum {
@@ -50,7 +51,7 @@ void setMenuCommand(HMENU& menu, int i, eMenu cmd) {
 }
 
 void init_menubar() {
-	HWND winHandle = display().native_handle();
+	HWND winHandle = static_cast<HWND>(display().native_handle());
 	if(winHandle == NULL) return;
 	if(menuHandle == NULL)
 		menuHandle = LoadMenu(GetModuleHandle(NULL), MAKEINTRESOURCE(IDR_MENU1));
@@ -116,7 +117,7 @@ void menu_activate() {
 		for(int i = 1; i < GetMenuItemCount(file_menu) - 1; i++)
 			EnableMenuItem(file_menu, i, MF_BYPOSITION | MF_ENABLED);
 	}
-	DrawMenuBar(display().native_handle());
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 #include "cursors.hpp"

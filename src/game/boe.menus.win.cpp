@@ -65,7 +65,7 @@ void setMenuCommand(HMENU& menu, int i, eMenu cmd) {
 }
 
 void init_menubar() {
-	HWND winHandle = display().native_handle();
+	HWND winHandle = static_cast<HWND>(display().native_handle());
 	if(winHandle == NULL) return;
 	if(menuHandle == NULL)
 		menuHandle = LoadMenu(GetModuleHandle(NULL), MAKEINTRESOURCE(IDC_BLADESOFEXILE));
@@ -156,7 +156,7 @@ void adjust_monst_menu() {
 			AppendMenuA(monst_menu, MF_STRING | MF_ENABLED, 1000 + i, monst_name.c_str());
 		}
 	}
-	DrawMenuBar(display().native_handle());
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 void init_spell_menus() {
@@ -261,19 +261,19 @@ void menu_activate() {
 		EnableMenuItem(file_menu, IDM_FILE_SAVE, MF_ENABLED | MF_BYCOMMAND);
 		EnableMenuItem(file_menu, IDM_FILE_SAVE_AS, MF_ENABLED | MF_BYCOMMAND);
 	}
-	DrawMenuBar(display().native_handle());
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 void hideMenuBar() {
 	if(menuHandle == NULL) return;
-	SetMenu(display().native_handle(), NULL);
-	DrawMenuBar(display().native_handle());
+	SetMenu(static_cast<HWND>(display().native_handle()), NULL);
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 void showMenuBar() {
 	if(menuHandle == NULL) return;
-	SetMenu(display().native_handle(), menuHandle);
-	DrawMenuBar(display().native_handle());
+	SetMenu(static_cast<HWND>(display().native_handle()), menuHandle);
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 #include "cursors.hpp"

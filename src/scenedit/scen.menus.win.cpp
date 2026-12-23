@@ -14,6 +14,7 @@
 // Fortunately they're on symbols not used in this file, so this should work.
 #include <windows.h>
 #undef HELP_INDEX // Except this one.
+#undef FILE_OPEN
 
 // This is the index of each menu on the menubar
 enum {
@@ -55,7 +56,7 @@ void setMenuCommand(HMENU& menu, int i, eMenu cmd) {
 }
 
 void init_menubar() {
-	HWND winHandle = display().native_handle();
+	HWND winHandle = static_cast<HWND>(display().native_handle());
 	if(winHandle == NULL) return;
 	if(menuHandle == NULL)
 		menuHandle = LoadMenu(GetModuleHandle(NULL), MAKEINTRESOURCE(IDR_MENU1));
@@ -186,7 +187,7 @@ void shut_down_menus(short mode) {
 			EnableMenuItem(out_menu, i, MF_GRAYED | MF_BYPOSITION);
 		}
 	}
-	DrawMenuBar(display().native_handle());
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 void update_edit_menu() {
@@ -208,7 +209,7 @@ void update_edit_menu() {
 		ModifyMenuA(edit_menu, IDM_EDIT_REDO, MF_BYCOMMAND, IDM_EDIT_REDO, title.c_str());
 		EnableMenuItem(edit_menu, IDM_EDIT_REDO, MF_BYCOMMAND | MF_ENABLED);
 	}
-	DrawMenuBar(display().native_handle());
+	DrawMenuBar(static_cast<HWND>(display().native_handle()));
 }
 
 #include "cursors.hpp"

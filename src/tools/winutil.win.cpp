@@ -146,12 +146,12 @@ std::string get_os_version() {
 }
 
 void _makeFrontWindow(ui::Window& win) {
-	HWND win_handle = win.getSystemHandle();
+	HWND win_handle = static_cast<HWND>(win.getSystemHandle());
 	BringWindowToTop(win_handle);
 }
 
 void _setWindowFloating(ui::Window& win, bool floating) {
-	HWND win_handle = win.getSystemHandle();
+	HWND win_handle = static_cast<HWND>(win.getSystemHandle());
 	UINT flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
 	HWND newPos = floating ? HWND_TOPMOST : HWND_BOTTOM;
 	// The flags param specifies that these 0's are ignored.
@@ -163,7 +163,7 @@ void init_fileio() {
 	memset(&base_dlg, 0, sizeof(OPENFILENAMEA));
 	// Common values
 	base_dlg.lStructSize = sizeof(OPENFILENAMEA);
-	base_dlg.hwndOwner = display().native_handle();
+	base_dlg.hwndOwner = static_cast<HWND>(display().native_handle());
 	base_dlg.nFilterIndex = 1;
 	base_dlg.Flags = OFN_DONTADDTORECENT | OFN_ENABLESIZING | OFN_EXPLORER | OFN_HIDEREADONLY | OFN_NOCHANGEDIR;
 	getParty = getScen = getRsrc = putParty = putScen = putRsrc = base_dlg;
@@ -296,7 +296,7 @@ fs::path nav_put_rsrc(std::initializer_list<std::string> extensions, fs::path de
 
 void set_clipboard(std::string text) {
 	if(text.empty()) return;
-	if(!OpenClipboard(display().native_handle())) return;
+	if(!OpenClipboard(static_cast<HWND>(display().native_handle()))) return;
 	HGLOBAL hData = (char*) GlobalAlloc(GMEM_MOVEABLE, text.length() + 1);
 	char* data = (char*)GlobalLock(hData);
 	std::copy(text.c_str(), text.c_str() + text.length(), data);
@@ -351,7 +351,7 @@ void set_clipboard_img(ui::Image& img) {
 	info->bV5BlueMask  = 0x00ff0000;
 	info->bV5AlphaMask = 0xff000000;
 	std::copy_n(img.getPixelsPtr(), pxSize, reinterpret_cast<ui::Uint8*>(info + 1));
-	if(!OpenClipboard(display().native_handle())) {
+	if(!OpenClipboard(static_cast<HWND>(display().native_handle()))) {
 		printErr("Error opening clipboard");
 		GlobalFree(data);
 		return;
@@ -437,20 +437,20 @@ void ModalSession::pumpEvents() {
 
 ModalSession::ModalSession(ui::Window& win, ui::Window& p) : parent(&p) {
 	session = win.getSystemHandle();
-	EnableWindow(parent->getSystemHandle(), false);
+	EnableWindow(static_cast<HWND>(parent->getSystemHandle()), false);
 }
 
 ModalSession::~ModalSession() {
 	HWND win_handle = (HWND)session;
-	EnableWindow(parent->getSystemHandle(), true);
+	EnableWindow(static_cast<HWND>(parent->getSystemHandle()), true);
 	makeFrontWindow(*parent);
-	RedrawWindow(parent->getSystemHandle(), NULL, NULL, RDW_NOCHILDREN | RDW_UPDATENOW);
+	RedrawWindow(static_cast<HWND>(parent->getSystemHandle()), NULL, NULL, RDW_NOCHILDREN | RDW_UPDATENOW);
 }
 
 int getMenubarHeight() {
 	MENUBARINFO info;
 	info.cbSize = sizeof(MENUBARINFO);
-	if(GetMenuBarInfo(display().native_handle(), OBJID_MENU, 0, &info)) {
+	if(GetMenuBarInfo(static_cast<HWND>(display().native_handle()), OBJID_MENU, 0, &info)) {
 		return info.rcBar.bottom - info.rcBar.top;
 	} else {
 		return GetSystemMetrics(SM_CYMENU);

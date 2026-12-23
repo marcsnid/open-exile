@@ -9,6 +9,11 @@
 #ifndef BoE_scen_menus_h
 #define BoE_scen_menus_h
 
+// Needed for MinGW builds for some reason
+#ifdef FILE_OPEN
+#undef FILE_OPEN
+#endif
+
 void init_menubar();
 void shut_down_menus(short mode);
 void update_edit_menu();
