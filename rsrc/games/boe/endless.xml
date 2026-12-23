@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!--
+  Blades of Exile's Endless-mode rules.
+
+  The generator itself has no game-specific constants. This file decides how a
+  BoE world feels: how much of it is sea, how high the hills and mountains are,
+  how wide rivers are, how often towns and caves appear, and what they are
+  called. Another game profile (Exile, Enchantasy, ...) can ship its own
+  games/<id>/endless.xml and change any of it without touching the engine.
+
+  Palette roles are matched against the *template scenario's* terrain names,
+  case-insensitively, because terrain ids differ from scenario to scenario in
+  BoE. A role can also pin an explicit id with id="N" for a scenario that wants
+  to override the family match.
+-->
+<endless>
+    <world scale="64" roughness="0.30" octaves="3" smoothing="2"
+           warp-scale="48" warp-amount="16" tree-threshold="0.72" tree-scale="8"
+           mountain-fraction="0.29" hill-fraction="0.15" water-fraction="0.02"
+           sea="0.20" shore="0.25" hills="0.56" mountains="0.70"
+           forest-moisture="0.62"/>
+    <rivers enabled="true" width="0.006" min-elevation="0.20" max-elevation="0.55" channels="1"/>
+    <poison moisture="0.78" chance="0.25"/>
+    <towns chance="0.18" size="32" margin="4" block="8" building-min="4" building-max="7"
+           npcs-min="3" npcs-max="7" shops="3" items-min="1" items-max="3"/>
+    <features underground="true" stairs="0.55" secrets="0.10" vistas="0.16" wander-groups="4"/>
+
+    <names>
+        <town-prefix>Ash</town-prefix>
+        <town-prefix>Black</town-prefix>
+        <town-prefix>Briar</town-prefix>
+        <town-prefix>Cold</town-prefix>
+        <town-prefix>Dun</town-prefix>
+        <town-prefix>East</town-prefix>
+        <town-prefix>Fair</town-prefix>
+        <town-prefix>Grey</town-prefix>
+        <town-prefix>High</town-prefix>
+        <town-prefix>Iron</town-prefix>
+        <town-prefix>Kings</town-prefix>
+        <town-prefix>Lake</town-prefix>
+        <town-prefix>Low</town-prefix>
+        <town-prefix>Mill</town-prefix>
+        <town-prefix>Moss</town-prefix>
+        <town-prefix>North</town-prefix>
+        <town-prefix>Old</town-prefix>
+        <town-prefix>Pine</town-prefix>
+        <town-prefix>Red</town-prefix>
+        <town-prefix>Rook</town-prefix>
+        <town-prefix>Salt</town-prefix>
+        <town-prefix>Silver</town-prefix>
+        <town-prefix>South</town-prefix>
+        <town-prefix>Stone</town-prefix>
+        <town-prefix>Thorn</town-prefix>
+        <town-prefix>West</town-prefix>
+        <town-prefix>White</town-prefix>
+        <town-prefix>Wolf</town-prefix>
+        <town-suffix>ford</town-suffix>
+        <town-suffix>haven</town-suffix>
+        <town-suffix>hold</town-suffix>
+        <town-suffix>keep</town-suffix>
+        <town-suffix>mere</town-suffix>
+        <town-suffix>moor</town-suffix>
+        <town-suffix>rest</town-suffix>
+        <town-suffix>run</town-suffix>
+        <town-suffix>shire</town-suffix>
+        <town-suffix>stead</town-suffix>
+        <town-suffix>ton</town-suffix>
+        <town-suffix>vale</town-suffix>
+        <town-suffix>watch</town-suffix>
+        <town-suffix>wick</town-suffix>
+        <town-suffix>wood</town-suffix>
+        <town-suffix>bridge</town-suffix>
+        <town-suffix>gate</town-suffix>
+        <town-suffix>fall</town-suffix>
+
+        <vista><![CDATA[You climb to a high place. The land falls away beneath you in folds of green and grey, and for a moment the whole world seems very small and very old.]]></vista>
+        <vista><![CDATA[From this ridge you can see for miles. A river glints below, and far off a thin thread of smoke marks a town you have not visited yet.]]></vista>
+        <vista><![CDATA[The wind is cold up here. Below, the country is spread out like a map, and you cannot help wondering what lies beyond the next line of hills.]]></vista>
+        <vista><![CDATA[A weathered stone stands at the summit, worn smooth by centuries of rain. Someone has scratched a few words into it, but they are long past reading.]]></vista>
+
+        <secret><![CDATA[You find a narrow crack in the rock, just wide enough to squeeze through. Inside, the air is cold and smells of old earth. There is nothing here now, but someone once lived here.]]></secret>
+        <secret><![CDATA[Behind a curtain of roots you find a small hollow. A few bones, a rusted knife, and a child's wooden horse are arranged with care, as if someone meant to come back.]]></secret>
+        <secret><![CDATA[The ground gives way under your foot and you stumble into a shallow pit. At the bottom, half buried, is a stone with a spiral carved into it. It is warm to the touch.]]></secret>
+        <secret><![CDATA[A ring of standing stones stands in a clearing that should not be here. The birds are silent. In the centre, the grass is pressed flat in a circle, as though something danced there.]]></secret>
+        <secret><![CDATA[You discover a cave mouth that is not on any map. Strange pale moss grows inside, and the walls are covered with handprints in red ochre. You do not stay long.]]></secret>
+
+        <region>The Broken Coast</region>
+        <region>The Green Marches</region>
+        <region>The Grey Downs</region>
+        <region>The Old Kingdom</region>
+        <region>The Salt Flats</region>
+        <region>The Thornwood</region>
+        <region>The Iron Hills</region>
+        <region>The Long Vale</region>
+    </names>
+
+    <palette>
+        <role name="grass" match="grass,crops"/>
+        <role name="shore" match="small island,beach,sand,shore"/>
+        <role name="forest" match="tree,shrubbery,mushrooms"/>
+        <role name="hills" match="hills"/>
+        <role name="mountains" match="mountain,boulder,fortress,glowing wall"/>
+        <role name="deep-water" match="water"/>
+        <role name="shallow-water" match="water"/>
+        <role name="river" match="water"/>
+        <role name="ground" match="grass,crops"/>
+        <role name="street" match="walkway,road,city,town"/>
+        <role name="floor" match="floor,marble floor"/>
+        <role name="wall" match="wall,basalt,adobe,fortress"/>
+        <role name="tree" match="tree,shrubbery,mushrooms"/>
+        <role name="town-water" match="water,small pool"/>
+        <role name="rock" match="cave wall,huge wall,glowing wall,wall of refuse"/>
+        <role name="cavern" match="cave floor,cavern"/>
+        <role name="bridge" match="bridge"/>
+        <role name="poison" match="swamp,filth"/>
+        <role name="cave-entrance" match="cave entrance,hole in ground,pit"/>
+        <role name="town-marker" match="town,hut,tower,hidden town,city,cave entrance,cave,pit,fortress"/>
+        <role name="sign" match="sign"/>
+        <role name="wall-sign" match="sign,rune"/>
+    </palette>
+</endless>

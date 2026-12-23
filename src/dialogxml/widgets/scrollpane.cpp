@@ -1,0 +1,218 @@
+//
+//  scrollpane.cpp
+//  BoE
+//
+//  Created by Celtic Minstrel on 15-10-01.
+//
+//
+
+#include "scrollpane.hpp"
+#include "message.hpp"
+#include "field.hpp"
+#include "button.hpp"
+#include "dialogxml/dialogs/dialog.hpp"
+#include "pict.hpp"
+#include "stack.hpp"
+#include "gfx/render_shapes.hpp"
+#include <climits>
+
+cScrollPane::cScrollPane(iComponent& parent) : cContainer(CTRL_PANE, parent), scroll(*this) {
+	recalcRect();
+}
+
+bool cScrollPane::beginPress(location where) {
+	if(scroll.getBounds().contains(where)) {
+		pressed_scroll = true;
+		if(!scroll.beginPress(where)) {
+			pressed_scroll = false;
+			return false;
+		}
+		return true;
+	}
+	pressed_scroll = false;
+	where.y += scroll.getPosition();
+	return cContainer::beginPress(where);
+}
+
+void cScrollPane::dragPress(location where) {
+	if(pressed_scroll) {
+		scroll.dragPress(where);
+		return;
+	}
+	where.y += scroll.getPosition();
+	cContainer::dragPress(where);
+}
+
+bool cScrollPane::endPress(location where) {
+	if(pressed_scroll) {
+		pressed_scroll = false;
+		return scroll.endPress(where);
+	}
+	where.y += scroll.getPosition();
+	return cContainer::endPress(where);
+}
+
+void cScrollPane::cancelPress() {
+	if(pressed_scroll) {
+		pressed_scroll = false;
+		scroll.cancelPress();
+	} else {
+		cContainer::cancelPress();
+	}
+}
+
+void cScrollPane::recalcRect() {
+	auto iter = contents.begin();
+	globalFrame = {INT_MAX, INT_MAX, 0, 0};
+	while(iter != contents.end()){
+		cControl& ctrl = *iter->second;
+		rectangle otherFrame = ctrl.getBounds();
+		if(otherFrame.right > globalFrame.right)
+			globalFrame.right = otherFrame.right;
+		if(otherFrame.bottom > globalFrame.bottom)
+			globalFrame.bottom = otherFrame.bottom;
+		if(otherFrame.left < globalFrame.left)
+			globalFrame.left = otherFrame.left;
+		if(otherFrame.top < globalFrame.top)
+			globalFrame.top = otherFrame.top;
+		iter++;
+	}
+	globalFrame.inset(-4,-4);
+	frame.left = globalFrame.left;
+	frame.right = globalFrame.right;
+	scroll.setMaximum(ceil((globalFrame.height() - frame.height()) / 5.0));
+	scroll.setPageSize((frame.height() - 5) / 5);
+	rectangle scrollFrame;
+	scrollFrame.left = frame.right;
+	scrollFrame.top = frame.top;
+	scrollFrame.width() = 16;
+	scrollFrame.height() = frame.height();
+	scroll.setBounds(scrollFrame);
+	frame.right += scrollFrame.width();
+}
+
+bool cScrollPane::manageFormat(eFormat prop, bool set, std::any* val) {
+	switch(prop) {
+		case TXT_FRAME:
+			if(val) {
+				if(set) frameStyle = std::any_cast<eFrameStyle>(*val);
+				else *val = frameStyle;
+			}
+			break;
+		// TODO: Colour is not supported
+		default: return false;
+	}
+	return true;
+}
+
+cControl::storage_t cScrollPane::store() const {
+	// We don't call the superclass store() here like other controls do
+	storage_t storage;
+	storage[""] = scroll.store();
+	for(auto& ctrl : contents)
+		storage[ctrl.first] = ctrl.second->store();
+	return storage;
+}
+
+void cScrollPane::restore(storage_t to) {
+	// We don't call the superclass restore() here like the other controls do
+	if(to.find("") != to.end())
+		scroll.restore(std::any_cast<storage_t>(to[""]));
+	for(auto& ctrl : contents) {
+		if(to.find(ctrl.first) != to.end())
+			ctrl.second->restore(std::any_cast<storage_t>(to[ctrl.first]));
+	}
+}
+
+bool cScrollPane::isClickable() const {
+	return true;
+}
+
+bool cScrollPane::isFocusable() const {
+	return false;
+}
+
+bool cScrollPane::isScrollable() const {
+	return true;
+}
+
+long cScrollPane::getPosition() const {
+	return scroll.getPosition();
+}
+
+long cScrollPane::getMaximum() const {
+	return scroll.getMaximum();
+}
+
+void cScrollPane::setPosition(long to) {
+	scroll.setPosition(to);
+}
+
+eScrollStyle cScrollPane::getStyle() const {
+	return scroll.getStyle();
+}
+
+void cScrollPane::setStyle(eScrollStyle style) {
+	scroll.setStyle(style);
+}
+
+bool cScrollPane::hasChild(std::string id) const {
+	return contents.find(id) != contents.end();
+}
+
+cControl& cScrollPane::getChild(std::string id) {
+	auto iter = contents.find(id);
+	if(iter == contents.end()) throw std::invalid_argument(id + " does not exist in the scroll pane.");
+	return *(iter->second);
+}
+
+void cScrollPane::addChild(cControl* ctrl, std::string key) {
+	contents[key] = ctrl;
+}
+
+void cScrollPane::draw() {
+	if(!visible) return;
+	getWindow().setActive();
+	clip_rect(getWindow(), getBounds());
+	for(auto& ctrl : contents) {
+		rectangle localBounds = ctrl.second->getBounds();
+		rectangle globalBounds = localBounds;
+		globalBounds.offset(0, -5 * scroll.getPosition());
+		ctrl.second->setBounds(globalBounds);
+		ctrl.second->draw();
+		ctrl.second->setBounds(localBounds);
+	}
+	undo_clip(getWindow());
+	scroll.draw();
+	if(framed)
+		drawFrame(4, frameStyle);
+}
+
+void cScrollPane::forEach(std::function<void(std::string,cControl&)> callback) {
+	for(auto ctrl : contents)
+		callback(ctrl.first, *ctrl.second);
+}
+
+bool cScrollPane::parseAttribute(xml::Attribute& attr, std::string tagName, std::string fname) {
+	if(attr.Name() == "style"){
+		std::string val = attr.Value();
+		if(val == "white") setStyle(SCROLL_WHITE);
+		else if(val == "led") setStyle(SCROLL_LED);
+		else throw xBadVal(tagName, attr.Name(), val, attr.Row(), attr.Column(), fname);
+		return true;
+	}
+	return cContainer::parseAttribute(attr, tagName, fname);
+}
+
+bool cScrollPane::parseContent(xml::Node& content, int n, std::string tagName, std::string fname, std::string& text) {
+	if(content.Type() == xml::NodeType::ELEMENT) {
+		std::string id;
+		return parseChildControl(dynamic_cast<xml::Element&>(content), contents, id, fname);
+	}
+	return cContainer::parseContent(content, n, tagName, fname, text);
+}
+
+void cScrollPane::validatePostParse(xml::Element& who, std::string fname, const std::set<std::string>& attrs, const std::multiset<std::string>& nodes) {
+	cContainer::validatePostParse(who, fname, attrs, nodes);
+	if(!attrs.count("style")) setStyle(SCROLL_LED);
+}

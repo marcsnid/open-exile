@@ -1,0 +1,16 @@
+{
+	"id": "good",
+	"title": "Good Game",
+	"version": "1.2",
+	"notes": "A well-formed test profile",
+	"default_party_size": 4,
+	"max_party_size": 10,
+	"features": {
+		"some-flag": "V1",
+		"multi-version": ["V1", "V2"]
+	},
+	"assets": {
+		"splash": "mysplash",
+		"startup_music": "SNDMUSIC"
+	}
+}

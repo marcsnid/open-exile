@@ -1,0 +1,49 @@
+{
+	"version": 6,
+	"cmakeMinimumRequired": {
+		"major": 3,
+		"minor": 24,
+		"patch": 0
+	},
+	"configurePresets": [
+		{
+			"name": "default",
+			"displayName": "Default (Ninja, Debug)",
+			"description": "64-bit Debug build using Ninja",
+			"generator": "Ninja",
+			"binaryDir": "${sourceDir}/build/cmake",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Debug",
+				"CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+			}
+		},
+		{
+			"name": "release",
+			"displayName": "Release (Ninja)",
+			"description": "64-bit optimized build using Ninja",
+			"inherits": "default",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Release"
+			}
+		}
+	],
+	"buildPresets": [
+		{
+			"name": "default",
+			"configurePreset": "default"
+		},
+		{
+			"name": "release",
+			"configurePreset": "release"
+		}
+	],
+	"testPresets": [
+		{
+			"name": "default",
+			"configurePreset": "default",
+			"output": {
+				"outputOnFailure": true
+			}
+		}
+	]
+}

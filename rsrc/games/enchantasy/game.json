@@ -1,0 +1,10 @@
+{
+	"id": "enchantasy",
+	"title": "Enchantasy",
+	"version": "0.1",
+	"notes": "Stub profile: a demonstration of the profile system. Note the larger party limit; rules, sprites, splash and music are placeholders.",
+	"default_party_size": 6,
+	"max_party_size": 8,
+	"features": {},
+	"assets": {}
+}

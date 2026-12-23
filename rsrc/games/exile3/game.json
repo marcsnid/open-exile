@@ -1,0 +1,10 @@
+{
+	"id": "exile3",
+	"title": "Exile III: Ruined World",
+	"version": "1.0",
+	"notes": "Stub profile: rules, sprites, party limits, splash and music are placeholders pending the Exile 3 ruleset.",
+	"default_party_size": 6,
+	"max_party_size": 6,
+	"features": {},
+	"assets": {}
+}

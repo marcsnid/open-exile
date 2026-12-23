@@ -1,0 +1,145 @@
+<actions SHA="d5b0d00" Tag="v0.0.11" Status="modified" Repo="git@github.com:NQNStudios/cboe.git">
+    <load_prefs>
+        <![CDATA[DisplayMode = 5
+DrawTerrainAnimation = true
+DrawTerrainFrills = true
+DrawTerrainShoreFrills = true
+EasyMode = false
+GameRunBefore = true
+GameSpeed = 0
+GiveIntroHint = false
+LessWanderingMonsters = false
+PlaySounds = true
+ReceivedHelp = [55 0 48 49 7 8 62 0 1 2 54 0 22 23]
+RepeatRoomDescriptions = false
+ShowInstantHelp = true
+UIScale = 1.5
+UIScaleMap = 4
+]]>
+</load_prefs>
+    <srand>1733080030</srand>
+    <startup_button_click>
+        <btn>0</btn>
+        <mods>0</mods>
+    </startup_button_click>
+    <load_party>
+        <![CDATA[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
+kxmmn6z8C2bvRIkAPAAA
+]]>
+</load_party>
+    <startup_button_click>
+        <btn>3</btn>
+        <mods>0</mods>
+    </startup_button_click>
+    <build_scen_headers>
+        <![CDATA[fch.boes
+use-special-terrain.boes
+use-special-terrain
+specterr.exs
+]]>
+</build_scen_headers>
+    <click_control>
+        <id>list</id>
+        <mods>0</mods>
+    </click_control>
+    <click_control>
+        <id>scen1</id>
+        <mods>0</mods>
+    </click_control>
+    <click_control>
+        <id>btn1</id>
+        <mods>0</mods>
+    </click_control>
+    <handle_combat_switch></handle_combat_switch>
+    <arrow_button_click>{(308,67) - (485,76)}</arrow_button_click>
+    <handle_switch_pc>3</handle_switch_pc>
+    <handle_spellcast>
+        <spell_forced>false</spell_forced>
+        <which_type>mage</which_type>
+    </handle_spellcast>
+    <click_control>
+        <id>other</id>
+        <mods>0</mods>
+    </click_control>
+    <click_control>
+        <id>spell3</id>
+        <mods>0</mods>
+    </click_control>
+    <click_control>
+        <id>cast</id>
+        <mods>0</mods>
+    </click_control>
+    <handle_target_space>
+        <destination>(11,6)</destination>
+        <num_targets_left>0</num_targets_left>
+    </handle_target_space>
+    <handle_spellcast>
+        <spell_forced>false</spell_forced>
+        <which_type>mage</which_type>
+    </handle_spellcast>
+    <click_control>
+        <id>cast</id>
+        <mods>0</mods>
+    </click_control>
+    <handle_target_space>
+        <destination>(10,6)</destination>
+        <num_targets_left>0</num_targets_left>
+    </handle_target_space>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_pause></handle_pause>
+    <handle_spellcast>
+        <spell_forced>false</spell_forced>
+        <which_type>mage</which_type>
+    </handle_spellcast>
+    <click_control>
+        <id>cast</id>
+        <mods>0</mods>
+    </click_control>
+    <handle_target_space>
+        <destination>(10,6)</destination>
+        <num_targets_left>0</num_targets_left>
+    </handle_target_space>
+    <handle_combat_switch></handle_combat_switch>
+    <close_window></close_window>
+    <click_control>
+        <id>quit</id>
+        <mods>0</mods>
+    </click_control>
+</actions>

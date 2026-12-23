@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
+<rect x="8" y="24" width="44" height="32" rx="2" fill="#F2E3C6"/><line x1="14" y1="31" x2="46" y2="31" stroke="#7A5C3E" stroke-width="3"/><line x1="14" y1="39" x2="42" y2="39" stroke="#7A5C3E" stroke-width="3"/><line x1="14" y1="47" x2="38" y2="47" stroke="#7A5C3E" stroke-width="3"/><polygon points="44,4 57,17 36,36 26,38 28,28" fill="#B388FF"/><line x1="30" y1="34" x2="47" y2="17" stroke="#FFD54F" stroke-width="3"/>
+</svg>

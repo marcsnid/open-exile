@@ -1,0 +1,5 @@
+#define GIT_REVISION "dev"
+#define GIT_TAG "open-exile"
+#define GIT_TAG_REVISION "dev"
+#define GIT_STATUS ""
+#define GIT_REPO "https://github.com/marcsnid/open-exile"

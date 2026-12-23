@@ -1,0 +1,6 @@
+{
+	"id": "party-order",
+	"title": "Bad Party Sizes",
+	"default_party_size": 8,
+	"max_party_size": 4
+}

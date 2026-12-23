@@ -1,0 +1,10 @@
+{
+	"id": "exile2",
+	"title": "Exile II: Soultrap",
+	"version": "1.0",
+	"notes": "Stub profile: rules, sprites, party limits, splash and music are placeholders pending the Exile 2 ruleset.",
+	"default_party_size": 6,
+	"max_party_size": 6,
+	"features": {},
+	"assets": {}
+}

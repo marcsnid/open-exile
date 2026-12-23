@@ -1,0 +1,10 @@
+**/*.spec linguist-language=SpecialNodes
+**/*.map linguist-language=Maps
+src/fileio/gzstream/** linguist-vendored
+deps/pugixml/** linguist-vendored
+
+*.exs linguist-language=Scenario
+*.boes linguist-language=Scenario
+*.SAV linguist-detectable linguist-language=Party
+*.exg linguist-detectable linguist-language=Party
+deps/imgui/** linguist-vendored

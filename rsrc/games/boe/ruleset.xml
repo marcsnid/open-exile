@@ -1,0 +1,442 @@
+<!-- The BoE base ruleset. Everything the engine can do is declared
+     here; another game or a scenario overrides only what it changes
+     and inherits the rest. Generated from the engine's own tables and
+     verified against them by test/ruleset.cpp. -->
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<ruleset game="boe" max-party="6" default-party="6" mage-slots="62" priest-slots="62" xp-base="100" monster-sight="6" icon-sheet="pcs">
+  <character start-skill-points="65" start-skill-level="1" start-hp="6" start-sp="0" start-exp-adj="100" prefab-skill-points="60" prefab-hp="60" prefab-sp="90" prefab-exp-adj="50" />
+  <terrain-abilities>
+    <terrain-ability id="0" flag-1-picker="tiny-icon" flag-1-max="tiny-icon-max" />
+    <terrain-ability id="1" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain to change to" flag-2-picker="sound" flag-2-max="99" flag-2-label="Sound to play" />
+    <terrain-ability id="2" flag-1-max="100" flag-1-label="Sides per die" flag-2-max="100" flag-2-label="Number of sides" flag-3-picker="damage" flag-3-max="8" flag-3-label="Damage type" />
+    <terrain-ability id="3" />
+    <terrain-ability id="4" flag-1-picker="graphic" />
+    <terrain-ability id="5" flag-1-min="-8" flag-1-max="8" flag-1-label="Strength" flag-2-max="100" flag-2-label="Percentage chance" flag-3-picker="status" flag-3-max="14" flag-3-label="Status type" />
+    <terrain-ability id="6" />
+    <terrain-ability id="7" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain to change to" flag-2-max="2" flag-2-label="1 - Move Mountains, 2 - quickfire, 0 - either" />
+    <terrain-ability id="8" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain to change to" />
+    <terrain-ability id="9" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain to change to" flag-2-max="10" flag-2-label="Difficulty" />
+    <terrain-ability id="10" />
+    <terrain-ability id="11" />
+    <terrain-ability id="12" edits-special="true" flag-1-max="special-count" flag-1-label="Special to call" flag-2-max="1" flag-2-label="Special type" flag-3-picker="tiny-icon" />
+    <terrain-ability id="13" />
+    <terrain-ability id="14" />
+    <terrain-ability id="15" />
+    <terrain-ability id="16" />
+    <terrain-ability id="17" flag-1-picker="direction" flag-1-max="7" flag-1-label="Direction" />
+    <terrain-ability id="18" flag-1-picker="direction" flag-1-max="7" flag-1-label="Direction" />
+    <terrain-ability id="19" flag-1-picker="direction" flag-1-max="7" flag-1-label="Direction" />
+    <terrain-ability id="20" />
+    <terrain-ability id="21" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain when hidden" />
+    <terrain-ability id="22" flag-1-picker="terrain" flag-1-max="terrain-count" flag-1-label="Terrain to change to" flag-2-picker="sound" flag-2-max="99" flag-2-label="Sound to play" />
+    <terrain-ability id="23" edits-special="true" flag-1-max="special-count" flag-1-label="Special to call" flag-2-max="1" flag-2-label="Special type" flag-3-picker="tiny-icon" />
+  </terrain-abilities>
+  <level-tables skill-bonus="-3,-3,-2,-1,0,0,1,1,1,2,2,2,3,3,3,3,4,4,4,5,5" shop-cost-multiplier="5,7,10,13,16,20,25" />
+  <alchemy>
+    <recipe id="0" value="40" difficulty="1" ability="71" ability-strength="2" ability-data="2" ingredient-1="150" />
+    <recipe id="1" value="60" difficulty="1" ability="76" ability-strength="2" ingredient-1="151" />
+    <recipe id="2" value="15" difficulty="1" ability="70" ability-strength="2" ingredient-1="150" />
+    <recipe id="3" value="50" difficulty="3" ability="71" ability-strength="2" ability-data="3" ingredient-1="151" ingredient-2="153" />
+    <recipe id="4" value="50" difficulty="3" ability="70" ability-strength="4" ingredient-1="153" />
+    <recipe id="5" value="180" difficulty="4" ability="76" ability-strength="5" ingredient-1="152" />
+    <recipe id="6" value="200" difficulty="5" ability="71" ability-strength="8" ability-data="2" ingredient-1="152" />
+    <recipe id="7" value="100" difficulty="5" ability="71" ability-strength="5" ability-data="3" ingredient-1="153" ingredient-2="152" />
+    <recipe id="8" value="150" difficulty="7" ability="71" ability-strength="4" ability-data="7" ingredient-1="156" use="2" />
+    <recipe id="9" value="100" difficulty="9" ability="77" ability-strength="2" ingredient-1="153" ingredient-2="154" />
+    <recipe id="10" value="200" difficulty="9" ability="71" ability-strength="8" ability-data="9" ingredient-1="156" ingredient-2="150" />
+    <recipe id="11" value="150" difficulty="10" ability="70" ability-strength="6" ingredient-1="154" />
+    <recipe id="12" value="300" difficulty="12" ability="76" ability-strength="8" ingredient-1="156" ingredient-2="151" />
+    <recipe id="13" value="400" difficulty="12" ability="70" ability-strength="8" ingredient-1="157" />
+    <recipe id="14" value="100" difficulty="9" ability="160" ingredient-1="155" />
+    <recipe id="15" value="300" difficulty="14" ability="77" ability-strength="5" ingredient-1="157" ingredient-2="154" />
+    <recipe id="16" value="500" difficulty="19" ability="75" ability-strength="2" ingredient-1="157" ingredient-2="155" />
+    <recipe id="17" value="175" difficulty="10" ability="71" ability-strength="8" ability-data="1" ingredient-1="152" ingredient-2="155" />
+    <recipe id="18" value="250" difficulty="16" ability="73" ability-strength="5" ingredient-1="156" ingredient-2="154" />
+    <recipe id="19" value="500" difficulty="20" ability="75" ability-strength="8" ingredient-1="157" ingredient-2="155" />
+  </alchemy>
+  <skills>
+    <skill id="0" name="Strength" description="Measures how much brute strength the character possesses. High strength increases damage done in combat, improves odds of kicking down doors, and has other, more subtle effects." cost="3" gold-cost="50" max="20" />
+    <skill id="1" name="Dexterity" description="Measure how nimble the character is. High dexterity gives a better chance of hitting in combat (esp. with missile weapons) and makes the character harder to hit. High dexterity also makes picking locks and disarming traps easier." cost="3" gold-cost="50" max="20" />
+    <skill id="2" name="Intelligence" description="Measures mental strength and dexterity. High intelligence also makes your spells more effective, sometimes very much so. Intelligence below 4 makes your spells works poorly." cost="3" gold-cost="50" max="20" />
+    <skill id="3" name="Edged Weapons" description="Makes you better at using daggers, swords, axes, etc." cost="2" gold-cost="40" max="20" />
+    <skill id="4" name="Bashing Weapons" description="Makes you better at using clubs, maces, hammers, flails, etc." cost="2" gold-cost="40" max="20" />
+    <skill id="5" name="Pole Weapons" description="Makes you better at using spears of all sorts, halberds, etc." cost="2" gold-cost="40" max="20" />
+    <skill id="6" name="Thrown Missiles" description="Makes you better at using darts, javelins, and throwing axes." cost="1" gold-cost="30" max="20" />
+    <skill id="7" name="Archery" description="Makes you better at using a bow and arrows." cost="2" gold-cost="50" max="20" />
+    <skill id="8" name="Defense" description="This skill has three effects. It determines how well a character does at parrying, decreases the penalty in combat from bulky armor, and occasionally decreases the damage taken from enemies weapons." cost="2" gold-cost="40" max="20" />
+    <skill id="9" name="Mage Spells" description="Having a certain level of this skill enables you to cast mage spells of up to that level." cost="6" gold-cost="250" max="7" />
+    <skill id="10" name="Priest Spells" description="Having a certain level of this skill enables you to cast priest spells of up to that level." cost="5" gold-cost="250" max="7" />
+    <skill id="11" name="Mage Lore" description="You will occasionally need to decipher strange magical readings. This skill determines how good you are at this. If your skill is high enough, you may gain a spell or a valuable piece of information." cost="1" gold-cost="25" max="20" />
+    <skill id="12" name="Alchemy" description="You will eventually gain the ability to make magic potions. To make a given potion, however, your Alchemy skill much be above a certain level. The higher it is above this level, the better the chance of succeeding." cost="2" gold-cost="100" max="20" />
+    <skill id="13" name="Item Lore" description="Having Item Lore skill gives you a chance of having the items from slain monsters be identified when you find them. The more of this skill that is present, the higher the chance of this happening." cost="4" gold-cost="200" max="10" />
+    <skill id="14" name="Disarm Traps" description="Many chests and some corridors will have traps on them, which can be devastating. The higher this skill, the better your chance of disarming them." cost="2" gold-cost="30" max="20" />
+    <skill id="15" name="Lockpicking" description="Many towns and dungeons will have locked doors. A PC with some of this skill and lock picks equipped can try to pick them. The higher this skill, the better." cost="1" gold-cost="20" max="20" />
+    <skill id="16" name="Assassination" description="Sometimes, when a character attacks a much weaker monster, the blow will do a good deal of extra damage. The more of this skill you have, the better the chance of this happening, and the stronger the monsters it can happen to." cost="4" gold-cost="100" max="20" />
+    <skill id="17" name="Poison" description="You will find poisons, which you can put on your weapons for a extra damage. Having a few levels in this skill will make it more likely you will put the poison on at full strength, and the less likely you will nick yourself with the poison accidentally." cost="2" gold-cost="80" max="20" />
+    <skill id="18" name="Luck" description="This skill is expensive, but can be a bargain at twice the cost. Its effects are pervasive, subtle, powerful, and sometimes irreplaceable." cost="5" max="20" />
+    <skill id="19" max="250" />
+    <skill id="20" max="150" />
+  </skills>
+  <traits>
+    <trait id="0" name="Toughness" description="This makes you more resistant to damage. Blows of all sorts have less of an effect on you." xp-modifier="10" />
+    <trait id="1" name="Magically Apt" description="The possessor of this advantage will find that his or her spells will function better. This helps both Priest and Mage spells." xp-modifier="20" />
+    <trait id="2" name="Ambidextrous" description="An ambidextrous warrior will be able to use one weapon in each hand without any penalties. Normally, using two weapons makes both of them much less likely to hit." xp-modifier="8" />
+    <trait id="3" name="Nimble Fingers" description="Having nimble fingers improves one's chances of picking locks and disarming traps." xp-modifier="10" />
+    <trait id="4" name="Cave Lore" description="When underground, knowledge of Cave Lore helps one hunt and forage for food and deal better with special circumstances." xp-modifier="4" />
+    <trait id="5" name="Woodsman" description="When roaming the surface of the world, a Woodsman is able to hunt and bring down food, find useful herbs, and deal with circumstances involving nature's adversity." xp-modifier="6" />
+    <trait id="6" name="Good Constitution" description="Someone with a Good Constitution will find that poison and disease have a reduced (although not eliminated) effect." xp-modifier="10" />
+    <trait id="7" name="Highly Alert" description="Highly Alert people have the edginess that helps them resist magical sleep. In addition, having someone in your group who is Highly Alert may help keep you from being surprised." xp-modifier="7" />
+    <trait id="8" name="Exceptional Strength" description="An Exceptionally Strong character will be able to carry much more stuff, and, in addition, will do a small amount more damage in combat." xp-modifier="12" />
+    <trait id="9" name="Recuperation" description="A very few adventurers have magical blood running in their veins, causing them to heal damage to their bodies at an amazing rate." xp-modifier="15" />
+    <trait id="10" name="Sluggish" description="Sluggish characters just can't move that quickly, even when circumstances seem to demand it. A sluggish character gets fewer action points in combat." xp-modifier="-10" />
+    <trait id="11" name="Magically Inept" description="Magically Inept characters, for some reason, resist the effects of magical items, and are unable to use them. Potions and scrolls won't work for them at all, although worn items, such as rings and armor, will have a small effect." xp-modifier="-8" />
+    <trait id="12" name="Frail" description="Frail characters are cursed at birth with a weak constitution. Poison and disease will have a greater effect on such characters." xp-modifier="-8" />
+    <trait id="13" name="Chronic Disease" description="Chronic Disease is the worst disadvantage a character may possess. Such characters have a slow, lingering, incurable physical ailment, causing them to occasionally suffer the effects of a mild disease." xp-modifier="-20" />
+    <trait id="14" name="Bad Back" description="A character with a Bad Back cannot bear to haul too much weight. Such a person cannot carry as much as he or she might have been able to otherwise." xp-modifier="-8" />
+    <trait id="15" name="Pacifist" description="A pacifist eschews combat in all its forms. They cannot attack, shoot missiles, cast spells, or use items that target an enemy or summon creatures." xp-modifier="-40" />
+    <trait id="16" name="Anama Member" description="Anama members have sworn off arcane magic in all its forms. They cannot cast mage spells or use items that cast mage spells. However, they also get some bonuses to priest spells." xp-modifier="-10" />
+  </traits>
+  <races>
+    <race id="0" name="Human" description="Human is the default species in Blades of Exile. Humans have skins of a variety of hues, and are soft, generally fragile, and incredibly resourceful." />
+    <race id="1" name="Nephilim" description="The Nephilim are a race of feline humanoids. Once common on the surface world, they have been hunted to near extinction, although some now remain in Exile. Nephilim characters start with better dexterity, and are much better at using missile weapons." xp-modifier="12" />
+    <race id="2" name="Slithzerikai" description="The Slithzerikai (sliths for short) are a race of lizard men, both strong and smart. Once unknown on the surface world, they are starting to appear there. Slith characters get bonuses to strength and intelligence, and are better at using pole weapons." xp-modifier="20" />
+    <race id="3" name="Vahnatai" description="The Vahnatai are a frail and spindly yet intelligent subterranean race. They get a penalty to strength and can't carry as much, but also receive a bonus to intelligence and are better at casting mage spells." xp-modifier="18" />
+    <race id="4" name="Reptile" />
+    <race id="5" name="Beast" />
+    <race id="6" name="Important" />
+    <race id="7" name="Mage" />
+    <race id="8" name="Priest" />
+    <race id="9" name="Humanoid" />
+    <race id="10" name="Demon" />
+    <race id="11" name="Undead" />
+    <race id="12" name="Giant" />
+    <race id="13" name="Slime" />
+    <race id="14" name="Stone" />
+    <race id="15" name="Bug" />
+    <race id="16" name="Dragon" />
+    <race id="17" name="Magical" />
+    <race id="18" name="Plant" />
+    <race id="19" name="Bird" />
+    <race id="20" name="Skeletal Undead" />
+    <race id="21" name="Goblin" />
+  </races>
+  <monster-abilities>
+    <monster-ability id="1" name="Missile" category="MISSILE" />
+    <monster-ability id="2" name="Damaging" category="GENERAL" />
+    <monster-ability id="3" name="Status effect" category="GENERAL" />
+    <monster-ability id="4" name="Field creation" category="GENERAL" />
+    <monster-ability id="5" name="Petrification" category="GENERAL" />
+    <monster-ability id="6" name="Drain spell points" category="GENERAL" />
+    <monster-ability id="7" name="Drain experience" category="GENERAL" />
+    <monster-ability id="8" name="Kill" category="GENERAL" />
+    <monster-ability id="9" name="Steal food" category="GENERAL" />
+    <monster-ability id="10" name="Steal gold" category="GENERAL" />
+    <monster-ability id="11" name="Stun (status negated by life-saving)" category="GENERAL" />
+    <monster-ability id="12" name="Damaging (full attack - 4 ap)" category="GENERAL" />
+    <monster-ability id="13" name="Status effect (first attack only)" category="GENERAL" />
+    <monster-ability id="14" name="Splits when hit" category="SPECIAL" />
+    <monster-ability id="15" name="Martyr's shield" category="SPECIAL" />
+    <monster-ability id="16" name="Absorb spells" category="SPECIAL" />
+    <monster-ability id="17" name="Web missile" category="SPECIAL" />
+    <monster-ability id="18" name="Heat ray (costs 1 action point)" category="SPECIAL" />
+    <monster-ability id="19" name="Call special node" category="SPECIAL" />
+    <monster-ability id="20" name="Call special when hit" category="SPECIAL" />
+    <monster-ability id="21" name="Death triggers special" category="SPECIAL" />
+    <monster-ability id="22" name="Radiate fields" category="RADIATE" />
+    <monster-ability id="23" name="Summon aid" category="SUMMON" />
+  </monster-abilities>
+  <item-abilities>
+    <item-ability id="1" name="Bonus damage of type" category="WEAPON" />
+    <item-ability id="2" name="Bonus damage against race" category="WEAPON" />
+    <item-ability id="3" name="Heal target" category="WEAPON" />
+    <item-ability id="4" name="Explodes" category="WEAPON" />
+    <item-ability id="5" name="Returning missile" category="WEAPON" />
+    <item-ability id="6" name="Farflight missile" category="WEAPON" />
+    <item-ability id="7" name="Seeking missile" category="WEAPON" />
+    <item-ability id="8" name="Drain magic from target" category="WEAPON" />
+    <item-ability id="9" name="Afflict status on target" category="WEAPON" />
+    <item-ability id="10" name="Drain life from target" category="WEAPON" />
+    <item-ability id="11" name="Unused" category="WEAPON" />
+    <item-ability id="12" name="Weak weapon" category="WEAPON" />
+    <item-ability id="13" name="Cause fear" category="WEAPON" />
+    <item-ability id="30" name="Protection from damage type" category="GENERAL" />
+    <item-ability id="31" name="Full protection" category="GENERAL" />
+    <item-ability id="32" name="Magery" category="GENERAL" />
+    <item-ability id="33" name="Evasion" category="GENERAL" />
+    <item-ability id="34" name="Martyr's shield" category="GENERAL" />
+    <item-ability id="35" name="Awkward weapon" category="GENERAL" />
+    <item-ability id="36" name="Protection from status effect" category="GENERAL" />
+    <item-ability id="37" name="Boost attack skill" category="GENERAL" />
+    <item-ability id="38" name="Boost statistic" category="GENERAL" />
+    <item-ability id="39" name="Boost combat statistics" category="GENERAL" />
+    <item-ability id="40" name="Boost magic statistics" category="GENERAL" />
+    <item-ability id="41" name="Boost missile accuracy" category="GENERAL" />
+    <item-ability id="42" name="Boost thieving skills" category="GENERAL" />
+    <item-ability id="43" name="Giant strength" category="GENERAL" />
+    <item-ability id="44" name="Lighter object" category="GENERAL" />
+    <item-ability id="45" name="Heavier object" category="GENERAL" />
+    <item-ability id="46" name="Occasional status effect" category="GENERAL" />
+    <item-ability id="47" name="Call special when attacked" category="GENERAL" />
+    <item-ability id="48" name="Life saving" category="GENERAL" />
+    <item-ability id="49" name="Protect from petrification" category="GENERAL" />
+    <item-ability id="50" name="Regenerate" category="GENERAL" />
+    <item-ability id="51" name="Augment weapon poison" category="GENERAL" />
+    <item-ability id="52" name="Radiance" category="GENERAL" />
+    <item-ability id="53" name="Boost willpower" category="GENERAL" />
+    <item-ability id="54" name="Free action" category="GENERAL" />
+    <item-ability id="55" name="Boost speed" category="GENERAL" />
+    <item-ability id="56" name="Slow wearer" category="GENERAL" />
+    <item-ability id="57" name="Protect from race" category="GENERAL" />
+    <item-ability id="70" name="Weapon poison" category="USABLE" />
+    <item-ability id="71" name="Affect status effect" category="USABLE" />
+    <item-ability id="72" name="Cast spell" category="USABLE" />
+    <item-ability id="73" name="Bliss/Doom" category="USABLE" />
+    <item-ability id="74" name="Affect experience" category="USABLE" />
+    <item-ability id="75" name="Affect skill points" category="USABLE" />
+    <item-ability id="76" name="Affect health" category="USABLE" />
+    <item-ability id="77" name="Affect spell points" category="USABLE" />
+    <item-ability id="78" name="Affect light level" category="USABLE" />
+    <item-ability id="79" name="Affect party status" category="USABLE" />
+    <item-ability id="80" name="Affect health and poison" category="USABLE" />
+    <item-ability id="81" name="Call special when used" category="USABLE" />
+    <item-ability id="82" name="Summoning" category="USABLE" />
+    <item-ability id="83" name="Mass summoning" category="USABLE" />
+    <item-ability id="84" name="Quickfire" category="USABLE" />
+    <item-ability id="85" name="Readable item" category="USABLE" />
+    <item-ability id="86" category="USABLE" />
+    <item-ability id="87" category="USABLE" />
+    <item-ability id="88" category="USABLE" />
+    <item-ability id="89" category="USABLE" />
+    <item-ability id="90" category="USABLE" />
+    <item-ability id="91" category="USABLE" />
+    <item-ability id="92" category="USABLE" />
+    <item-ability id="93" category="USABLE" />
+    <item-ability id="94" category="USABLE" />
+    <item-ability id="95" category="USABLE" />
+    <item-ability id="96" category="USABLE" />
+    <item-ability id="97" category="USABLE" />
+    <item-ability id="98" category="USABLE" />
+    <item-ability id="99" category="USABLE" />
+    <item-ability id="100" category="USABLE" />
+    <item-ability id="101" category="USABLE" />
+    <item-ability id="102" category="USABLE" />
+    <item-ability id="103" category="USABLE" />
+    <item-ability id="104" category="USABLE" />
+    <item-ability id="105" category="USABLE" />
+    <item-ability id="106" category="USABLE" />
+    <item-ability id="107" category="USABLE" />
+    <item-ability id="108" category="USABLE" />
+    <item-ability id="109" category="USABLE" />
+    <item-ability id="110" category="USABLE" />
+    <item-ability id="111" category="USABLE" />
+    <item-ability id="112" category="USABLE" />
+    <item-ability id="113" category="USABLE" />
+    <item-ability id="114" category="USABLE" />
+    <item-ability id="115" category="USABLE" />
+    <item-ability id="116" category="USABLE" />
+    <item-ability id="117" category="USABLE" />
+    <item-ability id="118" category="USABLE" />
+    <item-ability id="119" category="USABLE" />
+    <item-ability id="120" category="USABLE" />
+    <item-ability id="121" category="USABLE" />
+    <item-ability id="122" category="USABLE" />
+    <item-ability id="123" category="USABLE" />
+    <item-ability id="124" category="USABLE" />
+    <item-ability id="125" category="USABLE" />
+    <item-ability id="126" category="USABLE" />
+    <item-ability id="127" category="USABLE" />
+    <item-ability id="128" category="USABLE" />
+    <item-ability id="129" category="USABLE" />
+    <item-ability id="150" name="Holly/Toadstool" category="REAGENT" />
+    <item-ability id="151" name="Comfrey Root" category="REAGENT" />
+    <item-ability id="152" name="Glowing Nettle" category="REAGENT" />
+    <item-ability id="153" name="Crypt Shroom/Wormgrass" category="REAGENT" />
+    <item-ability id="154" name="Asptongue Mold" category="REAGENT" />
+    <item-ability id="155" name="Ember Flowers" category="REAGENT" />
+    <item-ability id="156" name="Graymold" category="REAGENT" />
+    <item-ability id="157" name="Mandrake" category="REAGENT" />
+    <item-ability id="158" name="Sapphire" category="REAGENT" />
+    <item-ability id="159" name="Smoky Crystal" category="REAGENT" />
+    <item-ability id="160" name="Resurrection Balm" category="REAGENT" />
+    <item-ability id="161" category="REAGENT" />
+  </item-abilities>
+  <item-types>
+    <item-type id="0" name="No Item" />
+    <item-type id="1" name="1-Handed weapon" exclusion="HANDS" equip-count="2" num-hands="1" weapon="true" />
+    <item-type id="2" name="2-Handed weapon" exclusion="HANDS" equip-count="1" num-hands="2" weapon="true" />
+    <item-type id="3" name="Gold" />
+    <item-type id="4" name="Bow" exclusion="MISSILE_WEAPON" equip-count="1" weapon="true" />
+    <item-type id="5" name="Arrows" exclusion="MISSILE_AMMO" equip-count="1" weapon="true" missile="true" />
+    <item-type id="6" name="Thrown missile" exclusion="MISSILE_AMMO" equip-count="1" weapon="true" missile="true" />
+    <item-type id="7" name="Potion/Magic Item" />
+    <item-type id="8" name="Scroll/Magic Item" />
+    <item-type id="9" name="Wand" />
+    <item-type id="10" name="Tool" equip-count="1" />
+    <item-type id="11" name="Food" />
+    <item-type id="12" name="Shield" exclusion="HANDS" equip-count="1" num-hands="1" armour="true" />
+    <item-type id="13" name="Armor" equip-count="1" armour="true" />
+    <item-type id="14" name="Helm" equip-count="1" armour="true" />
+    <item-type id="15" name="Gloves" equip-count="1" armour="true" />
+    <item-type id="16" name="Shield" exclusion="HANDS" equip-count="1" num-hands="1" armour="true" />
+    <item-type id="17" name="Boots" equip-count="1" armour="true" />
+    <item-type id="18" name="Ring" equip-count="2" />
+    <item-type id="19" name="Necklace" equip-count="1" />
+    <item-type id="20" name="Weapon Poison" />
+    <item-type id="21" name="Non-Use Object" display-name="Gem, Stone, Etc." />
+    <item-type id="22" name="Pants" equip-count="1" />
+    <item-type id="23" name="Crossbow" exclusion="MISSILE_WEAPON" equip-count="1" weapon="true" />
+    <item-type id="24" name="Bolts" exclusion="MISSILE_AMMO" equip-count="1" weapon="true" missile="true" />
+    <item-type id="25" name="Missile (no ammo)" display-name="Missile Weapon" exclusion="MISSILE_WEAPON" equip-count="1" weapon="true" missile="true" />
+    <item-type id="26" name="Unused" />
+    <item-type id="27" name="Unused" />
+  </item-types>
+  <spells>
+    <spell id="0" name="Light" type="MAGE_SPELLS" cost="1" level="1" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="1" name="Spark" type="MAGE_SPELLS" cost="1" range="6" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="2" name="Minor Haste" type="MAGE_SPELLS" cost="1" level="1" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="3" name="Strength" type="MAGE_SPELLS" cost="1" level="1" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="4" name="Scare" type="MAGE_SPELLS" cost="1" range="7" level="1" refer="TARGET" peaceful="true" target-lock="true" combat="true" />
+    <spell id="5" name="Flame Cloud" type="MAGE_SPELLS" cost="2" range="7" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="6" name="Identify" type="MAGE_SPELLS" cost="50" level="1" peaceful="true" town="true" outdoors="true" />
+    <spell id="7" name="Scry Monster" type="MAGE_SPELLS" cost="2" range="14" level="1" refer="TARGET" peaceful="true" target-lock="true" combat="true" town="true" />
+    <spell id="8" name="Goo" type="MAGE_SPELLS" cost="1" range="8" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="9" name="True Sight" type="MAGE_SPELLS" cost="3" level="1" peaceful="true" town="true" />
+    <spell id="10" name="Minor Poison" type="MAGE_SPELLS" cost="2" range="6" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="11" name="Flame" type="MAGE_SPELLS" cost="3" range="8" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="12" name="Slow" type="MAGE_SPELLS" cost="2" range="7" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="13" name="Dumbfound" type="MAGE_SPELLS" cost="2" range="10" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="14" name="Envenom" type="MAGE_SPELLS" cost="2" level="2" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="15" name="Stinking Cloud" type="MAGE_SPELLS" cost="2" range="8" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="16" name="Summon Beast" type="MAGE_SPELLS" cost="4" range="3" level="2" refer="TARGET" combat="true" town="true" />
+    <spell id="17" name="Conflagration" type="MAGE_SPELLS" cost="4" range="8" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="18" name="Dispel Fields" type="MAGE_SPELLS" cost="2" range="10" level="2" refer="TARGET" peaceful="true" combat="true" town="true" />
+    <spell id="19" name="Sleep Cloud" type="MAGE_SPELLS" cost="6" range="6" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="20" name="Unlock Door" type="MAGE_SPELLS" cost="3" level="3" peaceful="true" town="true" />
+    <spell id="21" name="Haste" type="MAGE_SPELLS" cost="3" level="3" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="22" name="Fireball" type="MAGE_SPELLS" cost="5" range="12" level="3" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="23" name="Long Light" type="MAGE_SPELLS" cost="3" level="3" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="24" name="Fear" type="MAGE_SPELLS" cost="3" range="10" level="3" refer="TARGET" peaceful="true" target-lock="true" combat="true" />
+    <spell id="25" name="Wall of Force" type="MAGE_SPELLS" cost="5" range="12" level="3" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="26" name="Weak Summoning" type="MAGE_SPELLS" cost="6" range="4" level="3" refer="FANCY" combat="true" town="true" />
+    <spell id="27" name="Flame Arrows" type="MAGE_SPELLS" cost="4" range="10" level="3" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="28" name="Web" type="MAGE_SPELLS" cost="6" range="8" level="3" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="29" name="Resist Magic" type="MAGE_SPELLS" cost="4" level="3" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="30" name="Poison" type="MAGE_SPELLS" cost="4" range="8" level="4" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="31" name="Ice Bolt" type="MAGE_SPELLS" cost="5" range="12" level="4" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="32" name="Slow Group" type="MAGE_SPELLS" cost="4" range="12" level="4" refer="IMMED" combat="true" />
+    <spell id="33" name="Magic Map" type="MAGE_SPELLS" cost="8" level="4" peaceful="true" town="true" />
+    <spell id="34" name="Capture Soul" type="MAGE_SPELLS" cost="30" range="10" level="4" refer="TARGET" target-lock="true" combat="true" town="true" />
+    <spell id="35" name="Simulacrum" type="MAGE_SPELLS" cost="-1" range="4" level="4" refer="TARGET" combat="true" />
+    <spell id="36" name="Venom Arrows" type="MAGE_SPELLS" cost="8" range="8" level="4" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="37" name="Wall of Ice" type="MAGE_SPELLS" cost="6" range="8" level="4" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="38" name="Stealth" type="MAGE_SPELLS" cost="5" level="5" peaceful="true" town="true" />
+    <spell id="39" name="Major Haste" type="MAGE_SPELLS" cost="8" level="5" refer="IMMED" peaceful="true" combat="true" />
+    <spell id="40" name="Firestorm" type="MAGE_SPELLS" cost="8" range="14" level="5" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="41" name="Dispel Barrier" type="MAGE_SPELLS" cost="6" level="5" peaceful="true" town="true" />
+    <spell id="42" name="Fire Barrier" type="MAGE_SPELLS" cost="9" range="2" level="5" refer="TARGET" target-lock="true" combat="true" town="true" />
+    <spell id="43" name="Summoning" type="MAGE_SPELLS" cost="10" range="4" level="5" refer="FANCY" combat="true" town="true" />
+    <spell id="44" name="Shockstorm" type="MAGE_SPELLS" cost="6" range="10" level="5" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="45" name="Spray Fields" type="MAGE_SPELLS" cost="6" range="12" level="5" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="46" name="Major Poison" type="MAGE_SPELLS" cost="7" range="8" level="6" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="47" name="Group Fear" type="MAGE_SPELLS" cost="6" range="12" level="6" refer="IMMED" peaceful="true" combat="true" />
+    <spell id="48" name="Kill" type="MAGE_SPELLS" cost="8" range="6" level="6" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="49" name="Paralyze" type="MAGE_SPELLS" cost="7" range="8" level="6" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="50" name="Daemon" type="MAGE_SPELLS" cost="12" range="5" level="6" refer="TARGET" combat="true" town="true" />
+    <spell id="51" name="Antimagic Cloud" type="MAGE_SPELLS" cost="10" range="8" level="6" refer="TARGET" target-lock="true" combat="true" town="true" />
+    <spell id="52" name="Mindduel" type="MAGE_SPELLS" cost="12" range="40" level="6" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="53" name="Flight" type="MAGE_SPELLS" cost="20" level="6" peaceful="true" outdoors="true" />
+    <spell id="54" name="Shockwave" type="MAGE_SPELLS" cost="12" level="7" refer="IMMED" combat="true" />
+    <spell id="55" name="Major Blessing" type="MAGE_SPELLS" cost="8" level="7" refer="IMMED" peaceful="true" combat="true" />
+    <spell id="56" name="Mass Paralysis" type="MAGE_SPELLS" cost="20" range="8" level="7" refer="IMMED" combat="true" />
+    <spell id="57" name="Protection" type="MAGE_SPELLS" cost="10" level="7" select="ACTIVE" peaceful="true" combat="true" town="true" />
+    <spell id="58" name="Major Summoning" type="MAGE_SPELLS" cost="14" range="4" level="7" refer="FANCY" combat="true" town="true" />
+    <spell id="59" name="Force Barrier" type="MAGE_SPELLS" cost="10" range="2" level="7" refer="TARGET" peaceful="true" target-lock="true" combat="true" town="true" />
+    <spell id="60" name="Quickfire" type="MAGE_SPELLS" cost="50" range="4" level="7" refer="TARGET" target-lock="true" combat="true" town="true" />
+    <spell id="61" name="Death Arrows" type="MAGE_SPELLS" cost="10" range="6" level="7" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="62" name="Strengthen Target" range="10" refer="TARGET" peaceful="true" target-lock="true" combat="true" />
+    <spell id="63" name="Summon Rat" range="8" refer="TARGET" combat="true" town="true" />
+    <spell id="64" name="Sphere of Frost" range="8" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="65" name="Goo Bomb" range="12" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="66" name="Foul Vapours" range="8" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="67" name="Sleep Bomb" range="10" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="68" name="Acid Spray" range="10" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="69" name="Paralyze Beam" range="10" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="70" name="Mass Sleep" range="10" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="71" name="Ravage Enemies" range="12" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="72" name="Aura of Blades" refer="IMMED" combat="true" />
+    <spell id="73" name="Icy Rain" range="10" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="74" name="Aura of Flames" refer="IMMED" combat="true" />
+    <spell id="75" name="Summon Aid" range="4" refer="TARGET" combat="true" town="true" />
+    <spell id="76" name="Major Summon Aid" range="4" refer="TARGET" combat="true" town="true" />
+    <spell id="77" name="Flash Step" range="8" refer="TARGET" peaceful="true" combat="true" />
+    <spell id="78" name="Recharge" type="MAGE_SPELLS" cost="50" level="7" peaceful="true" town="true" outdoors="true" />
+    <spell id="100" name="Minor Bless" type="PRIEST_SPELLS" cost="1" level="1" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="101" name="Minor Heal" type="PRIEST_SPELLS" cost="1" level="1" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="102" name="Weaken Poison" type="PRIEST_SPELLS" cost="1" level="1" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="103" name="Turn Undead" type="PRIEST_SPELLS" cost="2" range="8" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="104" name="Location" type="PRIEST_SPELLS" cost="1" level="1" peaceful="true" town="true" outdoors="true" />
+    <spell id="105" name="Sanctuary" type="PRIEST_SPELLS" cost="1" level="1" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="106" name="Symbiosis" type="PRIEST_SPELLS" cost="3" level="1" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="107" name="Minor Manna" type="PRIEST_SPELLS" cost="5" level="1" peaceful="true" town="true" outdoors="true" />
+    <spell id="108" name="Ritual - Sanctify" type="PRIEST_SPELLS" cost="50" level="1" peaceful="true" town="true" />
+    <spell id="109" name="Stumble" type="PRIEST_SPELLS" cost="1" range="10" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="110" name="Bless" type="PRIEST_SPELLS" cost="2" level="2" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="111" name="Cure Poison" type="PRIEST_SPELLS" cost="2" level="2" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="112" name="Curse" type="PRIEST_SPELLS" cost="2" range="10" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="113" name="Light" type="PRIEST_SPELLS" cost="2" level="2" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="114" name="Wound" type="PRIEST_SPELLS" cost="3" range="6" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="115" name="Summon Spirit" type="PRIEST_SPELLS" cost="5" range="4" level="2" refer="TARGET" combat="true" town="true" />
+    <spell id="116" name="Move Mountains" type="PRIEST_SPELLS" cost="8" level="2" peaceful="true" town="true" />
+    <spell id="117" name="Charm Foe" type="PRIEST_SPELLS" cost="6" range="6" level="2" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="118" name="Disease" type="PRIEST_SPELLS" cost="4" range="6" level="2" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="119" name="Awaken" type="PRIEST_SPELLS" cost="2" level="2" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="120" name="Heal" type="PRIEST_SPELLS" cost="3" level="3" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="121" name="Light Heal All" type="PRIEST_SPELLS" cost="4" level="3" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="122" name="Holy Scourge" type="PRIEST_SPELLS" cost="3" range="8" level="3" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="123" name="Detect Life" type="PRIEST_SPELLS" cost="3" level="3" peaceful="true" town="true" />
+    <spell id="124" name="Cure Paralysis" type="PRIEST_SPELLS" cost="3" level="3" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="125" name="Manna" type="PRIEST_SPELLS" cost="10" level="3" peaceful="true" town="true" outdoors="true" />
+    <spell id="126" name="Forcefield" type="PRIEST_SPELLS" cost="5" range="8" level="3" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="127" name="Cure Disease" type="PRIEST_SPELLS" cost="3" level="3" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="128" name="Restore Mind" type="PRIEST_SPELLS" cost="4" level="3" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="129" name="Smite" type="PRIEST_SPELLS" cost="6" range="8" level="3" refer="FANCY" target-lock="true" combat="true" />
+    <spell id="130" name="Cure All Poison" type="PRIEST_SPELLS" cost="5" level="4" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="131" name="Curse All" type="PRIEST_SPELLS" cost="5" range="10" level="4" refer="IMMED" combat="true" />
+    <spell id="132" name="Dispel Undead" type="PRIEST_SPELLS" cost="5" range="8" level="4" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="133" name="Remove Curse" type="PRIEST_SPELLS" cost="15" level="4" select="ACTIVE" peaceful="true" town="true" outdoors="true" />
+    <spell id="134" name="Sticks to Snakes" type="PRIEST_SPELLS" cost="6" range="6" level="4" refer="FANCY" combat="true" town="true" />
+    <spell id="135" name="Martyr's Shield" type="PRIEST_SPELLS" cost="5" level="4" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="136" name="Cleanse" type="PRIEST_SPELLS" cost="5" level="4" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="137" name="Firewalk" type="PRIEST_SPELLS" cost="8" level="4" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="138" name="Bless All" type="PRIEST_SPELLS" cost="6" level="5" refer="IMMED" peaceful="true" combat="true" />
+    <spell id="139" name="Major Heal" type="PRIEST_SPELLS" cost="7" level="5" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="140" name="Raise Dead" type="PRIEST_SPELLS" cost="25" level="5" select="DEAD" peaceful="true" town="true" outdoors="true" />
+    <spell id="141" name="Flamestrike" type="PRIEST_SPELLS" cost="8" range="9" level="5" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="142" name="Mass Sanctuary" type="PRIEST_SPELLS" cost="10" level="5" peaceful="true" combat="true" />
+    <spell id="143" name="Summon Host" type="PRIEST_SPELLS" cost="12" range="4" level="5" refer="FANCY" combat="true" town="true" />
+    <spell id="144" name="Shatter" type="PRIEST_SPELLS" cost="12" level="5" peaceful="true" town="true" />
+    <spell id="145" name="Dispel Fields" type="PRIEST_SPELLS" cost="6" range="8" level="5" refer="TARGET" peaceful="true" combat="true" town="true" />
+    <spell id="146" name="Heal All" type="PRIEST_SPELLS" cost="8" level="6" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="147" name="Revive" type="PRIEST_SPELLS" cost="7" level="6" select="ACTIVE" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="148" name="Hyperactivity" type="PRIEST_SPELLS" cost="8" level="6" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="149" name="Destone" type="PRIEST_SPELLS" cost="8" level="6" select="STONE" peaceful="true" town="true" outdoors="true" />
+    <spell id="150" name="Summon Guardian" type="PRIEST_SPELLS" cost="14" range="4" level="6" refer="TARGET" combat="true" town="true" />
+    <spell id="151" name="Mass Charm" type="PRIEST_SPELLS" cost="17" range="8" level="6" refer="IMMED" combat="true" />
+    <spell id="152" name="Protective Circle" type="PRIEST_SPELLS" cost="8" level="6" refer="IMMED" combat="true" />
+    <spell id="153" name="Pestilence" type="PRIEST_SPELLS" cost="7" range="8" level="6" refer="IMMED" combat="true" />
+    <spell id="154" name="Revive All" type="PRIEST_SPELLS" cost="10" level="7" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="155" name="Ravage Spirit" type="PRIEST_SPELLS" cost="10" range="4" level="7" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="156" name="Resurrect" type="PRIEST_SPELLS" cost="35" level="7" select="DEAD" peaceful="true" town="true" outdoors="true" />
+    <spell id="157" name="Divine Thud" type="PRIEST_SPELLS" cost="10" range="12" level="7" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="158" name="Avatar" type="PRIEST_SPELLS" cost="12" level="7" refer="IMMED" combat="true" town="true" />
+    <spell id="159" name="Wall of Blades" type="PRIEST_SPELLS" cost="12" range="10" level="7" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="160" name="Word of Recall" type="PRIEST_SPELLS" cost="30" level="7" peaceful="true" outdoors="true" />
+    <spell id="161" name="Major Cleansing" type="PRIEST_SPELLS" cost="10" level="7" peaceful="true" combat="true" town="true" outdoors="true" />
+    <spell id="162" name="Dispel Field" range="10" refer="TARGET" peaceful="true" combat="true" town="true" />
+    <spell id="163" name="Distance Shatter" range="8" refer="TARGET" peaceful="true" town="true" />
+    <spell id="164" name="Wrack" range="6" level="1" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="165" name="Unholy Ravaging" range="12" level="6" refer="TARGET" target-lock="true" combat="true" />
+    <spell id="166" name="Augmentation" range="10" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+    <spell id="167" name="Nirvana" range="10" refer="IMMED" select="ACTIVE" peaceful="true" combat="true" />
+  </spells>
+</ruleset>

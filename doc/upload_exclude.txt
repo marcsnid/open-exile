@@ -1,0 +1,5 @@
+Notes from Jeff Vogel.txt
+documentation.lyx
+gpl-license.txt
+upload_exclude.txt
+upload.sh

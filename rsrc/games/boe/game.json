@@ -1,0 +1,13 @@
+{
+	"id": "boe",
+	"title": "Blades of Exile",
+	"version": "3.0",
+	"default_party_size": 6,
+	"max_party_size": 6,
+	"features": {
+		"scenario-meta-format": "V2",
+		"resurrection-balm": "required",
+		"door-town-difficulty": "fixed"
+	},
+	"assets": {}
+}

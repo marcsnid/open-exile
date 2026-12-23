@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, marcsnid/update_for_modern ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cmake ninja sdl3 sdl3_image sdl3_ttf zlib
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build zlib1g-dev libx11-dev
+          # SDL3 packages are not available on all runners yet. If they are
+          # missing, build SDL3/SDL3_image/SDL3_ttf from source here.
+
+      - name: Configure
+        run: cmake --preset default
+
+      - name: Build
+        run: cmake --build --preset default -- -j4
+
+      - name: Test
+        run: ctest --preset default --output-on-failure
