@@ -1608,7 +1608,7 @@ void handle_talk_node(int which_talk_entry, bool is_redo) {
 			if(which_talk_entry == -1) goto SPECIAL_DUNNO;
 			break;
 		case TALK_RECORD:
-			if(univ.party.save_talk(univ.town->talking.people[store_personality%10].title, univ.town->name, save_talk_str1, save_talk_str2)) {
+			if(univ.party.save_talk(univ.town.cur_talk().people[store_personality%10].title, univ.town->name, save_talk_str1, save_talk_str2)) {
 				give_help(57,0);
 				play_sound(0);
 				ASB("Added to conversation notes.");
