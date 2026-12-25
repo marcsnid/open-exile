@@ -1,0 +1,363 @@
+#!/usr/bin/env python3
+"""Readers for the Exile II TOWN.DAT and OUTDOOR.DAT data files.
+
+The offsets below are verified from EXILE2.EXE, including the town loaders
+FUN_10a8_1375, FUN_10a8_143f, and FUN_10a8_15f5, the byte-swap helper
+FUN_10a8_1321, and the outdoor loader FUN_10a8_271b. Multi-byte numeric
+fields are big-endian on disk. Terrain maps are row-major and are exposed as
+terrain[y][x].
+
+TOWN.DAT contains 130 records in three classes:
+
+    slots   0.. 19: 0x2ea4 bytes, 64x64 map, 16 area rects, 12 descriptions
+    slots  20.. 69: 0x2048 bytes, 48x48 map, 12 area rects, 10 descriptions
+    slots  70..129: 0x11d4 bytes, 24x24 map,  4 area rects,  4 descriptions
+
+Each record has a 0xcbc-byte prefix followed by terrain, area rects,
+descriptions, and a second map. The prefix fields exposed here are the
+wandering monster lists and locations, special locations and ids, sign
+locations, lighting, start locations, and exit locations and specs. The 24
+80-byte item slots at 0x522..0xca2 and the 26 trailer bytes at 0xca2..0xcbc
+are deferred and are not included in TownRecord.
+
+Rectangle words on disk are (left, top, right, bottom). Records expose the
+BoE/Exile order (top, left, bottom, right). Area descriptions and the second
+map follow the rectangles; the second map is raw and its semantics are
+undecoded in this slice.
+
+OUTDOOR.DAT contains 56 fixed-size 0xc10-byte records in an 8 by 7 grid.
+Record index is y * 8 + x. Each record starts with a 48x48 row-major terrain
+map. The fields decoded from metadata are special locations and ids, area
+rects, area descriptions, and the sector name. Other metadata, including
+exit/town-entrance records, object records, and signs, is left undecoded;
+only the verified offsets listed here are used.
+"""
+
+from __future__ import annotations
+
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+
+
+# ---------------------------------------------------------------------------
+# Basic helpers
+# ---------------------------------------------------------------------------
+
+
+def be16(data: bytes, offset: int) -> int:
+    """Read an unsigned big-endian 16-bit integer."""
+    return struct.unpack_from(">H", data, offset)[0]
+
+
+def c_string(raw: bytes) -> str:
+    """Decode a NUL-padded fixed-width ASCII string."""
+    return raw.split(b"\0", 1)[0].decode("ascii", errors="replace")
+
+
+def _loc(data: bytes, offset: int) -> tuple[int, int]:
+    return data[offset], data[offset + 1]
+
+
+def _locations(data: bytes, offset: int, count: int) -> list[tuple[int, int]]:
+    return [_loc(data, offset + i * 2) for i in range(count)]
+
+
+def _rects(data: bytes, offset: int, count: int) -> list[tuple[int, int, int, int]]:
+    rects = []
+    for i in range(count):
+        p = offset + i * 8
+        left = be16(data, p)
+        top = be16(data, p + 2)
+        right = be16(data, p + 4)
+        bottom = be16(data, p + 6)
+        rects.append((top, left, bottom, right))
+    return rects
+
+
+def _map(data: bytes, offset: int, dim: int) -> list[list[int]]:
+    return [
+        [data[offset + y * dim + x] for x in range(dim)]
+        for y in range(dim)
+    ]
+
+
+def _require_min_size(data: bytes, expected: int, name: str) -> None:
+    if len(data) < expected:
+        raise ValueError(
+            f"{name} is too short: expected at least {expected} bytes, "
+            f"got {len(data)}"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Town layouts and records
+# ---------------------------------------------------------------------------
+
+
+TOWN_RECORD_COUNT = 130
+TOWN_DAT_SIZE = 925840
+TOWN_PREFIX_SIZE = 0xCBC
+
+# Verified town-prefix offsets from the EXILE2.EXE loaders.
+TOWN_WANDERING_LISTS_OFFSET = 0x460
+TOWN_WANDERING_LOCS_OFFSET = 0x470
+TOWN_SPECIAL_LOCS_OFFSET = 0x478
+TOWN_SPECIAL_IDS_OFFSET = 0x4C8
+TOWN_SIGN_LOCS_OFFSET = 0x4F0
+TOWN_LIGHTING_OFFSET = 0x508
+TOWN_START_LOCS_OFFSET = 0x50A
+TOWN_EXIT_LOCS_OFFSET = 0x512
+TOWN_EXIT_SPECS_OFFSET = 0x51A
+
+
+@dataclass(frozen=True)
+class TownLayout:
+    first: int
+    count: int
+    record_size: int
+    dim: int
+    area_rect_count: int
+    area_desc_count: int
+
+    @property
+    def terrain_size(self) -> int:
+        return self.dim * self.dim
+
+    @property
+    def terrain_offset(self) -> int:
+        return TOWN_PREFIX_SIZE
+
+    @property
+    def rect_offset(self) -> int:
+        return self.terrain_offset + self.terrain_size
+
+    @property
+    def area_offset(self) -> int:
+        return self.rect_offset + self.area_rect_count * 8
+
+    @property
+    def map_b_offset(self) -> int:
+        return self.area_offset + self.area_desc_count * 30
+
+    @property
+    def map_b_end(self) -> int:
+        return self.map_b_offset + self.terrain_size
+
+
+TOWN_LAYOUTS: tuple[TownLayout, ...] = (
+    TownLayout(0, 20, 0x2EA4, 64, 16, 12),
+    TownLayout(20, 50, 0x2048, 48, 12, 10),
+    TownLayout(70, 60, 0x11D4, 24, 4, 4),
+)
+
+
+def layout_for_town(index: int) -> TownLayout:
+    for layout in TOWN_LAYOUTS:
+        if layout.first <= index < layout.first + layout.count:
+            return layout
+    raise ValueError(f"town index out of range: {index}")
+
+
+def town_record_offset(index: int) -> int:
+    layout_for_town(index)
+    offset = 0
+    for layout in TOWN_LAYOUTS:
+        if index < layout.first:
+            break
+        if index < layout.first + layout.count:
+            return offset + (index - layout.first) * layout.record_size
+        offset += layout.count * layout.record_size
+    raise ValueError(f"town index out of range: {index}")
+
+
+@dataclass
+class TownRecord:
+    index: int
+    dim: int
+    terrain: list[list[int]]
+    map_b: list[list[int]]
+    area_rects: list[tuple[int, int, int, int]]
+    area_desc: list[str]
+    wandering_lists: list[list[int]]
+    wandering_locs: list[tuple[int, int]]
+    special_locs: list[tuple[int, int]]
+    special_ids: list[int]
+    sign_locs: list[tuple[int, int]]
+    lighting_type: int
+    start_locs: list[tuple[int, int]]
+    exit_locs: list[tuple[int, int]]
+    exit_specs: list[int]
+
+
+def read_town(town_data: bytes, index: int) -> TownRecord:
+    """Parse one of the 130 town records."""
+    layout = layout_for_town(index)
+    base = town_record_offset(index)
+    end = base + layout.record_size
+    if len(town_data) < end:
+        raise ValueError(
+            f"TOWN.DAT is truncated at town {index}: need {end} bytes, "
+            f"got {len(town_data)}"
+        )
+    rec = town_data[base:end]
+
+    terrain = _map(rec, layout.terrain_offset, layout.dim)
+    map_b = _map(rec, layout.map_b_offset, layout.dim)
+    area_rects = _rects(rec, layout.rect_offset, layout.area_rect_count)
+    area_desc = [
+        c_string(rec[layout.area_offset + i * 30 : layout.area_offset + (i + 1) * 30])
+        for i in range(layout.area_desc_count)
+    ]
+
+    wandering_lists = [
+        list(rec[TOWN_WANDERING_LISTS_OFFSET + i * 4 : TOWN_WANDERING_LISTS_OFFSET + (i + 1) * 4])
+        for i in range(4)
+    ]
+    wandering_locs = _locations(rec, TOWN_WANDERING_LOCS_OFFSET, 4)
+    special_locs = _locations(rec, TOWN_SPECIAL_LOCS_OFFSET, 40)
+    special_ids = list(rec[TOWN_SPECIAL_IDS_OFFSET : TOWN_SPECIAL_IDS_OFFSET + 40])
+    sign_locs = _locations(rec, TOWN_SIGN_LOCS_OFFSET, 12)
+    start_locs = _locations(rec, TOWN_START_LOCS_OFFSET, 4)
+    exit_locs = _locations(rec, TOWN_EXIT_LOCS_OFFSET, 4)
+    exit_specs = [be16(rec, TOWN_EXIT_SPECS_OFFSET + i * 2) for i in range(4)]
+
+    return TownRecord(
+        index=index,
+        dim=layout.dim,
+        terrain=terrain,
+        map_b=map_b,
+        area_rects=area_rects,
+        area_desc=area_desc,
+        wandering_lists=wandering_lists,
+        wandering_locs=wandering_locs,
+        special_locs=special_locs,
+        special_ids=special_ids,
+        sign_locs=sign_locs,
+        lighting_type=be16(rec, TOWN_LIGHTING_OFFSET),
+        start_locs=start_locs,
+        exit_locs=exit_locs,
+        exit_specs=exit_specs,
+    )
+
+
+def read_all_towns(town_data: bytes) -> list[TownRecord]:
+    _require_min_size(town_data, TOWN_DAT_SIZE, "TOWN.DAT")
+    return [read_town(town_data, i) for i in range(TOWN_RECORD_COUNT)]
+
+
+# ---------------------------------------------------------------------------
+# Outdoor records
+# ---------------------------------------------------------------------------
+
+
+OUTDOOR_RECORD_COUNT = 56
+OUTDOOR_RECORD_SIZE = 0xC10
+OUTDOOR_DAT_SIZE = 172928
+OUTDOOR_DIM = 48
+OUTDOOR_GRID_WIDTH = 8
+OUTDOOR_GRID_HEIGHT = 7
+OUTDOOR_METADATA_OFFSET = 0x900
+
+# Metadata offsets are relative to OUTDOOR_METADATA_OFFSET and were verified
+# from the outdoor loader FUN_10a8_271b.
+OUTDOOR_META_SPECIAL_LOCS = 0x00
+OUTDOOR_META_SPECIAL_IDS = 0x24
+OUTDOOR_META_AREA_RECTS = 0xA2
+OUTDOOR_META_AREA_DESC = 0xE2
+OUTDOOR_META_NAME = 0x1D2
+OUTDOOR_AREA_COUNT = 8
+OUTDOOR_STRING_WIDTH = 30
+
+
+@dataclass
+class OutdoorRecord:
+    index: int
+    terrain: list[list[int]]
+    special_locs: list[tuple[int, int]]
+    special_ids: list[int]
+    area_rects: list[tuple[int, int, int, int]]
+    area_desc: list[str]
+    name: str
+
+
+def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
+    """Parse one sector; index is the flat y * 8 + x record index."""
+    if not 0 <= index < OUTDOOR_RECORD_COUNT:
+        raise ValueError(f"outdoor sector index out of range: {index}")
+    base = index * OUTDOOR_RECORD_SIZE
+    end = base + OUTDOOR_RECORD_SIZE
+    if len(outdoor_data) < end:
+        raise ValueError(
+            f"OUTDOOR.DAT is truncated at sector {index}: need {end} bytes, "
+            f"got {len(outdoor_data)}"
+        )
+    rec = outdoor_data[base:end]
+    meta = OUTDOOR_METADATA_OFFSET
+
+    terrain = _map(rec, 0, OUTDOOR_DIM)
+    special_locs = _locations(rec, meta + OUTDOOR_META_SPECIAL_LOCS, 18)
+    special_ids = list(
+        rec[meta + OUTDOOR_META_SPECIAL_IDS : meta + OUTDOOR_META_SPECIAL_IDS + 18]
+    )
+    area_rects = _rects(rec, meta + OUTDOOR_META_AREA_RECTS, OUTDOOR_AREA_COUNT)
+    area_desc = [
+        c_string(
+            rec[
+                meta + OUTDOOR_META_AREA_DESC + i * OUTDOOR_STRING_WIDTH :
+                meta + OUTDOOR_META_AREA_DESC + (i + 1) * OUTDOOR_STRING_WIDTH
+            ]
+        )
+        for i in range(OUTDOOR_AREA_COUNT)
+    ]
+    name = c_string(
+        rec[
+            meta + OUTDOOR_META_NAME :
+            meta + OUTDOOR_META_NAME + OUTDOOR_STRING_WIDTH
+        ]
+    )
+
+    return OutdoorRecord(
+        index=index,
+        terrain=terrain,
+        special_locs=special_locs,
+        special_ids=special_ids,
+        area_rects=area_rects,
+        area_desc=area_desc,
+        name=name,
+    )
+
+
+def read_all_outdoors(outdoor_data: bytes) -> list[OutdoorRecord]:
+    _require_min_size(outdoor_data, OUTDOOR_DAT_SIZE, "OUTDOOR.DAT")
+    return [read_outdoor(outdoor_data, i) for i in range(OUTDOOR_RECORD_COUNT)]
+
+
+# ---------------------------------------------------------------------------
+# Convenience loader
+# ---------------------------------------------------------------------------
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_GAME_DIR = REPO_ROOT / "build" / "exile2-game"
+
+
+@dataclass
+class Exile2Data:
+    town_bytes: bytes
+    outdoor_bytes: bytes
+    towns: list[TownRecord]
+    outdoors: list[OutdoorRecord]
+
+
+def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
+    """Load all towns and outdoor sectors from an extracted game directory."""
+    game_dir = Path(game_dir)
+    town_bytes = (game_dir / "TOWN.DAT").read_bytes()
+    outdoor_bytes = (game_dir / "OUTDOOR.DAT").read_bytes()
+    return Exile2Data(
+        town_bytes=town_bytes,
+        outdoor_bytes=outdoor_bytes,
+        towns=read_all_towns(town_bytes),
+        outdoors=read_all_outdoors(outdoor_bytes),
+    )

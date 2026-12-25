@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+"""Inspect the Exile II data files and verify their decoded layout.
+
+    python3 scripts/exile2/inspect_exile2.py --game-dir /path/to/game
+    python3 scripts/exile2/inspect_exile2.py --town 0 --sector 0
+    python3 scripts/exile2/inspect_exile2.py --check
+
+Without --check, the tool prints the record layouts and any requested town or
+sector summaries. With --check, it reads every record and verifies the known
+layout invariants and shipped-data anchors.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import exile2_format as ex2
+
+
+def print_layouts() -> None:
+    print("TOWN.DAT layouts:")
+    for layout in ex2.TOWN_LAYOUTS:
+        print(
+            f"  slots {layout.first:3d}..{layout.first + layout.count - 1:3d}: "
+            f"record {layout.record_size:5d}, map {layout.dim:2d}x{layout.dim:2d}, "
+            f"rects {layout.area_rect_count:2d}, descriptions {layout.area_desc_count:2d}"
+        )
+        print(
+            f"    tail 0x{layout.terrain_offset:x}..0x{layout.map_b_end:x}: "
+            f"terrain@0x{layout.terrain_offset:x}, rects@0x{layout.rect_offset:x}, "
+            f"areas@0x{layout.area_offset:x}, map_b@0x{layout.map_b_offset:x}"
+        )
+    print(
+        f"OUTDOOR.DAT: {ex2.OUTDOOR_RECORD_COUNT} records of "
+        f"{ex2.OUTDOOR_RECORD_SIZE} bytes, {ex2.OUTDOOR_DIM}x{ex2.OUTDOOR_DIM} "
+        f"row-major terrain, metadata@0x{ex2.OUTDOOR_METADATA_OFFSET:x}"
+    )
+
+
+def _active_locations(locations: list[tuple[int, int]]) -> int:
+    return sum(location != (0, 0) for location in locations)
+
+
+def _terrain_sample(record: ex2.TownRecord | ex2.OutdoorRecord) -> list[int]:
+    return record.terrain[0][:16]
+
+
+def print_town(town: ex2.TownRecord) -> None:
+    first_description = town.area_desc[0] if town.area_desc else ""
+    print(f"\nTown {town.index}: {town.dim}x{town.dim}, lighting {town.lighting_type}")
+    print(f"  first area description: {first_description!r}")
+    print(f"  start locations (N,E,S,W): {town.start_locs}")
+    print(
+        f"  special count: {_active_locations(town.special_locs)} of "
+        f"{len(town.special_locs)}"
+    )
+    print(f"  sign count: {_active_locations(town.sign_locs)} of {len(town.sign_locs)}")
+    print(f"  terrain sample (row y=0, first 16 x): {_terrain_sample(town)}")
+
+
+def print_sector(sector: ex2.OutdoorRecord) -> None:
+    first_description = sector.area_desc[0] if sector.area_desc else ""
+    print(
+        f"\nOutdoor sector {sector.index}: {ex2.OUTDOOR_DIM}x{ex2.OUTDOOR_DIM}, "
+        f"name {sector.name!r}"
+    )
+    print(f"  first area description: {first_description!r}")
+    print(
+        f"  special count: {_active_locations(sector.special_locs)} of "
+        f"{len(sector.special_locs)}"
+    )
+    print(f"  terrain sample (row y=0, first 16 x): {_terrain_sample(sector)}")
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def _check_location(
+    location: tuple[int, int], dim: int, label: str, nonzero_only: bool
+) -> None:
+    if nonzero_only and location == (0, 0):
+        return
+    x, y = location
+    _require(
+        0 <= x < dim and 0 <= y < dim,
+        f"{label} out of bounds: {location} for map dimension {dim}",
+    )
+
+
+def _check_specials(
+    locations: list[tuple[int, int]],
+    ids: list[int],
+    dim: int,
+    label: str,
+    check_bounds: bool,
+) -> None:
+    _require(len(locations) == len(ids), f"{label}: special location/id length mismatch")
+    for i, (location, special_id) in enumerate(zip(locations, ids)):
+        _require(
+            (special_id != 0) == (location != (0, 0)),
+            f"{label}: special id/location mismatch at slot {i}: "
+            f"id {special_id}, location {location}",
+        )
+        if check_bounds:
+            _check_location(location, dim, f"{label} special location {i}", True)
+
+
+def _check_rects(
+    rects: list[tuple[int, int, int, int]],
+    dim: int,
+    description_count: int,
+    label: str,
+    check_unused_zero: bool,
+) -> None:
+    for i, rect in enumerate(rects):
+        top, left, bottom, right = rect
+        if any(rect):
+            _require(
+                0 <= top <= bottom < dim and 0 <= left <= right < dim,
+                f"{label} rect {i} out of bounds or inverted: {rect} "
+                f"for map dimension {dim}",
+            )
+        if check_unused_zero and i >= description_count:
+            _require(
+                not any(rect),
+                f"{label} unused rect {i} is nonzero: {rect}",
+            )
+
+
+def _check_string_bytes(raw: bytes, label: str) -> None:
+    for i, value in enumerate(raw):
+        _require(
+            value == 0 or 32 <= value <= 126,
+            f"{label} contains non-printable/non-ASCII byte 0x{value:02x} at {i}",
+        )
+
+
+def _check_raw_strings(data: ex2.Exile2Data) -> None:
+    for town in data.towns:
+        layout = ex2.layout_for_town(town.index)
+        base = ex2.town_record_offset(town.index)
+        rec = data.town_bytes[base : base + layout.record_size]
+        for i in range(layout.area_desc_count):
+            start = layout.area_offset + i * 30
+            _check_string_bytes(
+                rec[start : start + 30], f"town {town.index} area description {i}"
+            )
+
+    for sector in data.outdoors:
+        base = sector.index * ex2.OUTDOOR_RECORD_SIZE
+        rec = data.outdoor_bytes[base : base + ex2.OUTDOOR_RECORD_SIZE]
+        meta = ex2.OUTDOOR_METADATA_OFFSET
+        for i in range(ex2.OUTDOOR_AREA_COUNT):
+            start = meta + ex2.OUTDOOR_META_AREA_DESC + i * ex2.OUTDOOR_STRING_WIDTH
+            _check_string_bytes(
+                rec[start : start + ex2.OUTDOOR_STRING_WIDTH],
+                f"outdoor sector {sector.index} area description {i}",
+            )
+        start = meta + ex2.OUTDOOR_META_NAME
+        _check_string_bytes(
+            rec[start : start + ex2.OUTDOOR_STRING_WIDTH],
+            f"outdoor sector {sector.index} name",
+        )
+
+
+def _check_layout_constants() -> None:
+    _require(
+        sum(layout.count for layout in ex2.TOWN_LAYOUTS) == ex2.TOWN_RECORD_COUNT,
+        "town layout class counts do not total 130",
+    )
+    _require(
+        sum(layout.count * layout.record_size for layout in ex2.TOWN_LAYOUTS)
+        == ex2.TOWN_DAT_SIZE,
+        "town record sizes do not total TOWN.DAT size",
+    )
+    for layout in ex2.TOWN_LAYOUTS:
+        _require(
+            layout.map_b_end == layout.record_size,
+            f"town layout at slot {layout.first} has inconsistent tail size",
+        )
+    _require(
+        ex2.OUTDOOR_GRID_WIDTH * ex2.OUTDOOR_GRID_HEIGHT == ex2.OUTDOOR_RECORD_COUNT,
+        "outdoor grid dimensions do not total 56 sectors",
+    )
+    _require(
+        ex2.OUTDOOR_RECORD_COUNT * ex2.OUTDOOR_RECORD_SIZE == ex2.OUTDOOR_DAT_SIZE,
+        "outdoor record sizes do not total OUTDOOR.DAT size",
+    )
+    _require(
+        ex2.OUTDOOR_METADATA_OFFSET == ex2.OUTDOOR_DIM * ex2.OUTDOOR_DIM,
+        "outdoor metadata does not follow the terrain map",
+    )
+
+
+def check_exile2(data: ex2.Exile2Data) -> None:
+    """Verify all record invariants and the known shipped-data anchors."""
+    _check_layout_constants()
+    _require(len(data.towns) == ex2.TOWN_RECORD_COUNT, "expected 130 town records")
+    _require(len(data.outdoors) == ex2.OUTDOOR_RECORD_COUNT, "expected 56 outdoor records")
+    _require(
+        len(data.town_bytes) == ex2.TOWN_DAT_SIZE,
+        f"TOWN.DAT has size {len(data.town_bytes)}, expected {ex2.TOWN_DAT_SIZE}",
+    )
+    _require(
+        len(data.outdoor_bytes) == ex2.OUTDOOR_DAT_SIZE,
+        f"OUTDOOR.DAT has size {len(data.outdoor_bytes)}, expected {ex2.OUTDOOR_DAT_SIZE}",
+    )
+
+    for town in data.towns:
+        layout = ex2.layout_for_town(town.index)
+        label = f"town {town.index}"
+        _require(town.dim == layout.dim, f"{label}: incorrect map dimension")
+        _require(
+            len(town.terrain) == town.dim
+            and all(len(row) == town.dim for row in town.terrain),
+            f"{label}: terrain is not {town.dim}x{town.dim}",
+        )
+        _require(
+            len(town.map_b) == town.dim and all(len(row) == town.dim for row in town.map_b),
+            f"{label}: second map is not {town.dim}x{town.dim}",
+        )
+        _require(
+            all(value <= 255 for row in town.terrain for value in row),
+            f"{label}: terrain value exceeds 255",
+        )
+        _check_specials(
+            town.special_locs, town.special_ids, town.dim, label, check_bounds=True
+        )
+        for i, location in enumerate(town.wandering_locs):
+            _check_location(location, town.dim, f"{label} wandering location {i}", True)
+        for i, location in enumerate(town.sign_locs):
+            _check_location(location, town.dim, f"{label} sign location {i}", True)
+        for i, location in enumerate(town.start_locs):
+            _check_location(location, town.dim, f"{label} start location {i}", False)
+        _require(
+            town.lighting_type in (0, 1, 2),
+            f"{label}: invalid lighting type {town.lighting_type}",
+        )
+        _check_rects(
+            town.area_rects,
+            town.dim,
+            layout.area_desc_count,
+            label,
+            check_unused_zero=True,
+        )
+
+    for sector in data.outdoors:
+        label = f"outdoor sector {sector.index}"
+        _require(
+            len(sector.terrain) == ex2.OUTDOOR_DIM
+            and all(len(row) == ex2.OUTDOOR_DIM for row in sector.terrain),
+            f"{label}: terrain is not 48x48",
+        )
+        _require(
+            all(value <= 255 for row in sector.terrain for value in row),
+            f"{label}: terrain value exceeds 255",
+        )
+        _check_specials(
+            sector.special_locs,
+            sector.special_ids,
+            ex2.OUTDOOR_DIM,
+            label,
+            check_bounds=False,
+        )
+        _check_rects(
+            sector.area_rects,
+            ex2.OUTDOOR_DIM,
+            ex2.OUTDOOR_AREA_COUNT,
+            label,
+            check_unused_zero=False,
+        )
+
+    _check_raw_strings(data)
+
+    town0 = data.towns[0]
+    town1 = data.towns[1]
+    town20 = data.towns[20]
+    _require(
+        town0.area_desc[0] == "Goblin Quarters",
+        f"town 0 area description anchor failed: {town0.area_desc[0]!r}",
+    )
+    _require(
+        town20.area_desc[0] == "Warehouse Storeroom",
+        f"town 20 area description anchor failed: {town20.area_desc[0]!r}",
+    )
+    _require(
+        town1.start_locs == [(32, 4), (59, 32), (32, 59), (4, 32)],
+        f"town 1 start location anchor failed: {town1.start_locs}",
+    )
+    _require(
+        town0.lighting_type in (0, 1, 2),
+        f"town 0 lighting anchor failed: {town0.lighting_type}",
+    )
+
+    sector0 = data.outdoors[0]
+    sector2 = data.outdoors[2]
+    _require(
+        sector0.name == "Very Deep in Empire Lands",
+        f"outdoor sector 0 name anchor failed: {sector0.name!r}",
+    )
+    _require(
+        sector0.area_desc[0] == "Bridge to Garzahd's Castle",
+        f"outdoor sector 0 area description anchor failed: {sector0.area_desc[0]!r}",
+    )
+    _require(
+        sector0.area_rects[0] == (2, 2, 9, 6),
+        f"outdoor sector 0 rect anchor failed: {sector0.area_rects[0]}",
+    )
+    _require(
+        sector2.name == "Northern Islands",
+        f"outdoor sector 2 name anchor failed: {sector2.name!r}",
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game-dir", type=Path, default=ex2.DEFAULT_GAME_DIR)
+    parser.add_argument("--town", type=int, help="Print this town slot")
+    parser.add_argument("--sector", type=int, help="Print this outdoor sector")
+    parser.add_argument("--check", action="store_true", help="Check every record and anchor")
+    args = parser.parse_args(argv)
+
+    try:
+        data = ex2.load_exile2(args.game_dir)
+        if args.check:
+            check_exile2(data)
+            class_counts = ", ".join(
+                f"{layout.count} slots {layout.first}..{layout.first + layout.count - 1}"
+                for layout in ex2.TOWN_LAYOUTS
+            )
+            print(
+                f"Checked 130 towns ({class_counts}) and 56 outdoor sectors; "
+                "all layout and anchor checks passed."
+            )
+            return 0
+
+        print_layouts()
+        print(f"\nLoaded {len(data.towns)} towns and {len(data.outdoors)} outdoor sectors.")
+        if args.town is not None:
+            if not 0 <= args.town < len(data.towns):
+                raise ValueError(f"town index out of range: {args.town}")
+            print_town(data.towns[args.town])
+        if args.sector is not None:
+            if not 0 <= args.sector < len(data.outdoors):
+                raise ValueError(f"outdoor sector index out of range: {args.sector}")
+            print_sector(data.outdoors[args.sector])
+    except (OSError, ValueError) as exc:
+        print(f"inspect_exile2: error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
