@@ -56,6 +56,9 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import convert_common
+
 import exile3_format as ex3
 import exile3_graphics as ex3g
 
@@ -973,20 +976,9 @@ def make_start_locs_walkable(
     if dim == 0:
         return
     walkable = {i for i, flag in enumerate(terrain_flags) if flag <= 2}
-    for i, (sx, sy) in enumerate(town.start_locs):
-        if not (0 <= sx < dim and 0 <= sy < dim):
-            continue
-        if town.terrain[sx][sy] in walkable:
-            continue
-        candidates = [
-            (abs(x - sx) + abs(y - sy), x, y)
-            for x in range(dim)
-            for y in range(dim)
-            if town.terrain[x][y] in walkable
-        ]
-        if candidates:
-            _, x, y = min(candidates)
-            town.start_locs[i] = (x, y)
+    convert_common.make_start_locs_walkable(
+        town.terrain, town.start_locs, town.layout.dim, walkable
+    )
 
 ROAD_TERRAINS = {232, 233, 234}
 
@@ -998,15 +990,7 @@ def apply_road_states(
     terrain: list[list[int]], dim: int
 ) -> set[tuple[int, int]]:
     """Replace Exile road terrain with its real ground plus a BoE road field."""
-    cells: set[tuple[int, int]] = set()
-    for x in range(dim):
-        for y in range(dim):
-            underlay = ROAD_UNDERLAY.get(terrain[x][y])
-            if underlay is None:
-                continue
-            terrain[x][y] = underlay
-            cells.add((x, y))
-    return cells
+    return convert_common.apply_road_states(terrain, dim, ROAD_UNDERLAY)
 
 
 def prepare_mapless_town(
@@ -1258,17 +1242,8 @@ def write_town_map(
     road_cells: set[tuple[int, int]] | None = None,
 ) -> None:
     features = map_feature_map(town, valid_item_ids, signs, road_cells)
-    lines = []
-    dim = town.layout.dim
-    for y in range(dim):
-        cells = []
-        for x in range(dim):
-            value = town.terrain[x][y]
-            if (x, y) in features:
-                value = f"{value}{''.join(features[(x, y)])}"
-            cells.append(str(value))
-        lines.append(",".join(cells))
-    (out_dir / f"town{town.index}.map").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    text = convert_common.format_map_grid(town.terrain, town.layout.dim, features)
+    (out_dir / f"town{town.index}.map").write_text(text, encoding="utf-8")
 
 
 def write_town_xml(
@@ -2048,23 +2023,19 @@ def write_outdoor_map(
         text = sector.sign_texts[i] if i < len(sector.sign_texts) else ""
         if text.strip():
             signs[(x, y)] = i
-    lines = []
-    for y in range(ex3.OUTDOOR_DIM):
-        cells = []
-        for x in range(ex3.OUTDOOR_DIM):
-            value = sector.terrain[x][y]
-            if (x, y) in entrances:
-                value = f"{value}@{entrances[(x, y)]}"
-            if (x, y) in specials:
-                value = f"{value}:{specials[(x, y)]}"
-            if (x, y) in signs:
-                value = f"{value}!{signs[(x, y)]}"
-            if road_cells and (x, y) in road_cells:
-                value = f"{value}&25"
-            cells.append(str(value))
-        lines.append(",".join(cells))
+    features: dict[tuple[int, int], list[str]] = {}
+    for (x, y), town in entrances.items():
+        features.setdefault((x, y), []).append(f"@{town}")
+    for (x, y), special in specials.items():
+        features.setdefault((x, y), []).append(f":{special}")
+    for (x, y), sign in signs.items():
+        features.setdefault((x, y), []).append(f"!{sign}")
+    if road_cells:
+        for x, y in road_cells:
+            features.setdefault((x, y), []).append("&25")
+    text = convert_common.format_map_grid(sector.terrain, ex3.OUTDOOR_DIM, features)
     (out_dir / f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}.map").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
+        text, encoding="utf-8"
     )
 
 

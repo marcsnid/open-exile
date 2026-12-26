@@ -16,5 +16,4 @@ out_dir=${2:-"$root/build/exile2-scenario"}
 
 exec python3 "$here/convert_exile2.py" \
 	--game-dir "$game_dir" \
-	--out "$out_dir" \
-	--template "$root/rsrc/scenarios/busywork"
+	--out "$out_dir"

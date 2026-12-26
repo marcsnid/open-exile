@@ -92,6 +92,14 @@ def print_sector(sector: ex2.OutdoorRecord) -> None:
         f"  special count: {_active_locations(sector.special_locs)} of "
         f"{len(sector.special_locs)}"
     )
+    print(
+        f"  exit count: {_active_locations(sector.exit_locs)} of "
+        f"{len(sector.exit_locs)}"
+    )
+    print(
+        f"  sign count: {_active_locations(sector.sign_locs)} of "
+        f"{len(sector.sign_locs)}"
+    )
     print(f"  terrain sample (row y=0, first 16 x): {_terrain_sample(sector)}")
 
 
@@ -458,6 +466,11 @@ def check_exile2(data: ex2.Exile2Data) -> None:
             check_unused_zero=True,
         )
 
+    active_exit_count = 0
+    zero_dest_exit_count = 0
+    ground_exit_count = 0
+    active_sign_count = 0
+    outdoor_exit_terrains = {171, 172, 173, 174, 175, 176, 177, 178, 179}
     for sector in data.outdoors:
         label = f"outdoor sector {sector.index}"
         _require(
@@ -492,6 +505,79 @@ def check_exile2(data: ex2.Exile2Data) -> None:
             label,
             check_unused_zero=False,
         )
+        _require(
+            len(sector.exit_locs) == ex2.OUTDOOR_EXIT_COUNT
+            and len(sector.exit_dests) == ex2.OUTDOOR_EXIT_COUNT
+            and len(sector.sign_locs) == ex2.OUTDOOR_SIGN_COUNT
+            and len(sector.sign_texts) == ex2.OUTDOOR_SIGN_COUNT,
+            f"{label}: incorrect exit or sign field length",
+        )
+        for slot, (location, destination) in enumerate(
+            zip(sector.exit_locs, sector.exit_dests)
+        ):
+            _check_location(
+                location, ex2.OUTDOOR_DIM, f"{label} exit location {slot}", True
+            )
+            _require(
+                0 <= destination <= 127,
+                f"{label} exit {slot} destination out of range: {destination}",
+            )
+            if location == (0, 0):
+                continue
+            active_exit_count += 1
+            if destination == 0:
+                zero_dest_exit_count += 1
+            terrain_id = sector.terrain[location[0]][location[1]]
+            if terrain_id == 177:
+                ground_exit_count += 1
+            else:
+                _require(
+                    terrain_id in outdoor_exit_terrains,
+                    f"{label} exit {slot} has unexpected terrain {terrain_id} "
+                    f"at {location}",
+                )
+        for slot, (location, text) in enumerate(
+            zip(sector.sign_locs, sector.sign_texts)
+        ):
+            _check_location(
+                location, ex2.OUTDOOR_DIM, f"{label} sign location {slot}", True
+            )
+            _require(
+                bool(text) == (location != (0, 0)),
+                f"{label} sign {slot} text/location mismatch: "
+                f"text {text!r}, location {location}",
+            )
+            _require(
+                all(32 <= ord(char) <= 126 for char in text),
+                f"{label} sign {slot} is not printable ASCII: {text!r}",
+            )
+            if location == (0, 0):
+                continue
+            active_sign_count += 1
+            terrain_id = sector.terrain[location[0]][location[1]]
+            _require(
+                terrain_id in (164, 166),
+                f"{label} sign {slot} has unexpected terrain {terrain_id} "
+                f"at {location}",
+            )
+
+    _require(
+        active_exit_count == 100,
+        f"active outdoor exit count is {active_exit_count}, expected 100",
+    )
+    _require(
+        zero_dest_exit_count == 2,
+        f"active outdoor exits with destination 0 total {zero_dest_exit_count}, "
+        "expected 2",
+    )
+    _require(
+        ground_exit_count == 9,
+        f"active outdoor exits on Ground total {ground_exit_count}, expected 9",
+    )
+    _require(
+        active_sign_count == 64,
+        f"active outdoor sign count is {active_sign_count}, expected 64",
+    )
 
     _check_raw_strings(data)
 
@@ -529,7 +615,13 @@ def check_exile2(data: ex2.Exile2Data) -> None:
     )
 
     sector0 = data.outdoors[0]
+    sector1 = data.outdoors[1]
     sector2 = data.outdoors[2]
+    _require(
+        (sector0.exit_locs[0], sector0.exit_dests[0]) == ((5, 3), 16),
+        f"outdoor sector 0 exit 0 anchor failed: "
+        f"{sector0.exit_locs[0]}, {sector0.exit_dests[0]}",
+    )
     _require(
         sector0.terrain[5][3] == 171,
         f"outdoor sector 0 terrain anchor failed: {sector0.terrain[5][3]}",
@@ -545,6 +637,20 @@ def check_exile2(data: ex2.Exile2Data) -> None:
     _require(
         sector0.area_rects[0] == (2, 2, 6, 9),
         f"outdoor sector 0 rect anchor failed: {sector0.area_rects[0]}",
+    )
+    _require(
+        sector1.sign_locs[0] == (24, 23),
+        f"outdoor sector 1 sign 0 location anchor failed: {sector1.sign_locs[0]}",
+    )
+    _require(
+        sector1.terrain[24][23] == 164,
+        f"outdoor sector 1 sign 0 terrain anchor failed: "
+        f"{sector1.terrain[24][23]}",
+    )
+    _require(
+        sector1.sign_texts[0]
+        == "The sign reads:    Staging Point D - 15 mi. w.    Khoth's Plains - 17 mi. n.",
+        f"outdoor sector 1 sign 0 text anchor failed: {sector1.sign_texts[0]!r}",
     )
     _require(
         sector2.name == "Northern Islands",

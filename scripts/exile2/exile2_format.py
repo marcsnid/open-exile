@@ -30,9 +30,10 @@ slice.
 OUTDOOR.DAT contains 56 fixed-size 0xc10-byte records in an 8 by 7 grid.
 Record index is y * 8 + x. Each record starts with a 48x48 x-major terrain
 map, exposed as terrain[x][y]. The fields decoded from metadata are special
-locations and ids, area rects, area descriptions, and the sector name. Other
-metadata, including exit/town-entrance records, object records, and signs, is
-left undecoded; only the verified offsets listed here are used.
+locations and ids, area rects, area descriptions, exit/town-entrance locations
+and destinations, the sector name, and sign locations. Outdoor sign texts are
+read from EXILE2.EXE RT_STRING resources. Other metadata, including object
+records, is left undecoded; only the verified offsets listed here are used.
 """
 
 from __future__ import annotations
@@ -472,11 +473,22 @@ OUTDOOR_METADATA_OFFSET = 0x900
 # from the outdoor loader FUN_10a8_271b.
 OUTDOOR_META_SPECIAL_LOCS = 0x00
 OUTDOOR_META_SPECIAL_IDS = 0x24
+OUTDOOR_META_EXIT_LOCS = 0x36
+OUTDOOR_META_EXIT_DESTS = 0x46
+OUTDOOR_META_SIGN_LOCS = 0x4E
 OUTDOOR_META_AREA_RECTS = 0xA2
 OUTDOOR_META_AREA_DESC = 0xE2
 OUTDOOR_META_NAME = 0x1D2
 OUTDOOR_AREA_COUNT = 8
 OUTDOOR_STRING_WIDTH = 30
+OUTDOOR_EXIT_COUNT = 8
+OUTDOOR_SIGN_COUNT = 8
+
+# Outdoor sign texts use Windows LoadString ids in EXILE2.EXE RT_STRING
+# resources. Each sector has eight sign text slots after its sector base.
+OUTDOOR_STRING_BASE = 56000
+OUTDOOR_STRING_STRIDE = 10
+OUTDOOR_SIGN_BASE_SLOT = 2
 
 
 @dataclass
@@ -490,9 +502,33 @@ class OutdoorRecord:
     area_rects: list[tuple[int, int, int, int]]
     area_desc: list[str]
     name: str
+    exit_locs: list[tuple[int, int]]
+    exit_dests: list[int]
+    sign_locs: list[tuple[int, int]]
+    sign_texts: list[str]
 
 
-def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
+def read_outdoor_sign_texts(exe_data: bytes) -> list[list[str]]:
+    """Read raw outdoor sign texts for all 56 sectors and 8 sign slots."""
+    strings = read_ne_string_resources(exe_data)
+    return [
+        [
+            strings.get(
+                OUTDOOR_STRING_BASE
+                + OUTDOOR_STRING_STRIDE * sector
+                + OUTDOOR_SIGN_BASE_SLOT
+                + slot,
+                "",
+            )
+            for slot in range(OUTDOOR_SIGN_COUNT)
+        ]
+        for sector in range(OUTDOOR_RECORD_COUNT)
+    ]
+
+
+def read_outdoor(
+    outdoor_data: bytes, index: int, sign_texts: list[str] | None = None
+) -> OutdoorRecord:
     """Parse one sector; index is the flat y * 8 + x record index."""
     if not 0 <= index < OUTDOOR_RECORD_COUNT:
         raise ValueError(f"outdoor sector index out of range: {index}")
@@ -527,6 +563,16 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
             meta + OUTDOOR_META_NAME + OUTDOOR_STRING_WIDTH
         ]
     )
+    exit_locs = _locations(rec, meta + OUTDOOR_META_EXIT_LOCS, OUTDOOR_EXIT_COUNT)
+    exit_dests = list(
+        rec[
+            meta + OUTDOOR_META_EXIT_DESTS :
+            meta + OUTDOOR_META_EXIT_DESTS + OUTDOOR_EXIT_COUNT
+        ]
+    )
+    sign_locs = _locations(rec, meta + OUTDOOR_META_SIGN_LOCS, OUTDOOR_SIGN_COUNT)
+    if sign_texts is None:
+        sign_texts = [""] * OUTDOOR_SIGN_COUNT
 
     return OutdoorRecord(
         index=index,
@@ -536,12 +582,25 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
         area_rects=area_rects,
         area_desc=area_desc,
         name=name,
+        exit_locs=exit_locs,
+        exit_dests=exit_dests,
+        sign_locs=sign_locs,
+        sign_texts=list(sign_texts),
     )
 
 
-def read_all_outdoors(outdoor_data: bytes) -> list[OutdoorRecord]:
+def read_all_outdoors(
+    outdoor_data: bytes, sign_texts: list[list[str]] | None = None
+) -> list[OutdoorRecord]:
     _require_min_size(outdoor_data, OUTDOOR_DAT_SIZE, "OUTDOOR.DAT")
-    return [read_outdoor(outdoor_data, i) for i in range(OUTDOOR_RECORD_COUNT)]
+    return [
+        read_outdoor(
+            outdoor_data,
+            i,
+            None if sign_texts is None else sign_texts[i],
+        )
+        for i in range(OUTDOOR_RECORD_COUNT)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -573,13 +632,14 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
     outdoor_bytes = (game_dir / "OUTDOOR.DAT").read_bytes()
     exe_bytes = (game_dir / "EXILE2.EXE").read_bytes()
     _require_min_size(exe_bytes, EXILE2_EXE_SIZE, "EXILE2.EXE")
+    outdoor_sign_texts = read_outdoor_sign_texts(exe_bytes)
     return Exile2Data(
         town_bytes=town_bytes,
         outdoor_bytes=outdoor_bytes,
         exe_bytes=exe_bytes,
         towns=read_all_towns(town_bytes),
         town_texts=read_town_texts(exe_bytes),
-        outdoors=read_all_outdoors(outdoor_bytes),
+        outdoors=read_all_outdoors(outdoor_bytes, outdoor_sign_texts),
         terrain_names=read_terrain_names(exe_bytes),
         monster_names=read_monster_names(exe_bytes),
         terrain_pictures=read_terrain_pictures(exe_bytes),

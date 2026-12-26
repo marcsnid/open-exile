@@ -5,13 +5,13 @@ Usage:
     python3 scripts/exile2/convert_exile2.py \
         --game-dir build/exile2-game \
         --out build/exile2-scenario \
-        --template rsrc/scenarios/busywork
+        --template rsrc/bases/bladbase
 
 This slice converts the 130 town maps, 56 outdoor maps, terrain names and
 pictures, town names/signs, area descriptions, and basic scenario metadata.
 Creature, item, special-node, dialogue, and remaining outdoor metadata
 conversion is intentionally deferred.  The item and monster tables are copied
-from the BoE template unchanged.
+from the BoE base scenario unchanged.
 """
 
 from __future__ import annotations
@@ -23,6 +23,9 @@ import shutil
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import convert_common
 
 try:
     from . import exile2_format as ex2
@@ -38,11 +41,20 @@ OUT_HEIGHT = 7
 OUTDOOR_DIM = 48
 START_TOWN = 41
 LIGHT_NAMES = ("lit", "dark", "drains", "none")
-TRIM_FRILLS = {"Water", "Lava", "Small Pool", "Pit/Combat Border"}
+# Bladbase supplies presentation; Exile II behaviour is explicit below.
+# Only these edge terrains need frill trim back to the ground terrain.
+EDGE_FRILLS = {1, 180, 181, 182, 183, 184, 185, 186, 187, 188}
+GROUND_ZERO = {0, 1, 177, 198, 199, 200, 201, 202, 203, 204, 224, 231}
+ROAD_UNDERLAY = {204: 0}
+ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 
 
 def esc(text: str) -> str:
     return html.escape(text, quote=False)
+
+
+def decode_sign_text(text: str) -> str:
+    return ex2.decode_game_text(text).replace("\r", "|")
 
 
 def xml_header(root: str, version: str = "2.0.0") -> str:
@@ -58,11 +70,11 @@ def find_repo_root() -> Path:
 
 
 def default_template() -> Path:
-    return find_repo_root() / "rsrc" / "scenarios" / "busywork"
+    return find_repo_root() / "rsrc" / "bases" / "bladbase"
 
 
 def normalize_terrain_name(name: str) -> str:
-    """Normalize only case and whitespace for exact template-name matching."""
+    """Normalize case and whitespace for template presentation lookup."""
     return " ".join(name.lower().split())
 
 
@@ -74,54 +86,138 @@ def set_child_text(block: ET.Element, tag: str, text: str) -> None:
 
 
 def build_terrain_xml(
-    template_xml: Path, out_xml: Path, exile_names: list[str]
-) -> None:
-    """Build a 256-entry terrain table using Exile II names and custom art."""
-    tree = ET.parse(template_xml)
+    template_dir: Path, out_xml: Path, exile_names: list[str]
+) -> dict[int, str]:
+    """Build Exile II terrain names, presentation, and explicit behaviour."""
+    if len(exile_names) < 232:
+        raise ValueError("Exile II terrain name table is incomplete")
+
+    tree = ET.parse(template_dir / "terrain.xml")
     root = tree.getroot()
-    template_blocks: dict[int, ET.Element] = {}
     blocks_by_name: dict[str, ET.Element] = {}
     for elem in root.findall("terrain"):
-        terrain_id = int(elem.get("id", "-1"))
-        template_blocks[terrain_id] = elem
         key = normalize_terrain_name(elem.findtext("name") or "")
         if key:
             blocks_by_name.setdefault(key, elem)
+    floor = blocks_by_name.get(normalize_terrain_name("Cave Floor"))
+    if floor is None:
+        raise ValueError("template terrain.xml has no Cave Floor block")
+
+    behaviour: dict[int, tuple[str, str, tuple[int, int, int]]] = {}
+
+    def add(ids, blockage: str, special: str = "none", flags=(-1, 0, 0)) -> None:
+        for terrain_id in ids:
+            behaviour[terrain_id] = (blockage, special, flags)
+
+    add(set(range(2, 21)) | {42, 43, 57, 58}, "move-and-sight")
+    add({21, 44, 59}, "sight")
+    add({29, 30, 31, 32, 67, 68, 69, 70}, "move-and-sight", "sign", (0, 0, 0))
+    add(
+        {33, 34, 35, 36, 71, 72, 73, 74, 37, 38, 39, 40, 52, 53, 54, 55},
+        "move-and-sight",
+    )
+    add({41, 56, 75}, "move-and-shoot")
+    add({162, 163, 207, 208, 223, 191, 194, 197, 157, 158}, "move-and-sight")
+    add({189, 190, 192, 193, 195, 196}, "move-and-shoot", "fragile", (148, 0, 0))
+
+    for closed, opened in {
+        22: 26, 23: 26, 24: 26, 25: 26,
+        45: 49, 46: 49, 47: 49, 48: 49,
+        60: 64, 61: 64, 62: 64, 63: 64,
+    }.items():
+        add({closed}, "move-and-sight", "step-change", (opened, 58, 0))
+    for opened, closed in {26: 22, 49: 45, 64: 60}.items():
+        add({opened}, "none", "use-change", (closed, 59, 0))
+    for closed, opened in {27: 28, 50: 51, 65: 66}.items():
+        add({closed}, "move-and-shoot", "unlock", (opened, 10, 0))
+    for opened, closed in {28: 27, 51: 50, 66: 65}.items():
+        add({opened}, "none", "lock", (closed, 0, 0))
+
+    add({164, 166}, "move-and-shoot", "sign", (0, 0, 0))
+    add(ENTRANCE_TERRAINS, "none", "town", (0, 0, 0))
+    add({232}, "none", "town", (0, 0, 0))
+    add({181, 182, 183, 184}, "none", "bridge", (0, 0, 0))
+    add({180, 185, 228}, "move")
+    add({186}, "move-and-shoot")
+    add({187, 188}, "monsters", "dmg", (6, 10, 1))
+    add({1}, "move")
+    add({93, 128, 130, 143, 81, 101}, "move-and-shoot", "box", (0, 0, 0))
+    add({90}, "move-and-sight", "box", (0, 0, 0))
+    add({144}, "none", "box", (0, 0, 0))
+    add({98, 125, 147}, "none", "bed", (-1, 0, 0))
+    add({161}, "none", "danger", (1, 25, 2))
+    add(
+        {
+            155, 156, 159, 160, 205, 206, 167, 168, 169, 170, 88, 89, 124,
+            86, 114, 87, 91, 117, 92, 110, 115, 116, 109, 85, 80, 129,
+            82, 83, 84, 106, 107, 108, 102, 103, 104, 105, 137, 138, 139,
+            140, 141, 227, 229, 142, 146,
+        },
+        "move-and-shoot",
+    )
+
+    overrides: dict[int, dict[str, str]] = {}
+
+    def set_properties(ids, **fields: str) -> None:
+        for terrain_id in ids:
+            overrides.setdefault(terrain_id, {}).update(fields)
+
+    set_properties({181, 182, 183, 184, 180}, boat="true")
+    set_properties({185}, fly="true", boat="false")
+    set_properties({228}, fly="true")
+    set_properties({187, 188}, light="1", boat="true", fly="false", ride="false")
+    set_properties({1}, fly="true", ground="0")
+    set_properties({142, 146, 214, 215}, light="6")
 
     new_root = ET.Element(root.tag, dict(root.attrib))
+    blockage_map: dict[int, str] = {}
     for terrain_id in range(256):
-        source = template_blocks.get(terrain_id)
-        if source is None:
-            raise ValueError(f"template terrain.xml has no terrain id {terrain_id}")
+        if terrain_id < 232:
+            name = exile_names[terrain_id]
+            source = blocks_by_name.get(normalize_terrain_name(name), floor)
+        elif terrain_id == 232:
+            name = "Town entrance"
+            source = floor
+        else:
+            name = "Unused"
+            source = floor
 
-        if terrain_id >= len(exile_names):
-            # Exile II only uses ids 0..231.  Preserve the unused BoE entries.
-            block = copy.deepcopy(source)
-            block.set("id", str(terrain_id))
-            new_root.append(block)
-            continue
-
-        exile_name = exile_names[terrain_id]
-        key = normalize_terrain_name(exile_name)
-        named_source = blocks_by_name.get(key) if key else None
-        if named_source is not None:
-            source = named_source
+        # Only presentation survives from the selected base block.
         block = copy.deepcopy(source)
         block.set("id", str(terrain_id))
-
-        name = exile_name or (source.findtext("name") or "")
         set_child_text(block, "name", name)
-        set_child_text(block, "pic", str(1000 + terrain_id))
+        set_child_text(
+            block, "pic", str(1000 if terrain_id == 232 else 1000 + terrain_id)
+        )
         set_child_text(block, "map", "-1")
-
-        trim = "frills" if name in TRIM_FRILLS else "none"
-        set_child_text(block, "trim", trim)
-        set_child_text(block, "trim-for", "-1")
         set_child_text(block, "transform", "0")
         for editor in block.findall("editor"):
             for child in list(editor):
                 if child.tag == "frill":
                     editor.remove(child)
+
+        edge = terrain_id in EDGE_FRILLS
+        set_child_text(block, "trim", "frills" if edge else "none")
+        set_child_text(block, "trim-for", "0" if edge else "-1")
+        for tag, value in overrides.get(terrain_id, {}).items():
+            set_child_text(block, tag, value)
+        if terrain_id >= 232 or terrain_id in GROUND_ZERO:
+            set_child_text(block, "ground", "0")
+
+        blockage, special_type, flags = behaviour.get(
+            terrain_id, ("none", "none", (-1, 0, 0))
+        )
+        if terrain_id > 232:
+            blockage, special_type, flags = "none", "none", (-1, 0, 0)
+        set_child_text(block, "blockage", blockage)
+        blockage_map[terrain_id] = blockage
+        special = block.find("special")
+        if special is None:
+            special = ET.SubElement(block, "special")
+        special.clear()
+        ET.SubElement(special, "type").text = special_type
+        for flag in flags:
+            ET.SubElement(special, "flag").text = str(flag)
         new_root.append(block)
 
     ET.indent(new_root, space="    ")
@@ -130,6 +226,7 @@ def build_terrain_xml(
         + ET.tostring(new_root, encoding="utf-8")
         + b"\n"
     )
+    return blockage_map
 
 
 def write_header(out_dir: Path, num_towns: int) -> None:
@@ -255,7 +352,10 @@ def valid_rect(rect: tuple[int, int, int, int], dim: int) -> bool:
 
 
 def write_town_map(
-    out_dir: Path, town: ex2.TownRecord, signs: list[str]
+    out_dir: Path,
+    town: ex2.TownRecord,
+    signs: list[str],
+    road_cells: set[tuple[int, int]],
 ) -> None:
     features: dict[tuple[int, int], list[str]] = {}
 
@@ -271,18 +371,11 @@ def write_town_map(
     for marker, (x, y) in zip(("v", "<", "^", ">"), town.start_locs):
         add(x, y, marker)
 
-    lines = []
-    for y in range(town.dim):
-        cells = []
-        for x in range(town.dim):
-            value = str(town.terrain[x][y])
-            if (x, y) in features:
-                value += "".join(features[(x, y)])
-            cells.append(value)
-        lines.append(",".join(cells))
-    (out_dir / f"town{town.index}.map").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    for x, y in road_cells:
+        features.setdefault((x, y), []).append("&25")
+
+    text = convert_common.format_map_grid(town.terrain, town.dim, features)
+    (out_dir / f"town{town.index}.map").write_text(text, encoding="utf-8")
 
 
 def write_town_xml(
@@ -332,15 +425,26 @@ def write_talk_xml(out_dir: Path, town_index: int) -> None:
     (out_dir / f"talk{town_index}.xml").write_text(text, encoding="utf-8")
 
 
-def write_outdoor_map(out_dir: Path, sector: ex2.OutdoorRecord) -> None:
-    lines = []
-    for y in range(OUTDOOR_DIM):
-        cells = [str(sector.terrain[x][y]) for x in range(OUTDOOR_DIM)]
-        lines.append(",".join(cells))
+def write_outdoor_map(
+    out_dir: Path,
+    sector: ex2.OutdoorRecord,
+    entrances: list[tuple[int, int, int]],
+    road_cells: set[tuple[int, int]],
+) -> None:
+    features: dict[tuple[int, int], list[str]] = {}
+    for x, y, dest in entrances:
+        features.setdefault((x, y), []).append(f"@{dest}")
+    for i, (x, y) in enumerate(sector.sign_locs):
+        if (x, y) == (0, 0):
+            continue
+        sign_text = sector.sign_texts[i] if i < len(sector.sign_texts) else ""
+        if sign_text:
+            features.setdefault((x, y), []).append(f"!{i}")
+    for x, y in road_cells:
+        features.setdefault((x, y), []).append("&25")
+    text = convert_common.format_map_grid(sector.terrain, OUTDOOR_DIM, features)
     basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
-    (out_dir / f"{basename}.map").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
-    )
+    (out_dir / f"{basename}.map").write_text(text, encoding="utf-8")
 
 
 def write_outdoor_xml(out_dir: Path, sector: ex2.OutdoorRecord) -> None:
@@ -360,6 +464,12 @@ def write_outdoor_xml(out_dir: Path, sector: ex2.OutdoorRecord) -> None:
             f'  <area top="{top}" left="{left}" bottom="{bottom}" right="{right}">'
             f"{esc(desc)}</area>\n"
         )
+    for i, (x, y) in enumerate(sector.sign_locs):
+        if (x, y) == (0, 0):
+            continue
+        sign_text = sector.sign_texts[i] if i < len(sector.sign_texts) else ""
+        if sign_text:
+            text += f'  <sign id="{i}">{esc(decode_sign_text(sign_text))}</sign>\n'
     text += "</sector>\n"
     (out_dir / f"{basename}.xml").write_text(text, encoding="utf-8")
 
@@ -375,9 +485,39 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     for name in ("items.xml", "monsters.xml"):
         shutil.copyfile(template_dir / name, out_dir / name)
 
-    build_terrain_xml(
-        template_dir / "terrain.xml", out_dir / "terrain.xml", data.terrain_names
+    blockage_map = build_terrain_xml(
+        template_dir, out_dir / "terrain.xml", data.terrain_names
     )
+    walkable = {
+        tid
+        for tid, blockage in blockage_map.items()
+        if blockage in ("none", "sight", "monsters")
+    }
+    town_roads: dict[int, set[tuple[int, int]]] = {}
+    for town in data.towns:
+        convert_common.make_start_locs_walkable(
+            town.terrain, town.start_locs, town.dim, walkable
+        )
+        road_cells = convert_common.apply_road_states(
+            town.terrain, town.dim, ROAD_UNDERLAY
+        )
+        town_roads[town.index] = road_cells
+    sector_roads: dict[int, set[tuple[int, int]]] = {}
+    sector_entrances: dict[int, list[tuple[int, int, int]]] = {}
+    for sector in data.outdoors:
+        sector_roads[sector.index] = convert_common.apply_road_states(
+            sector.terrain, OUTDOOR_DIM, ROAD_UNDERLAY
+        )
+        entrances = []
+        for i, (x, y) in enumerate(sector.exit_locs):
+            if (x, y) == (0, 0):
+                continue
+            dest = sector.exit_dests[i]
+            entrances.append((x, y, dest))
+            if sector.terrain[x][y] not in ENTRANCE_TERRAINS:
+                sector.terrain[x][y] = 232
+        sector_entrances[sector.index] = entrances
+
     tile_count = ex2g.build_terrain_sheets(
         game_dir, out_dir, data.terrain_pictures
     )
@@ -389,13 +529,21 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     for town in data.towns:
         town_text = data.town_texts[town.index]
         name = town_text.name or f"Town {town.index}"
-        write_town_map(out_dir / "towns", town, town_text.signs)
-        write_town_xml(out_dir / "towns", town, name, town_text.signs)
+        signs = [decode_sign_text(sign) for sign in town_text.signs]
+        write_town_map(
+            out_dir / "towns", town, signs, town_roads[town.index]
+        )
+        write_town_xml(out_dir / "towns", town, name, signs)
         write_nop_spec(out_dir / "towns" / f"town{town.index}.spec")
         write_talk_xml(out_dir / "towns", town.index)
 
     for sector in data.outdoors:
-        write_outdoor_map(out_dir / "out", sector)
+        write_outdoor_map(
+            out_dir / "out",
+            sector,
+            sector_entrances[sector.index],
+            sector_roads[sector.index],
+        )
         write_outdoor_xml(out_dir / "out", sector)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
         write_nop_spec(out_dir / "out" / f"{basename}.spec")
