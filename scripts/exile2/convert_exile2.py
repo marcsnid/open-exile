@@ -7,11 +7,11 @@ Usage:
         --out build/exile2-scenario \
         --template rsrc/bases/bladbase
 
-This slice converts the 130 town maps, 56 outdoor maps, terrain names and
-pictures, town names/signs, area descriptions, and basic scenario metadata.
-Creature, item, special-node, dialogue, and remaining outdoor metadata
-conversion is intentionally deferred.  The item and monster tables are copied
-from the BoE base scenario unchanged.
+This slice converts the 130 town maps and their placed creatures and items,
+56 outdoor maps, terrain names and pictures, town names/signs, area
+descriptions, special nodes, and basic scenario metadata. Dialogue and
+remaining outdoor metadata conversion is intentionally deferred. The monster
+table is copied from the BoE base scenario unchanged.
 """
 
 from __future__ import annotations
@@ -55,6 +55,15 @@ def esc(text: str) -> str:
 
 def decode_sign_text(text: str) -> str:
     return ex2.decode_game_text(text).replace("\r", "|")
+
+
+def decode_special_text(text: str) -> str:
+    return (
+        text.replace("~", '"')
+        .replace("@", "|")
+        .replace("^", "@")
+        .replace("\t", " ")
+    )
 
 
 def xml_header(root: str, version: str = "2.0.0") -> str:
@@ -286,7 +295,7 @@ def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
     text += "  <text>\n"
     text += "    <teaser>Exile II: Crystal Souls, converted from the original game data.</teaser>\n"
     text += "    <teaser>Maps, towns and outdoor sectors are from the original game.</teaser>\n"
-    text += "    <intro-msg><![CDATA[Welcome to the converted Exile II world.  This is a work in progress: the maps are original, but specials, dialogue and the game-specific monster/item data are not converted yet.]]></intro-msg>\n"
+    text += "    <intro-msg><![CDATA[Welcome to the converted Exile II world.  This is a work in progress: the maps are original, but dialogue and remaining outdoor metadata are not converted yet.]]></intro-msg>\n"
     text += "  </text>\n"
     text += "  <ratings>\n"
     text += "    <content>PG</content>\n"
@@ -346,6 +355,116 @@ def write_nop_spec(path: Path) -> None:
     )
 
 
+def _sdf_row_col(sdf: int) -> tuple[int, int]:
+    return sdf // 50, sdf % 50
+
+
+def _used_special_ids(
+    record: ex2.TownRecord | ex2.OutdoorRecord, dim: int
+) -> set[int]:
+    used = {
+        sid
+        for (x, y), sid in zip(record.special_locs, record.special_ids)
+        if sid > 0
+        and (x, y) != (0, 0)
+        and 0 <= x < dim
+        and 0 <= y < dim
+    }
+    if isinstance(record, ex2.TownRecord):
+        # Exit specials are referenced by town XML even when no map tile uses
+        # them, so their nodes must be present in the generated spec file.
+        used.update(sid for sid in record.exit_specs if sid > 0)
+    return used
+
+
+def build_special_nodes(
+    record: ex2.TownRecord | ex2.OutdoorRecord,
+    dim: int,
+    node_table: list[dict],
+) -> tuple[dict[int, dict], list[str]]:
+    strings: list[str] = []
+    special_nodes: dict[int, dict] = {}
+    keys = ("messages", "buttons", "set_sdfs", "give_items", "text_controls")
+    for sid in sorted(_used_special_ids(record, dim)):
+        node = node_table[sid] if sid < len(node_table) else {}
+        indexed = {key: list(node.get(key, [])) for key in keys}
+        indexed["messages"] = []
+        for text in node.get("messages", []):
+            indexed["messages"].append(len(strings))
+            strings.append(decode_special_text(text))
+        special_nodes[sid] = indexed
+    return special_nodes, strings
+
+
+def write_special_spec(
+    path: Path,
+    record: ex2.TownRecord | ex2.OutdoorRecord,
+    dim: int,
+    special_nodes: dict[int, dict],
+) -> None:
+    used_ids = _used_special_ids(record, dim)
+    next_extra = max(used_ids, default=0) + 1
+    text_parts: list[str] = []
+
+    def emit(
+        opcode: str,
+        node_id: int,
+        sdf: tuple[int, int] = (-1, -1),
+        msg: tuple[int, int, int] = (-1, -1, -1),
+        ex1: tuple[int, int, int] = (-1, -1, -1),
+        ex2: tuple[int, int, int] = (-1, -1, -1),
+        jump: int = -1,
+    ) -> None:
+        text_parts.append(_spec_node(opcode, node_id, ex1, ex2, msg, jump, sdf))
+
+    for sid in sorted(used_ids):
+        node = special_nodes.get(sid, {})
+        set_sdfs = node.get("set_sdfs", [])
+        messages = node.get("messages", [])
+        actions: list[tuple[str, dict]] = []
+        for sdf in set_sdfs:
+            actions.append(
+                ("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)})
+            )
+        for msg in messages:
+            actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+
+        if not actions:
+            emit("nop", sid)
+            continue
+
+        end_id = next_extra
+        next_extra += 1
+        action_ids = [next_extra + i for i in range(len(actions))]
+        next_extra += len(actions)
+        if set_sdfs:
+            emit(
+                "if-sdf",
+                sid,
+                sdf=_sdf_row_col(set_sdfs[0]),
+                ex1=(1, end_id, -1),
+                ex2=(1, action_ids[0], -1),
+            )
+        else:
+            action_ids[0] = sid
+
+        for i, (opcode, fields) in enumerate(actions):
+            jump = action_ids[i + 1] if i + 1 < len(action_ids) else end_id
+            emit(
+                opcode,
+                action_ids[i],
+                sdf=fields.get("sdf", (-1, -1)),
+                msg=fields.get("msg", (-1, -1, -1)),
+                ex1=fields.get("ex1", (-1, -1, -1)),
+                ex2=fields.get("ex2", (-1, -1, -1)),
+                jump=jump,
+            )
+        emit("nop", end_id)
+
+    emit("nop", next_extra)
+    path.write_text("".join(text_parts), encoding="utf-8")
+
+
 def valid_rect(rect: tuple[int, int, int, int], dim: int) -> bool:
     top, left, bottom, right = rect
     return 0 <= top < bottom <= dim and 0 <= left < right <= dim
@@ -356,6 +475,7 @@ def write_town_map(
     town: ex2.TownRecord,
     signs: list[str],
     road_cells: set[tuple[int, int]],
+    item_id_by_name: dict[str, int],
 ) -> None:
     features: dict[tuple[int, int], list[str]] = {}
 
@@ -363,9 +483,29 @@ def write_town_map(
         if 0 <= x < town.dim and 0 <= y < town.dim:
             features.setdefault((x, y), []).append(marker)
 
+    for i, creature in enumerate(town.creatures):
+        if (
+            1 <= creature.number <= 168
+            and 0 <= creature.x < town.dim
+            and 0 <= creature.y < town.dim
+        ):
+            add(creature.x, creature.y, f"${i}")
+
     for i, (x, y) in enumerate(town.sign_locs):
         if i < len(signs) and signs[i]:
             add(x, y, f"!{i}")
+
+    for i, item in enumerate(town.items):
+        if (
+            item.full_name in item_id_by_name
+            and 0 <= item.x < town.dim
+            and 0 <= item.y < town.dim
+        ):
+            add(item.x, item.y, f"@{i}")
+
+    for (x, y), sid in zip(town.special_locs, town.special_ids):
+        if sid > 0 and (x, y) != (0, 0):
+            add(x, y, f":{sid}")
 
     # Exile II and BoE both store the four start markers in N,E,S,W order.
     for marker, (x, y) in zip(("v", "<", "^", ">"), town.start_locs):
@@ -379,7 +519,14 @@ def write_town_map(
 
 
 def write_town_xml(
-    out_dir: Path, town: ex2.TownRecord, name: str, signs: list[str]
+    out_dir: Path,
+    town: ex2.TownRecord,
+    name: str,
+    signs: list[str],
+    item_id_by_name: dict[str, int],
+    monster_map: list[int],
+    template_attitude: dict[int, str],
+    spec_strings: list[str] | None = None,
 ) -> None:
     dim = town.dim
     light = (
@@ -387,15 +534,29 @@ def write_town_xml(
         if 0 <= town.lighting_type < len(LIGHT_NAMES)
         else "lit"
     )
+    # Exile II and BoE both treat each town's in-town rectangle as exit tiles.
+    left, top, right, bottom = town.in_town_rect
+    boe_top, boe_left, boe_bottom, boe_right = top, left, bottom, right
+    bounds = (boe_top, boe_left, boe_bottom, boe_right)
+    if not valid_rect(bounds, dim):
+        raise ValueError(f"town {town.index} has invalid converted bounds {bounds}")
+
     text = xml_header("town", "2.0.0")
     text += f"  <size>{dim}</size>\n"
     text += f"  <name>{esc(name)}</name>\n"
     text += f"  <comment>Converted from Exile II town slot {town.index}.</comment>\n"
     text += (
-        f'  <bounds top="3" left="3" bottom="{dim - 4}" right="{dim - 4}" />\n'
+        f'  <bounds top="{boe_top}" left="{boe_left}" '
+        f'bottom="{boe_bottom}" right="{boe_right}" />\n'
     )
     text += "  <difficulty>0</difficulty>\n"
     text += f"  <lighting>{light}</lighting>\n"
+    # Exile II exit specs are in N,E,S,W order, matching its start markers.
+    # Zero is the no-special sentinel; there are no exit-location fields in
+    # the Exile II town record to emit as BoE <exit> elements.
+    for spec, direction in zip(town.exit_specs, ("n", "e", "s", "w")):
+        if spec > 0:
+            text += f'  <onexit dir="{direction}">{spec}</onexit>\n'
     # The engine requires a flags element even when no flags are converted.
     text += "  <flags>\n"
     text += "  </flags>\n"
@@ -412,9 +573,42 @@ def write_town_xml(
             f"{esc(desc)}</area>\n"
         )
 
+    for i, value in enumerate(spec_strings or []):
+        if value:
+            text += f'  <string id="{i}">{esc(value)}</string>\n'
+
     for i, sign_text in enumerate(signs):
         if sign_text:
             text += f'  <sign id="{i}">{esc(sign_text)}</sign>\n'
+
+    for i, item in enumerate(town.items):
+        if (
+            item.full_name not in item_id_by_name
+            or not (0 <= item.x < dim and 0 <= item.y < dim)
+        ):
+            continue
+        item_id = item_id_by_name[item.full_name]
+        text += f'  <item id="{i}">\n'
+        text += f"    <type>{item_id}</type>\n"
+        text += "  </item>\n"
+
+    for i, creature in enumerate(town.creatures):
+        if not (
+            1 <= creature.number <= 168
+            and 0 <= creature.x < dim
+            and 0 <= creature.y < dim
+        ):
+            continue
+        boe_id = monster_map[creature.number]
+        # The shipped Exile II attitude byte is zero, so retain the mapped
+        # BoE monster's template attitude instead of interpreting it as BoE's.
+        attitude = template_attitude.get(boe_id, "hostile-a")
+        text += f'  <creature id="{i}">\n'
+        text += f"    <type>{boe_id}</type>\n"
+        text += f"    <attitude>{attitude}</attitude>\n"
+        # Exile II also uses 2 for mobile creatures; BoE distinguishes only 0/1.
+        text += f"    <mobility>{int(creature.mobile != 0)}</mobility>\n"
+        text += "  </creature>\n"
 
     text += "</town>\n"
     (out_dir / f"town{town.index}.xml").write_text(text, encoding="utf-8")
@@ -440,6 +634,14 @@ def write_outdoor_map(
         sign_text = sector.sign_texts[i] if i < len(sector.sign_texts) else ""
         if sign_text:
             features.setdefault((x, y), []).append(f"!{i}")
+    for (x, y), sid in zip(sector.special_locs, sector.special_ids):
+        if (
+            sid > 0
+            and (x, y) != (0, 0)
+            and 0 <= x < OUTDOOR_DIM
+            and 0 <= y < OUTDOOR_DIM
+        ):
+            features.setdefault((x, y), []).append(f":{sid}")
     for x, y in road_cells:
         features.setdefault((x, y), []).append("&25")
     text = convert_common.format_map_grid(sector.terrain, OUTDOOR_DIM, features)
@@ -447,7 +649,9 @@ def write_outdoor_map(
     (out_dir / f"{basename}.map").write_text(text, encoding="utf-8")
 
 
-def write_outdoor_xml(out_dir: Path, sector: ex2.OutdoorRecord) -> None:
+def write_outdoor_xml(
+    out_dir: Path, sector: ex2.OutdoorRecord, strings: list[str] | None = None
+) -> None:
     name = sector.name or f"Outdoor sector {sector.index}"
     basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
     text = xml_header("sector", "2.0.0")
@@ -464,6 +668,9 @@ def write_outdoor_xml(out_dir: Path, sector: ex2.OutdoorRecord) -> None:
             f'  <area top="{top}" left="{left}" bottom="{bottom}" right="{right}">'
             f"{esc(desc)}</area>\n"
         )
+    for i, value in enumerate(strings or []):
+        if value:
+            text += f'  <string id="{i}">{esc(value)}</string>\n'
     for i, (x, y) in enumerate(sector.sign_locs):
         if (x, y) == (0, 0):
             continue
@@ -482,8 +689,36 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     (out_dir / "towns").mkdir(parents=True)
     (out_dir / "out").mkdir()
 
-    for name in ("items.xml", "monsters.xml"):
-        shutil.copyfile(template_dir / name, out_dir / name)
+    monster_root = ET.parse(template_dir / "monsters.xml").getroot()
+    boe_names: list[tuple[int, str]] = []
+    template_attitude: dict[int, str] = {}
+    for block in monster_root.findall("monster"):
+        monster_id = int(block.get("id", "-1"))
+        boe_names.append((monster_id, block.findtext("name") or ""))
+        template_attitude[monster_id] = block.findtext("attitude") or "hostile-a"
+    monster_map, missing = convert_common.build_monster_map(
+        data.monster_names, boe_names
+    )
+    if missing:
+        print(
+            "warning: monsters with no BoE name match (using Townsperson): "
+            + ", ".join(missing),
+            file=sys.stderr,
+        )
+    shutil.copyfile(template_dir / "monsters.xml", out_dir / "monsters.xml")
+
+    item_names = sorted(
+        {
+            item.full_name
+            for town in data.towns
+            for item in town.items
+            if item.full_name
+        }
+    )
+    convert_common.build_item_xml(
+        template_dir / "items.xml", out_dir / "items.xml", item_names
+    )
+    item_id_by_name = {name: i for i, name in enumerate(item_names)}
 
     blockage_map = build_terrain_xml(
         template_dir, out_dir / "terrain.xml", data.terrain_names
@@ -531,10 +766,31 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         name = town_text.name or f"Town {town.index}"
         signs = [decode_sign_text(sign) for sign in town_text.signs]
         write_town_map(
-            out_dir / "towns", town, signs, town_roads[town.index]
+            out_dir / "towns",
+            town,
+            signs,
+            town_roads[town.index],
+            item_id_by_name,
         )
-        write_town_xml(out_dir / "towns", town, name, signs)
-        write_nop_spec(out_dir / "towns" / f"town{town.index}.spec")
+        special_nodes, spec_strings = build_special_nodes(
+            town, town.dim, data.special_nodes
+        )
+        write_town_xml(
+            out_dir / "towns",
+            town,
+            name,
+            signs,
+            item_id_by_name,
+            monster_map,
+            template_attitude,
+            spec_strings,
+        )
+        write_special_spec(
+            out_dir / "towns" / f"town{town.index}.spec",
+            town,
+            town.dim,
+            special_nodes,
+        )
         write_talk_xml(out_dir / "towns", town.index)
 
     for sector in data.outdoors:
@@ -544,9 +800,17 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             sector_entrances[sector.index],
             sector_roads[sector.index],
         )
-        write_outdoor_xml(out_dir / "out", sector)
+        special_nodes, spec_strings = build_special_nodes(
+            sector, OUTDOOR_DIM, data.special_nodes
+        )
+        write_outdoor_xml(out_dir / "out", sector, spec_strings)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
-        write_nop_spec(out_dir / "out" / f"{basename}.spec")
+        write_special_spec(
+            out_dir / "out" / f"{basename}.spec",
+            sector,
+            OUTDOOR_DIM,
+            special_nodes,
+        )
 
     print(
         f"Wrote {len(data.towns)} towns and {len(data.outdoors)} outdoor sectors "

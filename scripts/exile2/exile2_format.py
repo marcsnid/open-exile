@@ -16,13 +16,13 @@ TOWN.DAT contains 130 records in three classes:
     slots  70..129: 0x11d4 bytes, 24x24 map,  4 area rects,  4 descriptions
 
 Each record has a 0xcbc-byte prefix followed by terrain, area rects,
-descriptions, and a second map. The prefix fields exposed here are the
-wandering monster lists and locations, special locations and ids, sign
-locations, lighting, start locations, and exit locations and specs. The 24
-80-byte item slots at 0x522..0xca2 and the 26 trailer bytes at 0xca2..0xcbc
-are deferred and are not included in TownRecord.
+descriptions, and a second map. The prefix fields exposed here are the 80
+14-byte creature records at 0x000, the wandering monster lists and locations,
+special locations and ids, sign locations, lighting, start locations, exit
+specs and the in-town rectangle, and the 24 80-byte item slots at 0x522..0xca2. The 26
+trailer bytes at 0xca2..0xcbc are deferred and are not included in TownRecord.
 
-Rectangle words on disk are (top, left, bottom, right), matching the
+Area rectangle words on disk are (top, left, bottom, right), matching the
 BoE/Exile record order. Area descriptions and the second map follow the
 rectangles; the second map is raw and its semantics are undecoded in this
 slice.
@@ -38,6 +38,7 @@ records, is left undecoded; only the verified offsets listed here are used.
 
 from __future__ import annotations
 
+import re
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -232,6 +233,95 @@ def read_ne_string_resources(exe_data: bytes) -> dict[int, str]:
     return strings
 
 
+def read_ne_resources(exe_data: bytes) -> dict[int, list[tuple[int, int, int]]]:
+    """Return NE resource entries as ``{type_id: [(offset, length, id)]}``."""
+    if len(exe_data) < 0x40:
+        return {}
+    ne = struct.unpack_from("<I", exe_data, 0x3C)[0]
+    if exe_data[ne : ne + 2] != b"NE":
+        return {}
+
+    def le16(offset: int) -> int:
+        return struct.unpack_from("<H", exe_data, offset)[0]
+
+    rsrc = le16(ne + NE_RESOURCE_TABLE_OFFSET)
+    align = le16(ne + 0x32)
+    p = ne + rsrc
+    ntypes = le16(p)
+    p += 2
+    result: dict[int, list[tuple[int, int, int]]] = {}
+    for _ in range(ntypes):
+        tid = le16(p)
+        count = le16(p + 2)
+        p += 8
+        entries = []
+        for _ in range(count):
+            off = le16(p)
+            length = le16(p + 2)
+            rid = le16(p + 6)
+            p += NE_RESOURCE_ENTRY_SIZE
+            entries.append((off << align, length << align, rid))
+        result[tid] = entries
+    return result
+
+
+def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
+    """Decode the 0x8005 dialog and action records in resource order."""
+    resources = read_ne_resources(exe_data).get(0x8005, [])
+    nodes: list[dict] = []
+    for off, length, _ in resources:
+        raw = exe_data[off : off + length]
+        p = 0x18
+        messages: list[str] = []
+        buttons: list[str] = []
+        set_sdfs: list[int] = []
+        give_items: list[int] = []
+        text_controls: list[int] = []
+        while p + 4 + 3 <= len(raw):
+            p += 4  # record index
+            magic = raw[p : p + 3]
+            if magic not in (b"\x02\x50\x82", b"\x03\x50\x80"):
+                break
+            p += 3
+            end = raw.find(b"\0", p)
+            if end < 0:
+                break
+            label = raw[p:end].decode("latin-1", errors="replace")
+            p = end + 1
+            if p < len(raw) and raw[p] == 0:
+                p += 1
+            if p + 8 > len(raw):
+                break
+            p += 8  # layout rectangle
+
+            if magic == b"\x03\x50\x80":
+                if label.strip():
+                    buttons.append(label)
+                continue
+
+            match = re.fullmatch(r"(\d+)_(\d+)", label)
+            if match and int(match.group(1)) in (0, 1, 5):
+                kind, value = int(match.group(1)), int(match.group(2))
+                if kind == 0:
+                    set_sdfs.append(value)
+                elif kind == 1:
+                    give_items.append(value)
+                else:
+                    text_controls.append(value)
+            elif label.strip():
+                messages.append(label)
+        nodes.append(
+            {
+                "messages": messages,
+                "buttons": buttons,
+                "set_sdfs": set_sdfs,
+                "give_items": give_items,
+                "text_controls": text_controls,
+            }
+        )
+    return nodes
+
+
 def decode_game_text(text: str) -> str:
     """Convert Exile display control characters to their printed forms."""
     return (
@@ -276,6 +366,12 @@ def read_terrain_pictures(exe_data: bytes) -> list[int]:
 TOWN_RECORD_COUNT = 130
 TOWN_DAT_SIZE = 925840
 TOWN_PREFIX_SIZE = 0xCBC
+TOWN_CREATURE_OFFSET = 0x000
+TOWN_CREATURE_COUNT = 80
+TOWN_CREATURE_RECORD_SIZE = 14
+TOWN_ITEM_OFFSET = 0x522
+TOWN_ITEM_COUNT = 24
+TOWN_ITEM_RECORD_SIZE = 80
 
 # Town names and signs use Windows LoadString ids in EXILE2.EXE RT_STRING
 # resources. Each town has a name slot followed by 12 sign text slots.
@@ -293,8 +389,10 @@ TOWN_SPECIAL_IDS_OFFSET = 0x4C8
 TOWN_SIGN_LOCS_OFFSET = 0x4F0
 TOWN_LIGHTING_OFFSET = 0x508
 TOWN_START_LOCS_OFFSET = 0x50A
-TOWN_EXIT_LOCS_OFFSET = 0x512
-TOWN_EXIT_SPECS_OFFSET = 0x51A
+# FUN_1018_0305 selects these specs in N,E,S,W order and reads the bounds
+# in left,top,right,bottom order. Both are big-endian u16 fields on disk.
+TOWN_EXIT_SPECS_OFFSET = 0x512
+TOWN_IN_TOWN_RECT_OFFSET = 0x51A
 
 
 @dataclass(frozen=True)
@@ -358,6 +456,24 @@ def town_record_offset(index: int) -> int:
 
 
 @dataclass
+class TownCreature:
+    number: int
+    attitude: int
+    x: int
+    y: int
+    mobile: int
+    time_flag: int
+
+
+@dataclass
+class TownItem:
+    x: int
+    y: int
+    full_name: str
+    short_name: str
+
+
+@dataclass
 class TownRecord:
     """A town record with x-major terrain, indexed as terrain[x][y]."""
 
@@ -367,6 +483,8 @@ class TownRecord:
     map_b: list[list[int]]
     area_rects: list[tuple[int, int, int, int]]
     area_desc: list[str]
+    creatures: list[TownCreature]
+    items: list[TownItem]
     wandering_lists: list[list[int]]
     wandering_locs: list[tuple[int, int]]
     special_locs: list[tuple[int, int]]
@@ -374,8 +492,9 @@ class TownRecord:
     sign_locs: list[tuple[int, int]]
     lighting_type: int
     start_locs: list[tuple[int, int]]
-    exit_locs: list[tuple[int, int]]
     exit_specs: list[int]
+    # EXE order is left, top, right, bottom. This differs from BoE XML order.
+    in_town_rect: tuple[int, int, int, int]
 
 
 def read_town(town_data: bytes, index: int) -> TownRecord:
@@ -407,8 +526,37 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
     special_ids = list(rec[TOWN_SPECIAL_IDS_OFFSET : TOWN_SPECIAL_IDS_OFFSET + 40])
     sign_locs = _locations(rec, TOWN_SIGN_LOCS_OFFSET, 12)
     start_locs = _locations(rec, TOWN_START_LOCS_OFFSET, 4)
-    exit_locs = _locations(rec, TOWN_EXIT_LOCS_OFFSET, 4)
     exit_specs = [be16(rec, TOWN_EXIT_SPECS_OFFSET + i * 2) for i in range(4)]
+    in_town_rect = tuple(
+        be16(rec, TOWN_IN_TOWN_RECT_OFFSET + i * 2) for i in range(4)
+    )
+
+    creatures = []
+    for i in range(TOWN_CREATURE_COUNT):
+        p = TOWN_CREATURE_OFFSET + i * TOWN_CREATURE_RECORD_SIZE
+        creatures.append(
+            TownCreature(
+                number=rec[p],
+                attitude=rec[p + 1],
+                x=rec[p + 2],
+                y=rec[p + 3],
+                mobile=rec[p + 4],
+                time_flag=rec[p + 5],
+            )
+        )
+
+    items = []
+    for i in range(TOWN_ITEM_COUNT):
+        p = TOWN_ITEM_OFFSET + i * TOWN_ITEM_RECORD_SIZE
+        raw = rec[p : p + TOWN_ITEM_RECORD_SIZE]
+        items.append(
+            TownItem(
+                x=raw[28],
+                y=raw[29],
+                full_name=c_string(raw[30:55]),
+                short_name=c_string(raw[55:80]),
+            )
+        )
 
     return TownRecord(
         index=index,
@@ -417,6 +565,8 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         map_b=map_b,
         area_rects=area_rects,
         area_desc=area_desc,
+        creatures=creatures,
+        items=items,
         wandering_lists=wandering_lists,
         wandering_locs=wandering_locs,
         special_locs=special_locs,
@@ -424,8 +574,8 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         sign_locs=sign_locs,
         lighting_type=be16(rec, TOWN_LIGHTING_OFFSET),
         start_locs=start_locs,
-        exit_locs=exit_locs,
         exit_specs=exit_specs,
+        in_town_rect=in_town_rect,
     )
 
 
@@ -623,6 +773,7 @@ class Exile2Data:
     monster_names: list[str]
     terrain_pictures: list[int]
     town_texts: list[TownText]
+    special_nodes: list[dict]
 
 
 def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
@@ -643,4 +794,5 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
         terrain_names=read_terrain_names(exe_bytes),
         monster_names=read_monster_names(exe_bytes),
         terrain_pictures=read_terrain_pictures(exe_bytes),
+        special_nodes=read_exe_special_nodes(exe_bytes),
     )

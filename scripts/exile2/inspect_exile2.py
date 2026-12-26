@@ -70,9 +70,15 @@ def _terrain_sample(record: ex2.TownRecord | ex2.OutdoorRecord) -> list[int]:
 
 def print_town(town: ex2.TownRecord) -> None:
     first_description = town.area_desc[0] if town.area_desc else ""
+    creature_count = sum(creature.number != 0 for creature in town.creatures)
+    item_count = sum(bool(item.full_name) for item in town.items)
     print(f"\nTown {town.index}: {town.dim}x{town.dim}, lighting {town.lighting_type}")
     print(f"  first area description: {first_description!r}")
+    print(f"  creatures: {creature_count} used of {len(town.creatures)}")
+    print(f"  items: {item_count} non-empty of {len(town.items)}")
     print(f"  start locations (N,E,S,W): {town.start_locs}")
+    print(f"  exit specs (N,E,S,W): {town.exit_specs}")
+    print(f"  in-town rect (left,top,right,bottom): {town.in_town_rect}")
     print(
         f"  special count: {_active_locations(town.special_locs)} of "
         f"{len(town.special_locs)}"
@@ -321,6 +327,25 @@ def _check_exe_tables(data: ex2.Exile2Data) -> None:
         )
 
 
+def _check_special_nodes(data: ex2.Exile2Data) -> None:
+    nodes = data.special_nodes
+    _require(len(nodes) == 730, f"expected 730 special nodes, got {len(nodes)}")
+    message_anchors = {
+        0: "Beneath one of the barrels",
+        119: "This small, dusty barracks",
+        120: "Before you is a shallow, clear pool",
+    }
+    for index, prefix in message_anchors.items():
+        _require(
+            any(message.startswith(prefix) for message in nodes[index]["messages"]),
+            f"special node {index} message anchor failed: {nodes[index]!r}",
+        )
+    _require(
+        nodes[120]["buttons"] == ["Leave", "Kneel"],
+        f"special node 120 buttons anchor failed: {nodes[120]['buttons']!r}",
+    )
+
+
 def _check_town_texts(data: ex2.Exile2Data) -> None:
     _require(
         len(data.town_texts) == ex2.TOWN_RECORD_COUNT,
@@ -403,10 +428,59 @@ def _check_town_texts(data: ex2.Exile2Data) -> None:
     )
 
 
+def _check_town_objects(data: ex2.Exile2Data) -> None:
+    creature_count = 0
+    item_count = 0
+    for town in data.towns:
+        label = f"town {town.index}"
+        _require(
+            len(town.creatures) == ex2.TOWN_CREATURE_COUNT,
+            f"{label}: expected 80 creature records, got {len(town.creatures)}",
+        )
+        _require(
+            len(town.items) == ex2.TOWN_ITEM_COUNT,
+            f"{label}: expected 24 item records, got {len(town.items)}",
+        )
+        for i, creature in enumerate(town.creatures):
+            if creature.number == 0:
+                continue
+            creature_count += 1
+            _require(
+                1 <= creature.number <= 168,
+                f"{label} creature {i} has invalid monster number {creature.number}",
+            )
+            _check_location(
+                (creature.x, creature.y), town.dim, f"{label} creature {i}", False
+            )
+        for i, item in enumerate(town.items):
+            if not item.full_name:
+                continue
+            item_count += 1
+            _check_location(
+                (item.x, item.y), town.dim, f"{label} item {i}", False
+            )
+
+    _require(
+        creature_count == 4300,
+        f"used creature record count is {creature_count}, expected 4300",
+    )
+    _require(
+        item_count == 1341,
+        f"non-empty item record count is {item_count}, expected 1341",
+    )
+    first_item = data.towns[41].items[0]
+    _require(
+        (first_item.full_name, first_item.x, first_item.y) == ("Stone Mace", 33, 18),
+        "town 41 item 0 anchor failed: "
+        f"{(first_item.full_name, first_item.x, first_item.y)!r}",
+    )
+
+
 def check_exile2(data: ex2.Exile2Data) -> None:
     """Verify all record invariants and the known shipped-data anchors."""
     _check_layout_constants()
     _check_exe_tables(data)
+    _check_special_nodes(data)
     _require(len(data.towns) == ex2.TOWN_RECORD_COUNT, "expected 130 town records")
     _require(len(data.outdoors) == ex2.OUTDOOR_RECORD_COUNT, "expected 56 outdoor records")
     _require(
@@ -418,6 +492,7 @@ def check_exile2(data: ex2.Exile2Data) -> None:
         f"OUTDOOR.DAT has size {len(data.outdoor_bytes)}, expected {ex2.OUTDOOR_DAT_SIZE}",
     )
     _check_town_texts(data)
+    _check_town_objects(data)
 
     for town in data.towns:
         layout = ex2.layout_for_town(town.index)
@@ -454,6 +529,24 @@ def check_exile2(data: ex2.Exile2Data) -> None:
             _check_location(location, town.dim, f"{label} sign location {i}", True)
         for i, location in enumerate(town.start_locs):
             _check_location(location, town.dim, f"{label} start location {i}", False)
+        _require(
+            len(town.exit_specs) == 4,
+            f"{label}: expected four exit specs, got {town.exit_specs}",
+        )
+        for i, spec in enumerate(town.exit_specs):
+            _require(
+                0 <= spec < len(data.special_nodes),
+                f"{label} exit spec {i} out of range: {spec}",
+            )
+        top = town.in_town_rect[1]
+        left = town.in_town_rect[0]
+        bottom = town.in_town_rect[3]
+        right = town.in_town_rect[2]
+        _require(
+            0 <= top < bottom <= town.dim and 0 <= left < right <= town.dim,
+            f"{label}: invalid converted BoE bounds "
+            f"{(top, left, bottom, right)} for dim {town.dim}",
+        )
         _require(
             town.lighting_type in (0, 1, 2),
             f"{label}: invalid lighting type {town.lighting_type}",
@@ -608,6 +701,22 @@ def check_exile2(data: ex2.Exile2Data) -> None:
     _require(
         town1.start_locs == [(32, 4), (59, 32), (32, 59), (4, 32)],
         f"town 1 start location anchor failed: {town1.start_locs}",
+    )
+    _require(
+        town41.in_town_rect == (3, 3, 44, 44),
+        f"town 41 in-town rect anchor failed: {town41.in_town_rect}",
+    )
+    _require(
+        town41.exit_specs == [0, 0, 0, 0],
+        f"town 41 exit specs anchor failed: {town41.exit_specs}",
+    )
+    _require(
+        data.towns[15].exit_specs == [0, 0, 8, 0],
+        f"town 15 exit specs anchor failed: {data.towns[15].exit_specs}",
+    )
+    _require(
+        data.towns[16].in_town_rect == (0, 0, 60, 63),
+        f"town 16 in-town rect anchor failed: {data.towns[16].in_town_rect}",
     )
     _require(
         town0.lighting_type in (0, 1, 2),
