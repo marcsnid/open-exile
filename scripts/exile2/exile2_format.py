@@ -120,6 +120,7 @@ NE_RESOURCE_MASK = 0x7FFF
 NE_RT_STRING = 6
 NE_RESOURCE_ENTRY_SIZE = 12
 NE_STRING_SLOT_COUNT = 16
+INTRO_STRING_ID = 815
 
 # TERRAIN.BMP is a 15 by 11 sheet of 28x36 tiles. Picture values <=164 are
 # static tile indices. Values 250..259 select four-frame strips in ANIM.BMP:
@@ -769,6 +770,7 @@ class Exile2Data:
     towns: list[TownRecord]
     outdoors: list[OutdoorRecord]
     exe_bytes: bytes
+    intro_text: str
     terrain_names: list[str]
     monster_names: list[str]
     terrain_pictures: list[int]
@@ -788,6 +790,7 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
         town_bytes=town_bytes,
         outdoor_bytes=outdoor_bytes,
         exe_bytes=exe_bytes,
+        intro_text=read_ne_string_resources(exe_bytes).get(INTRO_STRING_ID, ""),
         towns=read_all_towns(town_bytes),
         town_texts=read_town_texts(exe_bytes),
         outdoors=read_all_outdoors(outdoor_bytes, outdoor_sign_texts),

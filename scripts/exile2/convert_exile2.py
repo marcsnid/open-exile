@@ -279,7 +279,7 @@ def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
     text += "  <text>\n"
     text += "    <teaser>Exile II: Crystal Souls, converted from the original game data.</teaser>\n"
     text += "    <teaser>Maps, towns and outdoor sectors are from the original game.</teaser>\n"
-    text += "    <intro-msg><![CDATA[Welcome to the converted Exile II world.  This is a work in progress: the maps are original, but dialogue and remaining outdoor metadata are not converted yet.]]></intro-msg>\n"
+    text += f"    <intro-msg><![CDATA[{data.intro_text}]]></intro-msg>\n"
     text += "  </text>\n"
     text += "  <ratings>\n"
     text += "    <content>PG</content>\n"
