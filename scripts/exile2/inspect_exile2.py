@@ -35,7 +35,7 @@ def print_layouts() -> None:
     print(
         f"OUTDOOR.DAT: {ex2.OUTDOOR_RECORD_COUNT} records of "
         f"{ex2.OUTDOOR_RECORD_SIZE} bytes, {ex2.OUTDOOR_DIM}x{ex2.OUTDOOR_DIM} "
-        f"row-major terrain, metadata@0x{ex2.OUTDOOR_METADATA_OFFSET:x}"
+        f"x-major terrain (terrain[x][y]), metadata@0x{ex2.OUTDOOR_METADATA_OFFSET:x}"
     )
 
 
@@ -65,7 +65,7 @@ def _active_locations(locations: list[tuple[int, int]]) -> int:
 
 
 def _terrain_sample(record: ex2.TownRecord | ex2.OutdoorRecord) -> list[int]:
-    return record.terrain[0][:16]
+    return [record.terrain[x][0] for x in range(16)]
 
 
 def print_town(town: ex2.TownRecord) -> None:
@@ -498,6 +498,19 @@ def check_exile2(data: ex2.Exile2Data) -> None:
     town0 = data.towns[0]
     town1 = data.towns[1]
     town20 = data.towns[20]
+    town41 = data.towns[41]
+    _require(
+        town41.terrain[14][28] == 68,
+        f"town 41 terrain anchor failed: {town41.terrain[14][28]}",
+    )
+    _require(
+        (26, 7, 29, 13) in town41.area_rects,
+        f"town 41 Walner the Sage rect anchor failed: {town41.area_rects}",
+    )
+    _require(
+        (5, 25, 9, 29) in town41.area_rects,
+        f"town 41 Rorik's Rations rect anchor failed: {town41.area_rects}",
+    )
     _require(
         town0.area_desc[0] == "Goblin Quarters",
         f"town 0 area description anchor failed: {town0.area_desc[0]!r}",
@@ -518,6 +531,10 @@ def check_exile2(data: ex2.Exile2Data) -> None:
     sector0 = data.outdoors[0]
     sector2 = data.outdoors[2]
     _require(
+        sector0.terrain[5][3] == 171,
+        f"outdoor sector 0 terrain anchor failed: {sector0.terrain[5][3]}",
+    )
+    _require(
         sector0.name == "Very Deep in Empire Lands",
         f"outdoor sector 0 name anchor failed: {sector0.name!r}",
     )
@@ -526,7 +543,7 @@ def check_exile2(data: ex2.Exile2Data) -> None:
         f"outdoor sector 0 area description anchor failed: {sector0.area_desc[0]!r}",
     )
     _require(
-        sector0.area_rects[0] == (2, 2, 9, 6),
+        sector0.area_rects[0] == (2, 2, 6, 9),
         f"outdoor sector 0 rect anchor failed: {sector0.area_rects[0]}",
     )
     _require(

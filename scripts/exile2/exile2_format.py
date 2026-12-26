@@ -6,8 +6,8 @@ EXILE2.EXE contains a sequential NUL-terminated ASCII string pool at
 The offsets below are verified from EXILE2.EXE, including the town loaders
 FUN_10a8_1375, FUN_10a8_143f, and FUN_10a8_15f5, the byte-swap helper
 FUN_10a8_1321, and the outdoor loader FUN_10a8_271b. Multi-byte numeric
-fields in the DAT files are big-endian on disk. Terrain maps are row-major
-and are exposed as terrain[y][x].
+fields in the DAT files are big-endian on disk. Terrain maps are x-major
+and are exposed as terrain[x][y].
 
 TOWN.DAT contains 130 records in three classes:
 
@@ -22,17 +22,17 @@ locations, lighting, start locations, and exit locations and specs. The 24
 80-byte item slots at 0x522..0xca2 and the 26 trailer bytes at 0xca2..0xcbc
 are deferred and are not included in TownRecord.
 
-Rectangle words on disk are (left, top, right, bottom). Records expose the
-BoE/Exile order (top, left, bottom, right). Area descriptions and the second
-map follow the rectangles; the second map is raw and its semantics are
-undecoded in this slice.
+Rectangle words on disk are (top, left, bottom, right), matching the
+BoE/Exile record order. Area descriptions and the second map follow the
+rectangles; the second map is raw and its semantics are undecoded in this
+slice.
 
 OUTDOOR.DAT contains 56 fixed-size 0xc10-byte records in an 8 by 7 grid.
-Record index is y * 8 + x. Each record starts with a 48x48 row-major terrain
-map. The fields decoded from metadata are special locations and ids, area
-rects, area descriptions, and the sector name. Other metadata, including
-exit/town-entrance records, object records, and signs, is left undecoded;
-only the verified offsets listed here are used.
+Record index is y * 8 + x. Each record starts with a 48x48 x-major terrain
+map, exposed as terrain[x][y]. The fields decoded from metadata are special
+locations and ids, area rects, area descriptions, and the sector name. Other
+metadata, including exit/town-entrance records, object records, and signs, is
+left undecoded; only the verified offsets listed here are used.
 """
 
 from __future__ import annotations
@@ -69,18 +69,18 @@ def _rects(data: bytes, offset: int, count: int) -> list[tuple[int, int, int, in
     rects = []
     for i in range(count):
         p = offset + i * 8
-        left = be16(data, p)
-        top = be16(data, p + 2)
-        right = be16(data, p + 4)
-        bottom = be16(data, p + 6)
+        top = be16(data, p)
+        left = be16(data, p + 2)
+        bottom = be16(data, p + 4)
+        right = be16(data, p + 6)
         rects.append((top, left, bottom, right))
     return rects
 
 
 def _map(data: bytes, offset: int, dim: int) -> list[list[int]]:
     return [
-        [data[offset + y * dim + x] for x in range(dim)]
-        for y in range(dim)
+        [data[offset + x * dim + y] for y in range(dim)]
+        for x in range(dim)
     ]
 
 
@@ -358,6 +358,8 @@ def town_record_offset(index: int) -> int:
 
 @dataclass
 class TownRecord:
+    """A town record with x-major terrain, indexed as terrain[x][y]."""
+
     index: int
     dim: int
     terrain: list[list[int]]
@@ -479,6 +481,8 @@ OUTDOOR_STRING_WIDTH = 30
 
 @dataclass
 class OutdoorRecord:
+    """An outdoor record with x-major terrain, indexed as terrain[x][y]."""
+
     index: int
     terrain: list[list[int]]
     special_locs: list[tuple[int, int]]
