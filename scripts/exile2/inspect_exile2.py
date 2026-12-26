@@ -39,6 +39,23 @@ def print_layouts() -> None:
     )
 
 
+def print_exe_summary(data: ex2.Exile2Data) -> None:
+    string_count = len(ex2.read_exe_string_pool(data.exe_bytes))
+    print("EXILE2.EXE tables:")
+    print(
+        f"  string pool @0x{ex2.EXE_STRING_POOL_OFFSET:x}: "
+        f"{string_count} strings"
+    )
+    print(
+        f"  names: {len(data.terrain_names)} terrain, "
+        f"{len(data.monster_names)} monster"
+    )
+    print(
+        f"  terrain pictures @0x{ex2.TERRAIN_PICTURE_OFFSET:x}: "
+        f"{len(data.terrain_pictures)} entries"
+    )
+
+
 def _active_locations(locations: list[tuple[int, int]]) -> int:
     return sum(location != (0, 0) for location in locations)
 
@@ -196,9 +213,106 @@ def _check_layout_constants() -> None:
     )
 
 
+def _check_exe_tables(data: ex2.Exile2Data) -> None:
+    _require(
+        len(data.exe_bytes) == ex2.EXILE2_EXE_SIZE,
+        f"EXILE2.EXE has size {len(data.exe_bytes)}, expected {ex2.EXILE2_EXE_SIZE}",
+    )
+    strings = ex2.read_exe_string_pool(data.exe_bytes)
+    _require(
+        len(strings) == ex2.EXE_STRING_COUNT,
+        f"EXE string pool has {len(strings)} strings, expected {ex2.EXE_STRING_COUNT}",
+    )
+    _require(
+        len(data.terrain_names) == ex2.TERRAIN_NAME_COUNT,
+        f"terrain name count is {len(data.terrain_names)}, "
+        f"expected {ex2.TERRAIN_NAME_COUNT}",
+    )
+    _require(
+        len(data.monster_names) == ex2.MONSTER_NAME_COUNT,
+        f"monster name count is {len(data.monster_names)}, "
+        f"expected {ex2.MONSTER_NAME_COUNT}",
+    )
+    # Terrain ids 119..121 have empty names in the shipped EXE; every
+    # non-empty string must still be printable ASCII.
+    for label, names in (
+        ("string pool", strings),
+        ("terrain names", data.terrain_names),
+        ("monster names", data.monster_names),
+    ):
+        for index, name in enumerate(names):
+            _require(
+                all(32 <= ord(char) <= 126 for char in name),
+                f"{label} {index} is not printable ASCII: {name!r}",
+            )
+
+    terrain_anchors = {
+        0: "Ground",
+        1: "Pit",
+        2: "Wall",
+        76: "Floor",
+        146: "Bonfire",
+        177: "Ground",
+        180: "Water",
+        187: "Lava",
+        190: "Crumbly wall",
+        221: "Portal",
+        231: "Ground",
+    }
+    for index, expected in terrain_anchors.items():
+        _require(
+            data.terrain_names[index] == expected,
+            f"terrain name anchor {index} failed: {data.terrain_names[index]!r}",
+        )
+    monster_anchors = {0: "null", 1: "Merchant", 32: "Goblin", 168: "Official"}
+    for index, expected in monster_anchors.items():
+        _require(
+            data.monster_names[index] == expected,
+            f"monster name anchor {index} failed: {data.monster_names[index]!r}",
+        )
+
+    pictures = data.terrain_pictures
+    _require(
+        len(pictures) == ex2.TERRAIN_PICTURE_COUNT,
+        f"terrain picture count is {len(pictures)}, "
+        f"expected {ex2.TERRAIN_PICTURE_COUNT}",
+    )
+    for terrain_id in range(ex2.TERRAIN_NAME_COUNT):
+        picture = pictures[terrain_id]
+        _require(
+            picture <= ex2.TERRAIN_STATIC_TILE_MAX
+            or ex2.TERRAIN_ANIM_BASE
+            <= picture
+            < ex2.TERRAIN_ANIM_BASE + ex2.TERRAIN_ANIM_STRIP_COUNT,
+            f"terrain {terrain_id} has invalid picture value {picture}",
+        )
+    animated_ids = {
+        terrain_id
+        for terrain_id in range(ex2.TERRAIN_NAME_COUNT)
+        if ex2.TERRAIN_ANIM_BASE
+        <= pictures[terrain_id]
+        < ex2.TERRAIN_ANIM_BASE + ex2.TERRAIN_ANIM_STRIP_COUNT
+    }
+    expected_animated_ids = {
+        146, 180, 181, 182, 183, 184, 185, 186, 187, 188, 221, 222
+    }
+    _require(
+        animated_ids == expected_animated_ids,
+        f"animated terrain ids are {sorted(animated_ids)}, "
+        f"expected {sorted(expected_animated_ids)}",
+    )
+    picture_anchors = {0: 0, 1: 99, 2: 158, 180: 250, 187: 257, 221: 259, 231: 0}
+    for terrain_id, expected in picture_anchors.items():
+        _require(
+            pictures[terrain_id] == expected,
+            f"terrain picture anchor {terrain_id} failed: {pictures[terrain_id]}",
+        )
+
+
 def check_exile2(data: ex2.Exile2Data) -> None:
     """Verify all record invariants and the known shipped-data anchors."""
     _check_layout_constants()
+    _check_exe_tables(data)
     _require(len(data.towns) == ex2.TOWN_RECORD_COUNT, "expected 130 town records")
     _require(len(data.outdoors) == ex2.OUTDOOR_RECORD_COUNT, "expected 56 outdoor records")
     _require(
@@ -226,6 +340,15 @@ def check_exile2(data: ex2.Exile2Data) -> None:
         _require(
             all(value <= 255 for row in town.terrain for value in row),
             f"{label}: terrain value exceeds 255",
+        )
+        _require(
+            all(
+                value < ex2.TERRAIN_NAME_COUNT
+                for row in town.terrain
+                for value in row
+            ),
+            f"{label}: terrain id lacks a name and picture "
+            f"(must be < {ex2.TERRAIN_NAME_COUNT})",
         )
         _check_specials(
             town.special_locs, town.special_ids, town.dim, label, check_bounds=True
@@ -258,6 +381,15 @@ def check_exile2(data: ex2.Exile2Data) -> None:
         _require(
             all(value <= 255 for row in sector.terrain for value in row),
             f"{label}: terrain value exceeds 255",
+        )
+        _require(
+            all(
+                value < ex2.TERRAIN_NAME_COUNT
+                for row in sector.terrain
+                for value in row
+            ),
+            f"{label}: terrain id lacks a name and picture "
+            f"(must be < {ex2.TERRAIN_NAME_COUNT})",
         )
         _check_specials(
             sector.special_locs,
@@ -339,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         print_layouts()
+        print_exe_summary(data)
         print(f"\nLoaded {len(data.towns)} towns and {len(data.outdoors)} outdoor sectors.")
         if args.town is not None:
             if not 0 <= args.town < len(data.towns):

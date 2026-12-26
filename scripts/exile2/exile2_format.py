@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Readers for the Exile II TOWN.DAT and OUTDOOR.DAT data files.
+"""Readers for the Exile II EXILE2.EXE, TOWN.DAT, and OUTDOOR.DAT files.
 
+EXILE2.EXE contains a sequential NUL-terminated ASCII string pool at
+0x6b200 and a 256-entry little-endian terrain picture table at 0x19e00.
 The offsets below are verified from EXILE2.EXE, including the town loaders
 FUN_10a8_1375, FUN_10a8_143f, and FUN_10a8_15f5, the byte-swap helper
 FUN_10a8_1321, and the outdoor loader FUN_10a8_271b. Multi-byte numeric
-fields are big-endian on disk. Terrain maps are row-major and are exposed as
-terrain[y][x].
+fields in the DAT files are big-endian on disk. Terrain maps are row-major
+and are exposed as terrain[y][x].
 
 TOWN.DAT contains 130 records in three classes:
 
@@ -88,6 +90,80 @@ def _require_min_size(data: bytes, expected: int, name: str) -> None:
             f"{name} is too short: expected at least {expected} bytes, "
             f"got {len(data)}"
         )
+
+
+# ---------------------------------------------------------------------------
+# EXILE2.EXE tables
+# ---------------------------------------------------------------------------
+
+
+# Extracted EXILE2.EXE size and table locations verified from the shipped EXE
+# and Ghidra segments 1020 and 1120.
+EXILE2_EXE_SIZE = 3246592
+EXE_STRING_POOL_OFFSET = 0x6B200
+EXE_STRING_COUNT = 454
+TERRAIN_NAME_COUNT = 232
+MONSTER_NAME_COUNT = 169
+TERRAIN_PICTURE_OFFSET = 0x19E00
+TERRAIN_PICTURE_COUNT = 256
+TERRAIN_STATIC_TILE_MAX = 164
+TERRAIN_ANIM_BASE = 250
+TERRAIN_ANIM_STRIP_COUNT = 10
+
+# TERRAIN.BMP is a 15 by 11 sheet of 28x36 tiles. Picture values <=164 are
+# static tile indices. Values 250..259 select four-frame strips in ANIM.BMP:
+# strip = value - 250, and frame 0 is at x=(strip//6)*112, y=(strip%6)*36.
+TERRAIN_SHEET_COLUMNS = 15
+TERRAIN_SHEET_ROWS = 11
+
+
+def read_exe_string_pool(exe_data: bytes) -> list[str]:
+    """Read the 454 sequential NUL-terminated ASCII strings in EXILE2.EXE."""
+    _require_min_size(exe_data, EXE_STRING_POOL_OFFSET + 1, "EXILE2.EXE string pool")
+    strings = []
+    offset = EXE_STRING_POOL_OFFSET
+    for index in range(EXE_STRING_COUNT):
+        end = exe_data.find(b"\0", offset)
+        if end < 0:
+            raise ValueError(
+                f"EXILE2.EXE string pool string {index} is not NUL-terminated"
+            )
+        raw = exe_data[offset:end]
+        try:
+            value = raw.decode("ascii")
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                f"EXILE2.EXE string pool string {index} is not ASCII"
+            ) from exc
+        strings.append(value)
+        offset = end + 1
+    return strings
+
+
+def read_terrain_names(exe_data: bytes) -> list[str]:
+    """Read terrain names for ids 0..231 from the EXE string pool."""
+    return read_exe_string_pool(exe_data)[:TERRAIN_NAME_COUNT]
+
+
+def read_monster_names(exe_data: bytes) -> list[str]:
+    """Read monster names for ids 0..168 from the EXE string pool."""
+    start = TERRAIN_NAME_COUNT
+    return read_exe_string_pool(exe_data)[start : start + MONSTER_NAME_COUNT]
+
+
+def read_terrain_pictures(exe_data: bytes) -> list[int]:
+    """Read the 256 little-endian terrain picture values from EXILE2.EXE."""
+    table_size = TERRAIN_PICTURE_COUNT * 2
+    _require_min_size(
+        exe_data,
+        TERRAIN_PICTURE_OFFSET + table_size,
+        "EXILE2.EXE terrain picture table",
+    )
+    return list(
+        struct.unpack_from(
+            f"<{TERRAIN_PICTURE_COUNT}H", exe_data, TERRAIN_PICTURE_OFFSET
+        )
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -348,6 +424,10 @@ class Exile2Data:
     outdoor_bytes: bytes
     towns: list[TownRecord]
     outdoors: list[OutdoorRecord]
+    exe_bytes: bytes
+    terrain_names: list[str]
+    monster_names: list[str]
+    terrain_pictures: list[int]
 
 
 def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
@@ -355,9 +435,15 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
     game_dir = Path(game_dir)
     town_bytes = (game_dir / "TOWN.DAT").read_bytes()
     outdoor_bytes = (game_dir / "OUTDOOR.DAT").read_bytes()
+    exe_bytes = (game_dir / "EXILE2.EXE").read_bytes()
+    _require_min_size(exe_bytes, EXILE2_EXE_SIZE, "EXILE2.EXE")
     return Exile2Data(
         town_bytes=town_bytes,
         outdoor_bytes=outdoor_bytes,
+        exe_bytes=exe_bytes,
         towns=read_all_towns(town_bytes),
         outdoors=read_all_outdoors(outdoor_bytes),
+        terrain_names=read_terrain_names(exe_bytes),
+        monster_names=read_monster_names(exe_bytes),
+        terrain_pictures=read_terrain_pictures(exe_bytes),
     )
