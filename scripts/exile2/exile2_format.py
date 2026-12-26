@@ -110,6 +110,15 @@ TERRAIN_STATIC_TILE_MAX = 164
 TERRAIN_ANIM_BASE = 250
 TERRAIN_ANIM_STRIP_COUNT = 10
 
+# NE executable resource layout, verified from EXILE2.EXE. RT_STRING blocks
+# use the Windows LoadString id mapping (resource id - 1) * 16 + slot.
+NE_HEADER_POINTER_OFFSET = 0x3C
+NE_RESOURCE_TABLE_OFFSET = 0x24
+NE_RESOURCE_MASK = 0x7FFF
+NE_RT_STRING = 6
+NE_RESOURCE_ENTRY_SIZE = 12
+NE_STRING_SLOT_COUNT = 16
+
 # TERRAIN.BMP is a 15 by 11 sheet of 28x36 tiles. Picture values <=164 are
 # static tile indices. Values 250..259 select four-frame strips in ANIM.BMP:
 # strip = value - 250, and frame 0 is at x=(strip//6)*112, y=(strip%6)*36.
@@ -138,6 +147,98 @@ def read_exe_string_pool(exe_data: bytes) -> list[str]:
         strings.append(value)
         offset = end + 1
     return strings
+
+
+def read_ne_string_resources(exe_data: bytes) -> dict[int, str]:
+    """Read Windows LoadString ids from the EXE's NE RT_STRING resources."""
+    _require_min_size(
+        exe_data, NE_HEADER_POINTER_OFFSET + 4, "EXILE2.EXE NE header pointer"
+    )
+    ne_header = struct.unpack_from("<I", exe_data, NE_HEADER_POINTER_OFFSET)[0]
+    _require_min_size(
+        exe_data, ne_header + 2, f"EXILE2.EXE NE header at 0x{ne_header:x}"
+    )
+    if exe_data[ne_header : ne_header + 2] != b"NE":
+        raise ValueError(
+            f"EXILE2.EXE has invalid NE signature at 0x{ne_header:x}: "
+            f"{exe_data[ne_header : ne_header + 2]!r}"
+        )
+
+    table_offset_field = ne_header + NE_RESOURCE_TABLE_OFFSET
+    _require_min_size(
+        exe_data, table_offset_field + 2, "EXILE2.EXE NE resource table offset"
+    )
+    resource_table_offset = struct.unpack_from("<H", exe_data, table_offset_field)[0]
+    table_offset = ne_header + resource_table_offset
+    _require_min_size(exe_data, table_offset + 2, "EXILE2.EXE NE resource table")
+    align_shift = struct.unpack_from("<H", exe_data, table_offset)[0]
+
+    strings: dict[int, str] = {}
+    cursor = table_offset + 2
+    while True:
+        _require_min_size(
+            exe_data, cursor + 2, "EXILE2.EXE NE resource type or terminator"
+        )
+        resource_type = struct.unpack_from("<H", exe_data, cursor)[0]
+        if resource_type == 0:
+            break
+        _require_min_size(
+            exe_data, cursor + 8, "EXILE2.EXE NE resource group header"
+        )
+        count = struct.unpack_from("<H", exe_data, cursor + 2)[0]
+        entries_offset = cursor + 8
+        entries_end = entries_offset + count * NE_RESOURCE_ENTRY_SIZE
+        _require_min_size(
+            exe_data, entries_end, "EXILE2.EXE NE resource group entries"
+        )
+
+        if (resource_type & NE_RESOURCE_MASK) == NE_RT_STRING:
+            for entry_index in range(count):
+                entry_offset = entries_offset + entry_index * NE_RESOURCE_ENTRY_SIZE
+                file_offset, file_length, _, resource_id = struct.unpack_from(
+                    "<HHHH", exe_data, entry_offset
+                )
+                data_offset = file_offset << align_shift
+                data_length = file_length << align_shift
+                actual_id = resource_id & NE_RESOURCE_MASK
+                if actual_id == 0:
+                    raise ValueError("EXILE2.EXE RT_STRING resource has id 0")
+                if data_offset > len(exe_data) or data_length > len(exe_data) - data_offset:
+                    raise ValueError(
+                        f"EXILE2.EXE RT_STRING resource {actual_id} data at "
+                        f"0x{data_offset:x} with length {data_length} is outside the file"
+                    )
+
+                block = exe_data[data_offset : data_offset + data_length]
+                block_offset = 0
+                for slot in range(NE_STRING_SLOT_COUNT):
+                    if block_offset == len(block):
+                        break
+                    length = block[block_offset]
+                    block_offset += 1
+                    if length > len(block) - block_offset:
+                        raise ValueError(
+                            f"EXILE2.EXE RT_STRING resource {actual_id} slot {slot} "
+                            f"length {length} overruns the {len(block)}-byte block"
+                        )
+                    raw = block[block_offset : block_offset + length]
+                    block_offset += length
+                    uid = (actual_id - 1) * NE_STRING_SLOT_COUNT + slot
+                    strings[uid] = raw.decode("latin-1")
+
+        cursor = entries_end
+
+    return strings
+
+
+def decode_game_text(text: str) -> str:
+    """Convert Exile display control characters to their printed forms."""
+    return (
+        text.replace("~", '"')
+        .replace("#", "\r")
+        .replace("^", "@")
+        .replace("\t", " ")
+    )
 
 
 def read_terrain_names(exe_data: bytes) -> list[str]:
@@ -174,6 +275,14 @@ def read_terrain_pictures(exe_data: bytes) -> list[int]:
 TOWN_RECORD_COUNT = 130
 TOWN_DAT_SIZE = 925840
 TOWN_PREFIX_SIZE = 0xCBC
+
+# Town names and signs use Windows LoadString ids in EXILE2.EXE RT_STRING
+# resources. Each town has a name slot followed by 12 sign text slots.
+TOWN_STRING_BASE = 4000
+TOWN_STRING_STRIDE = 400
+TOWN_NAME_SLOT = 1
+TOWN_SIGN_BASE_SLOT = 2
+TOWN_SIGN_COUNT = 12
 
 # Verified town-prefix offsets from the EXILE2.EXE loaders.
 TOWN_WANDERING_LISTS_OFFSET = 0x460
@@ -322,6 +431,28 @@ def read_all_towns(town_data: bytes) -> list[TownRecord]:
     return [read_town(town_data, i) for i in range(TOWN_RECORD_COUNT)]
 
 
+@dataclass
+class TownText:
+    index: int
+    name: str
+    signs: list[str]
+
+
+def read_town_texts(exe_data: bytes) -> list[TownText]:
+    """Read raw town names and sign texts for all 130 towns."""
+    strings = read_ne_string_resources(exe_data)
+    town_texts = []
+    for index in range(TOWN_RECORD_COUNT):
+        base = TOWN_STRING_BASE + TOWN_STRING_STRIDE * index
+        name = strings.get(base + TOWN_NAME_SLOT, "")
+        signs = [
+            strings.get(base + TOWN_SIGN_BASE_SLOT + slot, "")
+            for slot in range(TOWN_SIGN_COUNT)
+        ]
+        town_texts.append(TownText(index=index, name=name, signs=signs))
+    return town_texts
+
+
 # ---------------------------------------------------------------------------
 # Outdoor records
 # ---------------------------------------------------------------------------
@@ -428,6 +559,7 @@ class Exile2Data:
     terrain_names: list[str]
     monster_names: list[str]
     terrain_pictures: list[int]
+    town_texts: list[TownText]
 
 
 def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
@@ -442,6 +574,7 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
         outdoor_bytes=outdoor_bytes,
         exe_bytes=exe_bytes,
         towns=read_all_towns(town_bytes),
+        town_texts=read_town_texts(exe_bytes),
         outdoors=read_all_outdoors(outdoor_bytes),
         terrain_names=read_terrain_names(exe_bytes),
         monster_names=read_monster_names(exe_bytes),

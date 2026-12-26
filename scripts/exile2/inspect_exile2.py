@@ -54,6 +54,10 @@ def print_exe_summary(data: ex2.Exile2Data) -> None:
         f"  terrain pictures @0x{ex2.TERRAIN_PICTURE_OFFSET:x}: "
         f"{len(data.terrain_pictures)} entries"
     )
+    named_town_count = sum(bool(town.name) for town in data.town_texts)
+    print(
+        f"  town texts: {named_town_count} named of {len(data.town_texts)} towns"
+    )
 
 
 def _active_locations(locations: list[tuple[int, int]]) -> int:
@@ -309,6 +313,88 @@ def _check_exe_tables(data: ex2.Exile2Data) -> None:
         )
 
 
+def _check_town_texts(data: ex2.Exile2Data) -> None:
+    _require(
+        len(data.town_texts) == ex2.TOWN_RECORD_COUNT,
+        f"expected 130 town text records, got {len(data.town_texts)}",
+    )
+    named_count = sum(bool(town.name) for town in data.town_texts)
+    _require(named_count == 119, f"expected 119 named towns, got {named_count}")
+    unnamed_indices = [town.index for town in data.town_texts if not town.name]
+    expected_unnamed = [17, 18, 19, 68, 69, 84, 118, 119, 120, 128, 129]
+    _require(
+        unnamed_indices == expected_unnamed,
+        f"unnamed town indices are {unnamed_indices}, expected {expected_unnamed}",
+    )
+
+    name_anchors = {
+        0: "Nephilim Castle",
+        1: "Formello",
+        5: "Cotra",
+        11: "Dharmon",
+        41: "Fort Duvno",
+        51: "Harston",
+        62: "Kothtar",
+        70: "Fort Ganrick",
+        127: "Peculiar Cave",
+    }
+    for index, expected in name_anchors.items():
+        _require(
+            data.town_texts[index].name == expected,
+            f"town name anchor {index} failed: {data.town_texts[index].name!r}",
+        )
+
+    for town in data.town_texts:
+        _require(
+            len(town.signs) == ex2.TOWN_SIGN_COUNT,
+            f"town {town.index} has {len(town.signs)} sign texts, "
+            f"expected {ex2.TOWN_SIGN_COUNT}",
+        )
+        values = [("name", town.name)] + [
+            (f"sign {slot}", sign) for slot, sign in enumerate(town.signs)
+        ]
+        for label, value in values:
+            _require(
+                all(32 <= ord(char) <= 126 for char in value),
+                f"town {town.index} {label} is not printable ASCII: {value!r}",
+            )
+
+    for town in data.towns:
+        town_text = data.town_texts[town.index]
+        for slot, location in enumerate(town.sign_locs):
+            _require(
+                bool(town_text.signs[slot]) == (location != (0, 0)),
+                f"town {town.index} sign {slot} text/location mismatch: "
+                f"text {town_text.signs[slot]!r}, location {location}",
+            )
+
+    sign_anchors = {
+        (1, 0): "A brass plaque reads:    Jen and Ken's Stockyard   Fine provisions of all sorts",
+        (11, 1): "Some words on this sign have been painted over, and the words ~Gone east!~ are written underneath.",
+        (70, 5): "The sign says:     Storage",
+    }
+    for (town_index, slot), expected in sign_anchors.items():
+        actual = data.town_texts[town_index].signs[slot]
+        _require(
+            actual == expected,
+            f"town {town_index} sign {slot} anchor failed: {actual!r}",
+        )
+    _require(
+        "Storage Bay #1" in data.town_texts[11].signs[5],
+        f"town 11 sign 5 anchor failed: {data.town_texts[11].signs[5]!r}",
+    )
+    fort_sign = data.town_texts[41].signs[0]
+    _require(
+        fort_sign.startswith("There is a wooden sign on the wall:")
+        and "Walner the Mage" in fort_sign,
+        f"town 41 sign 0 anchor failed: {fort_sign!r}",
+    )
+    _require(
+        ex2.decode_game_text("a~b#c^d\te") == 'a"b\rc@d e',
+        "decode_game_text control-character conversion failed",
+    )
+
+
 def check_exile2(data: ex2.Exile2Data) -> None:
     """Verify all record invariants and the known shipped-data anchors."""
     _check_layout_constants()
@@ -323,6 +409,7 @@ def check_exile2(data: ex2.Exile2Data) -> None:
         len(data.outdoor_bytes) == ex2.OUTDOOR_DAT_SIZE,
         f"OUTDOOR.DAT has size {len(data.outdoor_bytes)}, expected {ex2.OUTDOOR_DAT_SIZE}",
     )
+    _check_town_texts(data)
 
     for town in data.towns:
         layout = ex2.layout_for_town(town.index)
