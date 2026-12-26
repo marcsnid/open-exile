@@ -1334,6 +1334,9 @@ static minimap_view_t compute_minimap_view() {
 			case 32:
 				v.view_rect = {0, 0, 32, 32};
 				break;
+			case 24:
+				v.view_rect = {0, 0, 24, 24};
+				break;
 		}
 	}
 	v.area_from = v.view_rect;
@@ -1500,6 +1503,10 @@ void draw_map(bool need_refresh) {
 				break;
 			case 32:
 				view_rect = tiny_rect;
+				redraw_rect = view_rect;
+				break;
+			case 24:
+				view_rect = {0, 0, 24, 24};
 				redraw_rect = view_rect;
 				break;
 		}

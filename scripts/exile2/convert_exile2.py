@@ -39,7 +39,13 @@ NUM_TOWNS = 130
 OUT_WIDTH = 8
 OUT_HEIGHT = 7
 OUTDOOR_DIM = 48
-START_TOWN = 41
+START_TOWN = 70
+# EXILE2.HLP places the start in Fort Ganrick's "Your Quarters".
+# Its outdoor entrance is in sector 5 at local tile (27,1).
+START_LOC = (5, 5)
+START_SECTOR_INDEX = 5
+START_SECTOR = (START_SECTOR_INDEX % OUT_WIDTH, START_SECTOR_INDEX // OUT_WIDTH)
+START_SECTOR_LOC = (27, 1)
 LIGHT_NAMES = ("lit", "dark", "drains", "none")
 # Bladbase supplies presentation; Exile II behaviour is explicit below.
 # Only these edge terrains need frill trim back to the ground terrain.
@@ -260,28 +266,6 @@ def write_header(out_dir: Path, num_towns: int) -> None:
 
 
 def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
-    start_town = data.towns[START_TOWN]
-    start_loc = start_town.start_locs[0]
-    for x, y in start_town.start_locs:
-        if (
-            0 <= x < start_town.dim
-            and 0 <= y < start_town.dim
-            and start_town.terrain[x][y] == 0
-        ):
-            start_loc = (x, y)
-            break
-
-    sector_start = (24, 24)
-    first_sector = data.outdoors[0]
-    for y in range(1, OUTDOOR_DIM - 1):
-        for x in range(1, OUTDOOR_DIM - 1):
-            if first_sector.terrain[x][y] == 0:
-                sector_start = (x, y)
-                break
-        else:
-            continue
-        break
-
     text = xml_header("scenario", "3.0.0")
     text += "  <title>Exile II: Crystal Souls (converted)</title>\n"
     text += "  <icon>0</icon>\n"
@@ -315,9 +299,13 @@ def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
     text += f"    <out-width>{OUT_WIDTH}</out-width>\n"
     text += f"    <out-height>{OUT_HEIGHT}</out-height>\n"
     text += f"    <start-town>{START_TOWN}</start-town>\n"
-    text += f'    <town-start x="{start_loc[0]}" y="{start_loc[1]}" />\n'
-    text += '    <outdoor-start x="0" y="0" />\n'
-    text += f'    <sector-start x="{sector_start[0]}" y="{sector_start[1]}" />\n'
+    text += f'    <town-start x="{START_LOC[0]}" y="{START_LOC[1]}" />\n'
+    text += (
+        f'    <outdoor-start x="{START_SECTOR[0]}" y="{START_SECTOR[1]}" />\n'
+    )
+    text += (
+        f'    <sector-start x="{START_SECTOR_LOC[0]}" y="{START_SECTOR_LOC[1]}" />\n'
+    )
     text += "  </game>\n"
     text += "  <editor>\n"
     text += "    <default-ground>2</default-ground>\n"
