@@ -463,6 +463,7 @@ class TownCreature:
     x: int
     y: int
     mobile: int
+    encounter: int
 
 
 @dataclass
@@ -541,6 +542,7 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
                 x=rec[p + 2],
                 y=rec[p + 3],
                 mobile=rec[p + 5],
+                encounter=be16(rec, p + 10),
             )
         )
 

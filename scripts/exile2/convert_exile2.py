@@ -162,7 +162,7 @@ def build_terrain_xml(
     add({93, 128, 130, 143, 81, 101}, "move-and-shoot", "box", (0, 0, 0))
     add({90}, "move-and-sight", "box", (0, 0, 0))
     add({144}, "none", "box", (0, 0, 0))
-    add({98, 125, 147}, "none", "bed", (-1, 0, 0))
+    add({98, 125, 147}, "none", "bed", (230, 0, 0))
     add({161}, "none", "danger", (1, 25, 2))
     add(
         {
@@ -602,6 +602,9 @@ def write_town_xml(
         text += f"    <attitude>{attitude}</attitude>\n"
         # Exile II also uses 2 for mobile creatures; BoE distinguishes only 0/1.
         text += f"    <mobility>{int(creature.mobile != 0)}</mobility>\n"
+        if 200 <= creature.encounter <= 204:
+            # Dormant Exile II groups wake through a matching town event.
+            text += f"    <encounter>{creature.encounter}</encounter>\n"
         text += "  </creature>\n"
 
     text += "</town>\n"
