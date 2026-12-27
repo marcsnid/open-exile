@@ -1,5 +1,12 @@
 {
   "source": "EXILE2.EXE dispatcher 1030:13xx; table 1030:180c; handlers 1038/1060/1070, inline stubs 1030:1534/1565/16a2, custom table 1038:3f99; 0x8005 NE resources and dialog helpers 1078:20a0/27b6/3807",
+  "conditions": {
+    "70": {
+      "1": {
+        "time": 351
+      }
+    }
+  },
   "events": {
     "0": {
       "13": [

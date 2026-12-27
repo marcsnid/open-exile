@@ -58,9 +58,11 @@ ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
 FIRST_SCENARIO_SPECIAL_ID = 73
 
-TOWN_EVENTS = json.loads(
+TOWN_EVENT_DATA = json.loads(
     Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
-)["events"]
+)
+TOWN_EVENTS = TOWN_EVENT_DATA["events"]
+TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 
 # Match Exile III's encounter markers, which start above party-status rows.
 ENCOUNTER_SDF_ROW = 310
@@ -426,7 +428,16 @@ def build_special_nodes(
                         "once-town-encounter",
                         {"sdf": sdf, "ex1": (event["code"], -1, -1)},
                     ))
-            special_nodes[sid] = {"actions": actions, "event_sdf": sdf}
+            event_time = (
+                TOWN_EVENT_CONDITIONS.get(str(record.index), {})
+                .get(str(sid), {})
+                .get("time")
+            )
+            special_nodes[sid] = {
+                "actions": actions,
+                "event_sdf": sdf,
+                "event_time": event_time,
+            }
             continue
 
         node = node_table[sid] if sid < len(node_table) else {}
@@ -469,6 +480,7 @@ def write_special_spec(
         messages = node.get("messages", [])
         actions = node.get("actions")
         event_sdf = node.get("event_sdf", (-1, -1))
+        event_time = node.get("event_time")
         if actions is None:
             actions = []
             for sdf in set_sdfs:
@@ -486,7 +498,14 @@ def write_special_spec(
         next_extra += 1
         action_ids = [next_extra + i for i in range(len(actions))]
         next_extra += len(actions)
-        if set_sdfs:
+        if event_time is not None:
+            emit(
+                "if-time",
+                sid,
+                ex1=(event_time, action_ids[0], -1),
+                jump=end_id,
+            )
+        elif set_sdfs:
             emit(
                 "if-sdf",
                 sid,
