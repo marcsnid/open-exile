@@ -15,6 +15,10 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <vector>
+
+#include "dialogxml/dialogs/dialog.hpp"
+#include "tools/xml.hpp"
 
 namespace {
 
@@ -147,6 +151,32 @@ void set_field(cSpecial& spec, int field, int index, int value) {
 			spec.jumpto = value;
 			break;
 	}
+}
+
+[[noreturn]] void throwXmlBadValue(xml::Attribute& attr, const std::string& fname) {
+	throw xBadVal("node", attr.Name(), attr.Value(), attr.Row(), attr.Column(), fname);
+}
+
+template<typename T>
+T parseXmlNumber(const std::string& value, xml::Attribute& attr, const std::string& fname) {
+	try {
+		return util::lexical_cast<T>(value);
+	} catch(const util::bad_lexical_cast&) {
+		throwXmlBadValue(attr, fname);
+	}
+}
+
+std::vector<short> parseXmlNumbers(xml::Attribute& attr, int maxValues, const std::string& fname) {
+	std::vector<short> values;
+	size_t start = 0;
+	while(true) {
+		if(values.size() >= static_cast<size_t>(maxValues)) throwXmlBadValue(attr, fname);
+		size_t comma = attr.Value().find(',', start);
+		values.push_back(parseXmlNumber<short>(attr.Value().substr(start, comma - start), attr, fname));
+		if(comma == std::string::npos) break;
+		start = comma + 1;
+	}
+	return values;
 }
 
 } // namespace
@@ -284,6 +314,52 @@ std::map<size_t, cSpecial> SpecialParser::parse(std::string code, std::string co
 		}
 	}
 	finish_block();
+	return specials;
+}
+
+std::map<size_t, cSpecial> SpecialParser::parseXml(xml::Element& data) {
+	using namespace xml;
+	std::map<size_t, cSpecial> specials;
+	std::string fname, type;
+	data.GetDocument()->GetValue(&fname);
+	Iterator<Element> elem;
+	int cur_node = -1;
+	for(elem = elem.begin(&data); elem != elem.end(); elem++) {
+		elem->GetValue(&type);
+		if(type != "node") throw xBadNode(type, elem->Row(), elem->Column(), fname);
+		cSpecial spec;
+		bool got_id = false;
+		Iterator<Attribute> attr;
+		for(attr = attr.begin(elem.Get()); attr != attr.end(); attr++) {
+			std::string name, val;
+			attr->GetName(&name);
+			attr->GetValue(&val);
+			if(name == "id") {
+				int id = parseXmlNumber<int>(val, *attr, fname);
+				if(id < 0) throw xBadVal(type, name, val, attr->Row(), attr->Column(), fname);
+				cur_node = id;
+				got_id = true;
+			} else if(name == "type") {
+				auto found = opcode_map().find(val);
+				if(found == opcode_map().end()) throw xBadVal(type, name, val, attr->Row(), attr->Column(), fname);
+				spec.type = found->second;
+			} else {
+				eParseError error = generic_error;
+				int field = field_index_for_code(name, error);
+				if(field < 0) throw xBadAttr(type, name, attr->Row(), attr->Column(), fname);
+				std::vector<short> values = parseXmlNumbers(*attr, max_values_for_field(field), fname);
+				for(size_t i = 0; i < values.size(); i++)
+					set_field(spec, field, i, values[i]);
+			}
+		}
+		Iterator<Element> child;
+		for(child = child.begin(elem.Get()); child != child.end(); child++) {
+			child->GetValue(&type);
+			throw xBadNode(type, child->Row(), child->Column(), fname);
+		}
+		if(!got_id) cur_node++;
+		specials[static_cast<size_t>(cur_node)] = spec;
+	}
 	return specials;
 }
 

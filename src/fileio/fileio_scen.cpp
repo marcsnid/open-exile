@@ -803,6 +803,20 @@ static void initialXmlRead(xml::Document& data, std::string root_tag, int& maj, 
 		throw xMissingAttr(type, "boes", data.FirstChildElement()->Row(), data.FirstChildElement()->Column(), fname);
 }
 
+static void readSpecialNodesFromXml(xml::Element& data, std::vector<cSpecial>& nodes) {
+	auto loaded = SpecialParser().parseXml(data);
+	nodes.clear();
+	if(loaded.empty()) return;
+	nodes.resize(loaded.rbegin()->first + 1);
+	for(auto p : loaded)
+		nodes[p.first] = p.second;
+}
+
+static bool hasXmlSpecials(xml::Document& data) {
+	xml::Element* root = data.FirstChildElement(false);
+	return root && root->FirstChildElement("specials", false);
+}
+
 void readScenarioFromXml(xml::Document&& data, cScenario& scenario) {
 	using namespace xml;
 	int maj, min, rev;
@@ -950,6 +964,8 @@ void readScenarioFromXml(xml::Document&& data, cScenario& scenario) {
 			if( type != "oboe")
 				throw xBadVal("creator", "type", type, tp_elem->Row(), tp_elem->Column(), fname);
 			// TODO: Check OS field?
+		} else if(type == "specials") {
+			readSpecialNodesFromXml(*elem, scenario.scen_specials);
 		} else if(type == "game") {
 			std::set<std::string> reqs = {
 				"num-towns", "out-width", "out-height", "start-town", "town-start", "outdoor-start", "sector-start",
@@ -1911,6 +1927,8 @@ void readOutdoorsFromXml(xml::Document&& data, cOutdoors& out) {
 			if(str >= out.spec_strs.size())
 				out.spec_strs.resize(str + 1);
 			elem->GetText(&out.spec_strs[str], false);
+		} else if(type == "specials") {
+			readSpecialNodesFromXml(*elem, out.specials);
 		} else throw xBadNode(type, elem->Row(), elem->Column(), fname);
 	}
 	if(!found_name)
@@ -2042,6 +2060,8 @@ void readTownFromXml(xml::Document&& data, cTown*& town, cScenario& scen) {
 			if(str >= town->spec_strs.size())
 				town->spec_strs.resize(str + 1);
 			elem->GetText(&town->spec_strs[str], false);
+		} else if(type == "specials") {
+			readSpecialNodesFromXml(*elem, town->specials);
 		} else if(type == "item") {
 			int which_item;
 			elem->GetAttribute("id", &which_item);
@@ -2407,7 +2427,9 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 		
 		// Then, the main scenario data.
 		std::istream& scen_data = getFile("scenario.xml");
-		readScenarioFromXml(xmlDocFromStream(scen_data, "scenario.xml"), scenario);
+		xml::Document scen_xml = xmlDocFromStream(scen_data, "scenario.xml");
+		bool has_xml_specials = hasXmlSpecials(scen_xml);
+		readScenarioFromXml(std::move(scen_xml), scenario);
 		
 		if(load_type == eLoadScenario::ONLY_HEADER) return true;
 		if(load_type != eLoadScenario::SAVE_PREVIEW){
@@ -2430,8 +2452,10 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 			readMonstersFromXml(xmlDocFromStream(monsters, "monsters.xml"), scenario);
 			
 			// Finally, the special nodes.
-			std::istream& nodes = getFile("scenario.spec");
-			readSpecialNodesFromStream(nodes, scenario.scen_specials, "scenario.spec");
+			if(!has_xml_specials) {
+				std::istream& nodes = getFile("scenario.spec");
+				readSpecialNodesFromStream(nodes, scenario.scen_specials, "scenario.spec");
+			}
 		}
 	}
 	
@@ -2442,7 +2466,9 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 			std::string file_basename = "out" + std::to_string(x) + '~' + std::to_string(y);
 			// First the main data.
 			std::istream& outdoors = getFile("out/" + file_basename + ".xml");
-			readOutdoorsFromXml(xmlDocFromStream(outdoors, file_basename + ".xml"), *scenario.outdoors[x][y]);
+			xml::Document out_xml = xmlDocFromStream(outdoors, file_basename + ".xml");
+			bool has_xml_specials = hasXmlSpecials(out_xml);
+			readOutdoorsFromXml(std::move(out_xml), *scenario.outdoors[x][y]);
 			
 			if(load_type != eLoadScenario::SAVE_PREVIEW){
 				// Then the map.
@@ -2450,8 +2476,10 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 				loadOutMapData(load_map(out_map, false, file_basename + ".map"), loc(x,y), scenario);
 				
 				// And the special nodes.
-				std::istream& out_spec = getFile("out/" + file_basename + ".spec");
-				readSpecialNodesFromStream(out_spec, scenario.outdoors[x][y]->specials, file_basename + ".spec");
+				if(!has_xml_specials) {
+					std::istream& out_spec = getFile("out/" + file_basename + ".spec");
+					readSpecialNodesFromStream(out_spec, scenario.outdoors[x][y]->specials, file_basename + ".spec");
+				}
 			}
 		}
 	}
@@ -2461,7 +2489,9 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 		std::string file_basename = "town" + std::to_string(i);
 		// First the main data.
 		std::istream& town = getFile("towns/" + file_basename + ".xml");
-		readTownFromXml(xmlDocFromStream(town, file_basename + ".xml"), scenario.towns[i], scenario);
+		xml::Document town_xml = xmlDocFromStream(town, file_basename + ".xml");
+		bool has_xml_specials = hasXmlSpecials(town_xml);
+		readTownFromXml(std::move(town_xml), scenario.towns[i], scenario);
 		
 		if(load_type != eLoadScenario::SAVE_PREVIEW){
 			// Then the map.
@@ -2469,8 +2499,10 @@ bool load_scenario_v2(fs::path file_to_load, cScenario& scenario, eLoadScenario 
 			loadTownMapData(load_map(town_map, true, file_basename + ".map"), i, scenario);
 			
 			// And the special nodes.
-			std::istream& town_spec = getFile("towns/" + file_basename + ".spec");
-			readSpecialNodesFromStream(town_spec, scenario.towns[i]->specials, file_basename + ".spec");
+			if(!has_xml_specials) {
+				std::istream& town_spec = getFile("towns/" + file_basename + ".spec");
+				readSpecialNodesFromStream(town_spec, scenario.towns[i]->specials, file_basename + ".spec");
+			}
 			
 			// Don't forget the dialogue nodes.
 			std::istream& town_talk = getFile("towns/talk" + std::to_string(i) + ".xml");

@@ -53,6 +53,7 @@ void writeDialogueToXml(xml::Printer&& data, cSpeech& talk, int town_num);
 map_data buildOutMapData(location which, cScenario& scenario);
 map_data buildTownMapData(size_t which, cScenario& scenario);
 
+// XML special node output is left for a later slice; keep writing legacy .spec files here.
 template<typename Container> static void writeSpecialNodes(std::ostream& fout, Container nodes) {
 	static_assert(std::is_same<typename Container::value_type, cSpecial>::value,
 		"writeSpecialNodes must be instantiated with a container of special nodes");

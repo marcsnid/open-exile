@@ -13,6 +13,8 @@
 #include <map>
 #include <string>
 
+namespace xml { class Element; }
+
 enum eParseError {
 	generic_error,
 	double_def,
@@ -29,6 +31,7 @@ enum eParseError {
 class SpecialParser {
 public:
 	std::map<size_t, cSpecial> parse(std::string code, std::string context);
+	std::map<size_t, cSpecial> parseXml(xml::Element& data);
 };
 
 class xSpecParseError : public std::exception {

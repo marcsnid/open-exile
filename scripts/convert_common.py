@@ -1,8 +1,225 @@
-"""Generic map/path helpers shared by the Exile II and Exile III converters."""
+"""Generic helpers shared by the Exile I, II, and III converters.
+
+Special-node conditions and writes are plain dictionaries so they can be
+loaded directly from extracted JSON tables. Conditions use one of these forms:
+
+    {"sdf_eq": {"row": R, "col": C, "value": N, "not": bool}}
+    {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
+    {"time": N}
+    {"and": [conds]}
+    {"or": [conds]}
+
+The sdf_cmp op may also be ">", "<=", ">=", or "==". Writes use one of:
+
+    {"set_sdf": {"row": R, "col": C, "value": N}}
+    {"inc_sdf": {"row": R, "col": C, "delta": N}}
+    {"gold": N}
+    {"food": N}
+
+Gold and food amounts are signed deltas. Condition nodes are allocated by a
+zero-argument callable; an integer first id is also accepted for convenience.
+"""
 
 import copy
+from collections.abc import Callable
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+
+def serialize_special_node(
+    opcode: str,
+    node_id: int,
+    ex1: tuple[int, int, int] = (-1, -1, -1),
+    ex2: tuple[int, int, int] = (-1, -1, -1),
+    msg: tuple[int, int, int] = (-1, -1, -1),
+    jump: int = -1,
+    sdf: tuple[int, int] = (-1, -1),
+) -> str:
+    """Serialise one node in the format used by the scenario converters."""
+    return (
+        f"@{opcode} = {node_id}\n"
+        f"\tsdf {sdf[0]}, {sdf[1]}\n"
+        f"\tmsg {msg[0]}, {msg[1]}, {msg[2]}\n"
+        "\tpic 0, 4\n"
+        f"\tex1 {ex1[0]}, {ex1[1]}, {ex1[2]}\n"
+        f"\tex2 {ex2[0]}, {ex2[1]}, {ex2[2]}\n"
+        f"\tgoto {jump}\n"
+    )
+
+
+def _condition_id_allocator(
+    alloc_id: Callable[[], int] | int,
+) -> Callable[[], int]:
+    if callable(alloc_id):
+        return alloc_id
+    next_id = alloc_id
+
+    def allocate() -> int:
+        nonlocal next_id
+        node_id = next_id
+        next_id += 1
+        return node_id
+
+    return allocate
+
+
+def _lower_condition(
+    cond: dict,
+    true_id: int,
+    false_id: int,
+    alloc_id: Callable[[], int],
+    node_id: int,
+) -> list[str]:
+    if len(cond) != 1:
+        raise ValueError("a condition must contain exactly one operation")
+
+    if "and" in cond or "or" in cond:
+        key = "and" if "and" in cond else "or"
+        parts = cond[key]
+        if not parts:
+            raise ValueError(f"{key} condition must not be empty")
+        if len(parts) == 1:
+            return _lower_condition(
+                parts[0], true_id, false_id, alloc_id, node_id
+            )
+
+        # AND tries the remaining conditions only after a true first branch;
+        # OR tries them only after a false first branch.
+        rest_id = alloc_id()
+        rest_nodes = _lower_condition(
+            {key: parts[1:]}, true_id, false_id, alloc_id, rest_id
+        )
+        if key == "and":
+            first_true, first_false = rest_id, false_id
+        else:
+            first_true, first_false = true_id, rest_id
+        first_nodes = _lower_condition(
+            parts[0], first_true, first_false, alloc_id, node_id
+        )
+        return first_nodes + rest_nodes
+
+    if "sdf_eq" in cond:
+        fields = cond["sdf_eq"]
+        if fields.get("not", False):
+            true_id, false_id = false_id, true_id
+        return [
+            serialize_special_node(
+                "if-sdf-eq",
+                node_id,
+                ex1=(fields["value"], true_id, -1),
+                jump=false_id,
+                sdf=(fields["row"], fields["col"]),
+            )
+        ]
+
+    if "sdf_cmp" in cond:
+        # IF_SDF_COMPARE compares two SDF cells, not a cell and a number.
+        fields = cond["sdf_cmp"]
+        op = fields["op"]
+        value = fields["value"]
+        sdf = (fields["row"], fields["col"])
+        if op == "==":
+            return [
+                serialize_special_node(
+                    "if-sdf-eq",
+                    node_id,
+                    ex1=(value, true_id, -1),
+                    jump=false_id,
+                    sdf=sdf,
+                )
+            ]
+        if op not in ("<", ">", "<=", ">="):
+            raise ValueError(f"unsupported SDF comparison: {op}")
+
+        # IF_SDF uses ex1 for >= and ex2 for <.  Both branches are explicit,
+        # so the goto field remains the engine's default of -1.
+        threshold = value + 1 if op in (">", "<=") else value
+        if op in (">", ">="):
+            ex1 = (threshold, true_id, -1)
+            ex2 = (threshold, false_id, -1)
+        else:
+            ex1 = (threshold, false_id, -1)
+            ex2 = (threshold, true_id, -1)
+        return [
+            serialize_special_node(
+                "if-sdf", node_id, ex1=ex1, ex2=ex2, sdf=sdf
+            )
+        ]
+
+    if "time" in cond:
+        return [
+            serialize_special_node(
+                "if-time",
+                node_id,
+                ex1=(cond["time"], true_id, -1),
+                jump=false_id,
+            )
+        ]
+
+    raise ValueError(f"unsupported condition: {next(iter(cond))}")
+
+
+def lower_condition(
+    cond: dict,
+    true_id: int,
+    false_id: int,
+    alloc_id: Callable[[], int] | int,
+) -> list[str]:
+    """Lower a condition to conditional nodes branching to true_id/false_id.
+
+    alloc_id is normally a zero-argument callable returning a fresh node id.
+    An integer is treated as the first id in a consecutive sequence.
+    """
+    allocate = _condition_id_allocator(alloc_id)
+    return _lower_condition(cond, true_id, false_id, allocate, allocate())
+
+
+def emit_writes(writes: list[dict], start_id: int) -> list[str]:
+    """Emit writes as a consecutive chain, stopping after the last write."""
+    nodes = []
+    for offset, write in enumerate(writes):
+        if len(write) != 1:
+            raise ValueError("a write must contain exactly one operation")
+        key, fields = next(iter(write.items()))
+        node_id = start_id + offset
+        jump = start_id + offset + 1 if offset + 1 < len(writes) else -1
+
+        if key == "set_sdf":
+            nodes.append(
+                serialize_special_node(
+                    "set-sdf",
+                    node_id,
+                    ex1=(fields["value"], -1, -1),
+                    jump=jump,
+                    sdf=(fields["row"], fields["col"]),
+                )
+            )
+        elif key == "inc_sdf":
+            delta = fields["delta"]
+            # ex1b selects subtraction; ex1a is the magnitude.
+            nodes.append(
+                serialize_special_node(
+                    "inc-sdf",
+                    node_id,
+                    ex1=(abs(delta), int(delta < 0), -1),
+                    jump=jump,
+                    sdf=(fields["row"], fields["col"]),
+                )
+            )
+        elif key in ("gold", "food"):
+            amount = fields
+            # As with inc-sdf, negative deltas use the take mode.
+            nodes.append(
+                serialize_special_node(
+                    key,
+                    node_id,
+                    ex1=(abs(amount), int(amount < 0), -1),
+                    jump=jump,
+                )
+            )
+        else:
+            raise ValueError(f"unsupported write: {key}")
+    return nodes
 
 
 def apply_road_states(

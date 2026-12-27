@@ -3,489 +3,724 @@
   "conditions": {
     "0": {
       "13": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:060a"
       },
       "14": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 72,
+          "col": 9,
+          "value": 0
+        }
       }
     },
     "1": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 1,
+          "col": 1,
+          "value": 0
+        }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:007a"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1070:022a"
       }
     },
     "2": {
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at handler 1070:0430"
       },
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 2,
+          "col": 0,
+          "value": 0
+        }
       },
       "15": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0e50"
       },
       "18": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0e50"
       }
     },
     "3": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1070:0745"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0e52"
       },
       "9": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 3,
+          "col": 9,
+          "value": 0
+        }
       },
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 3,
+          "col": 6,
+          "value": 0
+        },
+        "not": true
       },
       "14": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1070:0745"
       }
     },
     "5": {
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_cmp": {
+          "row": 5,
+          "col": 3,
+          "op": "<",
+          "value": 1
+        }
       }
     },
     "6": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 6,
+          "col": 1,
+          "value": 0
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 6,
+          "col": 2,
+          "value": 0
+        }
       },
       "8": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 6,
+          "col": 8,
+          "value": 0
+        }
       }
     },
     "7": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 7,
+          "col": 1,
+          "value": 0
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 7,
+          "col": 2,
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 7,
+          "col": 3,
+          "value": 0
+        }
       }
     },
     "9": {
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 106,
+          "col": 9,
+          "value": 0
+        }
       },
       "14": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 106,
+          "col": 5,
+          "value": 0
+        }
       },
       "15": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 106,
+          "col": 6,
+          "value": 0
+        }
       }
     },
     "10": {
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0134"
       }
     },
     "12": {
       "1": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:015e, 1138:014e, 1138:0e9a"
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:015e, 1138:0e4e"
       },
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_cmp": {
+          "row": 12,
+          "col": 9,
+          "op": "<",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:015e"
       }
     },
     "15": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0198, 1138:0196, 1138:018c"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0198, 1138:0196, 1138:018e"
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0198, 1138:0038, 1138:06ce"
       },
       "5": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 178,
+          "col": 9,
+          "value": 0
+        }
       },
       "17": {
-        "unverified": "word/state guard not single-bit"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 15,
+              "col": 7,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "16": {
       "7": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0036"
       },
       "9": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 16,
+          "col": 9,
+          "value": 0
+        }
       },
       "10": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0036"
       },
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0036"
       },
       "13": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0036"
       },
       "15": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0036"
       }
     },
     "21": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0204"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:01c4"
       }
     },
     "22": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:031d"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:031d"
       }
     },
     "23": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0016"
       }
     },
     "24": {
       "2": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0240"
       }
     },
     "25": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0256"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0258"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:025a"
       },
       "9": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
       }
     },
     "26": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:0aa0"
       },
       "6": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_cmp": {
+          "row": 26,
+          "col": 6,
+          "op": ">",
+          "value": 0
+        }
       },
       "9": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0c56, 1138:0e9a"
       }
     },
     "27": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:027e"
       }
     },
     "28": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
       },
       "6": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 28,
+          "col": 6,
+          "value": 0
+        }
       }
     },
     "29": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:1137"
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 29,
+          "col": 3,
+          "value": 0
+        }
       },
       "12": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:02b0"
       }
     },
     "30": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
       },
       "8": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
       }
     },
     "31": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:029a"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:02ce, 1138:027e, 1138:03c4, 1138:0026, 1138:0028, 1138:0020, 1138:0022, 1138:0024"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:132b"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:02ce"
       }
     },
     "33": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:1ab8"
       }
     },
     "34": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 34,
+          "col": 1,
+          "value": 3
+        }
       }
     },
     "35": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031a"
       },
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031c"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031e"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:0320"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0008"
       },
       "6": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0008"
       }
     },
     "36": {
       "5": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0336"
       },
       "9": {
-        "unverified": "word/state guard not single-bit"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 36,
+              "col": 0,
+              "value": 0
+            },
+            "not": true
+          },
+          {
+            "sdf_eq": {
+              "row": 36,
+              "col": 0,
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "39": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 39,
+          "col": 2,
+          "value": 0
+        }
       }
     },
     "40": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:038e"
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 40,
+          "col": 9,
+          "value": 0
+        }
       }
     },
     "42": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 42,
+          "col": 1,
+          "value": 0
+        }
       }
     },
     "43": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:03ba"
       },
       "12": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 43,
+          "col": 0,
+          "value": 0
+        }
       },
       "15": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:03b8"
       }
     },
     "44": {
       "5": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 44,
+          "col": 5,
+          "value": 0
+        }
       },
       "6": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 44,
+          "col": 6,
+          "value": 0
+        }
       }
     },
     "45": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:03e0, 1138:03f0, 1138:03f2"
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 6,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 45,
+              "col": 2,
+              "value": 0
+            }
+          }
+        ]
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:00d4, 1138:0008"
       }
     },
     "46": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at handler 1060:375b"
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at handler 1060:375b"
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at handler 1060:375b"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0008"
       }
     },
     "47": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:3900"
       },
       "8": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0cee"
       }
     },
     "48": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 48,
+          "col": 1,
+          "value": 0
+        }
       }
     },
     "49": {
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0430"
       },
       "24": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 48,
+          "col": 9,
+          "value": 0
+        }
       },
       "25": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 48,
+          "col": 8,
+          "value": 0
+        }
       }
     },
     "50": {
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:044c"
       }
     },
     "52": {
       "11": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 52,
+          "col": 3,
+          "value": 0
+        },
+        "not": true
       }
     },
     "53": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0486"
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 52,
+          "col": 4,
+          "value": 0
+        },
+        "not": true
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:048a"
       }
     },
     "57": {
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 57,
+          "col": 4,
+          "value": 0
+        }
       },
       "5": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 57,
+          "col": 5,
+          "value": 0
+        }
       }
     },
     "58": {
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 58,
+          "col": 3,
+          "value": 0
+        }
       }
     },
     "59": {
       "5": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 59,
+          "col": 5,
+          "value": 0
+        }
       },
       "41": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0e9a"
       }
     },
     "60": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:591b"
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_cmp": {
+          "row": 60,
+          "col": 4,
+          "op": "<",
+          "value": 1
+        }
       },
       "6": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 60,
+          "col": 6,
+          "value": 0
+        }
       },
       "8": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 60,
+          "col": 1,
+          "value": 0
+        },
+        "not": true
       }
     },
     "61": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0524, 1138:001a"
       },
       "12": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0532"
       }
     },
     "62": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 62,
+          "col": 2,
+          "value": 0
+        }
       }
     },
     "63": {
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:054e"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:60c9"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1060:60c9"
       }
     },
     "64": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 64,
+          "col": 1,
+          "value": 0
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 64,
+          "col": 2,
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 64,
+          "col": 3,
+          "value": 0
+        }
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 64,
+          "col": 4,
+          "value": 0
+        }
       }
     },
     "65": {
       "9": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0582, 1138:0e48"
       }
     },
     "67": {
       "6": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at handler 1060:6886"
       }
     },
     "70": {
@@ -943,220 +1178,1965 @@
         ]
       },
       "10": {
-        "unverified": "dialog result and counter guard"
+        "unverified": "dialog result and counter guard at 1138:0e7e"
       }
     },
     "72": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:02c0"
       }
     },
     "74": {
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 75,
+          "col": 3,
+          "value": 0
+        }
       }
     },
     "75": {
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 75,
+          "col": 3,
+          "value": 0
+        }
       }
     },
     "78": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 78,
+          "col": 1,
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at 1138:0016"
       }
     },
     "80": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:06bd"
       }
     },
     "82": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:06ce"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:06ce"
       }
     },
     "83": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:0909"
       }
     },
     "87": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:0b3f"
       },
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:0b3f"
       }
     },
     "88": {
       "2": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:074e, 1138:0e9a"
       }
     },
     "89": {
       "1": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:0e2e"
       },
       "4": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0762, 1138:0e9a"
       }
     },
     "90": {
       "4": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0776, 1138:0e9a"
       }
     },
     "91": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_cmp": {
+          "row": 91,
+          "col": 2,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "92": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:0794, 1138:079c"
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 92,
+          "col": 3,
+          "value": 0
+        }
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 92,
+          "col": 4,
+          "value": 0
+        }
       }
     },
     "94": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 94,
+          "col": 2,
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:07ba"
       }
     },
     "95": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 95,
+              "col": 9,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 95,
+              "col": 1,
+              "op": "<",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "96": {
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 96,
+          "col": 2,
+          "value": 0
+        }
       },
       "7": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:1f7a"
       }
     },
     "97": {
       "1": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:07f2"
       }
     },
     "98": {
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 98,
+          "col": 4,
+          "value": 0
+        }
       }
     },
     "99": {
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:082a"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:081e"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at handler 1038:22d1"
       }
     },
     "101": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 101,
+          "col": 1,
+          "value": 0
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 101,
+          "col": 2,
+          "value": 0
+        }
       }
     },
     "107": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 107,
+          "col": 1,
+          "value": 0
+        }
       },
       "2": {
-        "unverified": "dialog/state branch not expressible"
+        "unverified": "dialog/state branch not expressible at 1138:08bc"
       },
       "12": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 107,
+          "col": 3,
+          "value": 0
+        }
       }
     },
     "110": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 8,
+              "col": 8,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 110,
+              "col": 9,
+              "op": ">",
+              "value": 0
+            }
+          }
+        ]
       },
       "3": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at 1138:0020, 1138:0022, 1138:0024, 1138:0e9a"
       }
     },
     "111": {
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 111,
+          "col": 4,
+          "value": 0
+        }
       }
     },
     "123": {
       "12": {
-        "unverified": "word/state guard not single-bit"
+        "unverified": "word/state guard not single-bit at handler 1038:374d"
       }
     },
     "124": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 124,
+          "col": 1,
+          "value": 0
+        }
       }
     },
     "125": {
       "1": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 125,
+          "col": 1,
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 125,
+          "col": 3,
+          "value": 0
+        }
       },
       "4": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 125,
+          "col": 4,
+          "value": 0
+        }
       },
       "5": {
-        "unverified": "word/state guard not single-bit"
+        "sdf_eq": {
+          "row": 125,
+          "col": 5,
+          "value": 0
+        }
       }
     },
     "126": {
       "1": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
       },
       "2": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
       },
       "3": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
       },
       "16": {
-        "unverified": "action path not recovered"
+        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
       }
     },
     "81": {
       "1": {
-        "unverified": "word-wide flag test not single-bit"
+        "sdf_eq": {
+          "row": 81,
+          "col": 1,
+          "value": 0
+        }
       },
       "123": {
-        "unverified": "word-wide flag test not single-bit"
+        "sdf_eq": {
+          "row": 81,
+          "col": 1,
+          "value": 0
+        }
       },
       "124": {
-        "unverified": "word-wide flag test not single-bit"
+        "sdf_eq": {
+          "row": 81,
+          "col": 1,
+          "value": 0
+        }
       },
       "125": {
-        "unverified": "word-wide flag test not single-bit"
+        "sdf_eq": {
+          "row": 81,
+          "col": 1,
+          "value": 0
+        }
       },
       "126": {
-        "unverified": "word-wide flag test not single-bit"
+        "sdf_eq": {
+          "row": 81,
+          "col": 1,
+          "value": 0
+        }
       }
+    }
+  },
+  "writes": {
+    "0": {
+      "13": [
+        {
+          "set_sdf": {
+            "row": 72,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ],
+      "14": [
+        {
+          "inc_sdf": {
+            "row": 72,
+            "col": 9,
+            "delta": 1
+          }
+        }
+      ]
+    },
+    "1": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "5": [
+        {
+          "gold": 1000
+        },
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "2": {
+      "11": [
+        {
+          "set_sdf": {
+            "row": 2,
+            "col": 0,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "3": {
+      "9": [
+        {
+          "set_sdf": {
+            "row": 3,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "5": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 5,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "6": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "8": [
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 8,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "7": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 7,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 7,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 7,
+            "col": 3,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "9": {
+      "11": [
+        {
+          "set_sdf": {
+            "row": 106,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ],
+      "14": [
+        {
+          "set_sdf": {
+            "row": 106,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ],
+      "15": [
+        {
+          "set_sdf": {
+            "row": 106,
+            "col": 6,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "12": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 12,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 112,
+            "col": 0,
+            "value": 55
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 12,
+            "col": 2,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 178,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ],
+      "15": [
+        {
+          "set_sdf": {
+            "row": 12,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "15": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 15,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 15,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 15,
+            "col": 8,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 15,
+            "col": 7,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 3,
+            "col": 8,
+            "value": 4
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 178,
+            "col": 9,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 15,
+            "col": 5,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "16": {
+      "9": [
+        {
+          "set_sdf": {
+            "row": 16,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "21": {
+      "2": [
+        {
+          "gold": 800
+        },
+        {
+          "set_sdf": {
+            "row": 21,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ],
+      "11": [
+        {
+          "set_sdf": {
+            "row": 135,
+            "col": 5,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 135,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "22": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 22,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 22,
+            "col": 3,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "25": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 25,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 25,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ],
+      "9": [
+        {
+          "set_sdf": {
+            "row": 25,
+            "col": 9,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "26": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 26,
+            "col": 1,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 153,
+            "col": 3,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 26,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "6": [
+        {
+          "set_sdf": {
+            "row": 26,
+            "col": 1,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 153,
+            "col": 4,
+            "value": 0
+          }
+        }
+      ]
+    },
+    "27": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 27,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "28": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 28,
+            "col": 3,
+            "delta": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 28,
+            "col": 3,
+            "delta": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 3,
+            "value": 0
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 28,
+            "col": 3,
+            "delta": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ],
+      "6": [
+        {
+          "set_sdf": {
+            "row": 178,
+            "col": 6,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 28,
+            "col": 6,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "29": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 144,
+            "col": 9,
+            "value": 100
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 29,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "30": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 30,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 30,
+            "col": 4,
+            "value": 20
+          }
+        }
+      ],
+      "8": [
+        {
+          "set_sdf": {
+            "row": 30,
+            "col": 8,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "31": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 31,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 31,
+            "col": 3,
+            "value": 1
+          }
+        },
+        {
+          "gold": 1000
+        },
+        {
+          "set_sdf": {
+            "row": 20,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 8,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 31,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 31,
+            "col": 3,
+            "value": 3
+          }
+        }
+      ],
+      "12": [
+        {
+          "set_sdf": {
+            "row": 31,
+            "col": 3,
+            "value": 2
+          }
+        }
+      ]
+    },
+    "34": {
+      "2": [
+        {
+          "inc_sdf": {
+            "row": 34,
+            "col": 1,
+            "delta": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 34,
+            "col": 1,
+            "value": 0
+          }
+        }
+      ]
+    },
+    "35": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 5,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 5,
+            "value": 20
+          }
+        },
+        {
+          "food": -10
+        }
+      ],
+      "6": [
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 6,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 35,
+            "col": 6,
+            "value": 20
+          }
+        },
+        {
+          "food": -10
+        }
+      ]
+    },
+    "36": {
+      "5": [
+        {
+          "set_sdf": {
+            "row": 36,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ],
+      "9": [
+        {
+          "inc_sdf": {
+            "row": 36,
+            "col": 0,
+            "delta": 1
+          }
+        }
+      ]
+    },
+    "39": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 39,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "42": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 42,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "43": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 43,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "15": [
+        {
+          "set_sdf": {
+            "row": 43,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 4,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "44": {
+      "5": [
+        {
+          "set_sdf": {
+            "row": 44,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ],
+      "6": [
+        {
+          "set_sdf": {
+            "row": 44,
+            "col": 6,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "45": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 45,
+            "col": 0,
+            "value": 2
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 0,
+            "value": 2
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 45,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 45,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 45,
+            "col": 0,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 6,
+            "col": 0,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 45,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "46": {
+      "5": [
+        {
+          "food": -8
+        }
+      ]
+    },
+    "47": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 47,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "8": [
+        {
+          "set_sdf": {
+            "row": 160,
+            "col": 9,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "48": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 48,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "49": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 49,
+            "col": 0,
+            "value": 20
+          }
+        }
+      ],
+      "24": [
+        {
+          "set_sdf": {
+            "row": 48,
+            "col": 9,
+            "value": 20
+          }
+        }
+      ],
+      "25": [
+        {
+          "set_sdf": {
+            "row": 48,
+            "col": 8,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "50": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 50,
+            "col": 4,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "52": {
+      "11": [
+        {
+          "set_sdf": {
+            "row": 3,
+            "col": 7,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 52,
+            "col": 7,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "53": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 53,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 3,
+            "col": 7,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 52,
+            "col": 6,
+            "value": 1
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 53,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "57": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 57,
+            "col": 4,
+            "value": 20
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 57,
+            "col": 5,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "58": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 58,
+            "col": 3,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "59": {
+      "5": [
+        {
+          "set_sdf": {
+            "row": 59,
+            "col": 5,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "60": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 60,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "6": [
+        {
+          "set_sdf": {
+            "row": 60,
+            "col": 6,
+            "value": 20
+          }
+        }
+      ],
+      "8": [
+        {
+          "set_sdf": {
+            "row": 60,
+            "col": 8,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "61": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 61,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "62": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 62,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "63": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 63,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 63,
+            "col": 4,
+            "value": 20
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 63,
+            "col": 5,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "64": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 64,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 64,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 64,
+            "col": 3,
+            "value": 20
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 64,
+            "col": 4,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "65": {
+      "9": [
+        {
+          "set_sdf": {
+            "row": 65,
+            "col": 8,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "74": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 75,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "75": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 75,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "78": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 78,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "82": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 82,
+            "col": 5,
+            "value": 2
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 82,
+            "col": 3,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 82,
+            "col": 8,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 82,
+            "col": 9,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 82,
+            "col": 5,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "83": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 83,
+            "col": 1,
+            "value": 20
+          }
+        },
+        {
+          "food": 100
+        }
+      ]
+    },
+    "89": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 89,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "92": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 92,
+            "col": 9,
+            "value": 300
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 92,
+            "col": 8,
+            "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 92,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 92,
+            "col": 4,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "94": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 94,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "95": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 95,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "96": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 96,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "97": {
+      "1": [
+        {
+          "inc_sdf": {
+            "row": 97,
+            "col": 1,
+            "delta": 1
+          }
+        }
+      ]
+    },
+    "99": {
+      "2": [
+        {
+          "set_sdf": {
+            "row": 99,
+            "col": 9,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 178,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 99,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "101": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 101,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 101,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "107": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 107,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 107,
+            "col": 2,
+            "value": 1
+          }
+        }
+      ],
+      "12": [
+        {
+          "set_sdf": {
+            "row": 107,
+            "col": 3,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "110": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 8,
+            "col": 8,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "111": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 111,
+            "col": 4,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "124": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 124,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "125": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 125,
+            "col": 1,
+            "value": 20
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 125,
+            "col": 3,
+            "value": 20
+          }
+        }
+      ],
+      "4": [
+        {
+          "set_sdf": {
+            "row": 125,
+            "col": 4,
+            "value": 20
+          }
+        }
+      ],
+      "5": [
+        {
+          "set_sdf": {
+            "row": 125,
+            "col": 5,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "81": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 81,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "123": [
+        {
+          "set_sdf": {
+            "row": 81,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "124": [
+        {
+          "set_sdf": {
+            "row": 81,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "125": [
+        {
+          "set_sdf": {
+            "row": 81,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ],
+      "126": [
+        {
+          "set_sdf": {
+            "row": 81,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "98": {
+      "3": [
+        {
+          "set_sdf": {
+            "row": 98,
+            "col": 4,
+            "value": 1
+          }
+        }
+      ]
     }
   },
   "events": {
@@ -4626,6 +6606,7 @@
     "or": "OR: {\"or\": [condition objects]}. A top-level \"time\" is the first alternative and remains converter-visible.",
     "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
     "none": "No conditions entry means no guard was found.",
-    "town70": "FUN_1038_001e references town words +2/+4; bits 16..47 are expanded from those word-wide nonzero tests."
+    "town70": "FUN_1038_001e references town words +2/+4; bits 16..47 are expanded from those word-wide nonzero tests.",
+    "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=."
   }
 }

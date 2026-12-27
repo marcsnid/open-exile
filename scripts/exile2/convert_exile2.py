@@ -63,6 +63,7 @@ TOWN_EVENT_DATA = json.loads(
 )
 TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
+TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
 
 # Match Exile III's encounter markers, which start above party-status rows.
 ENCOUNTER_SDF_ROW = 310
@@ -370,6 +371,27 @@ def _town_event_table(
     return TOWN_EVENTS.get(str(record.index), {})
 
 
+def _normalize_event_condition(condition: dict) -> dict:
+    # The extracted table spells AND as all and keeps not beside sdf_eq.
+    if set(condition) == {"all"}:
+        return {
+            "and": [
+                _normalize_event_condition(part) for part in condition["all"]
+            ]
+        }
+    if set(condition) == {"or"}:
+        return {
+            "or": [
+                _normalize_event_condition(part) for part in condition["or"]
+            ]
+        }
+    if set(condition) == {"sdf_eq", "not"}:
+        fields = dict(condition["sdf_eq"])
+        fields["not"] = condition["not"]
+        return {"sdf_eq": fields}
+    return condition
+
+
 def _used_special_ids(
     record: ex2.TownRecord | ex2.OutdoorRecord, dim: int
 ) -> set[int]:
@@ -401,6 +423,8 @@ def build_special_nodes(
     strings: list[str] = []
     special_nodes: dict[int, dict] = {}
     events = _town_event_table(record)
+    conditions = TOWN_EVENT_CONDITIONS.get(str(record.index), {})
+    writes = TOWN_EVENT_WRITES.get(str(record.index), {})
     keys = ("messages", "buttons", "set_sdfs", "give_items", "text_controls")
     for sid in sorted(_used_special_ids(record, dim)):
         event_actions = events.get(str(sid))
@@ -428,15 +452,17 @@ def build_special_nodes(
                         "once-town-encounter",
                         {"sdf": sdf, "ex1": (event["code"], -1, -1)},
                     ))
-            event_time = (
-                TOWN_EVENT_CONDITIONS.get(str(record.index), {})
-                .get(str(sid), {})
-                .get("time")
-            )
+            condition = conditions.get(str(sid), {})
+            event_time = condition.get("time")
+            event_condition = None
+            if event_time is None and condition and set(condition) != {"unverified"}:
+                event_condition = _normalize_event_condition(condition)
             special_nodes[sid] = {
                 "actions": actions,
                 "event_sdf": sdf,
                 "event_time": event_time,
+                "event_condition": event_condition,
+                "event_writes": writes.get(str(sid), []),
             }
             continue
 
@@ -481,6 +507,9 @@ def write_special_spec(
         actions = node.get("actions")
         event_sdf = node.get("event_sdf", (-1, -1))
         event_time = node.get("event_time")
+        event_condition = node.get("event_condition")
+        event_writes = node.get("event_writes", [])
+        is_event = actions is not None
         if actions is None:
             actions = []
             for sdf in set_sdfs:
@@ -490,7 +519,9 @@ def write_special_spec(
             for msg in messages:
                 actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
 
-        if not actions:
+        if is_event and not actions and event_writes:
+            actions = [("nop", {"sdf": event_sdf})]
+        if not actions and not event_writes:
             emit("nop", sid, sdf=event_sdf)
             continue
 
@@ -498,7 +529,28 @@ def write_special_spec(
         next_extra += 1
         action_ids = [next_extra + i for i in range(len(actions))]
         next_extra += len(actions)
-        if event_time is not None:
+        write_start = next_extra if event_writes else None
+        next_extra += len(event_writes)
+        if event_condition is not None:
+            first_guard = True
+
+            def alloc_guard() -> int:
+                nonlocal first_guard, next_extra
+                if first_guard:
+                    first_guard = False
+                    return sid
+                node_id = next_extra
+                next_extra += 1
+                return node_id
+
+            # The event id is the head; additional guard nodes follow the
+            # action and write allocations so existing chain ids stay stable.
+            text_parts.extend(
+                convert_common.lower_condition(
+                    event_condition, action_ids[0], end_id, alloc_guard
+                )
+            )
+        elif event_time is not None:
             emit(
                 "if-time",
                 sid,
@@ -517,7 +569,10 @@ def write_special_spec(
             action_ids[0] = sid
 
         for i, (opcode, fields) in enumerate(actions):
-            jump = action_ids[i + 1] if i + 1 < len(action_ids) else end_id
+            if i + 1 < len(action_ids):
+                jump = action_ids[i + 1]
+            else:
+                jump = write_start if event_writes else end_id
             emit(
                 opcode,
                 action_ids[i],
@@ -528,6 +583,10 @@ def write_special_spec(
                 jump=jump,
             )
         emit("nop", end_id, sdf=event_sdf)
+        if event_writes:
+            text_parts.extend(
+                convert_common.emit_writes(event_writes, write_start)
+            )
 
     emit("nop", next_extra)
     path.write_text("".join(text_parts), encoding="utf-8")
