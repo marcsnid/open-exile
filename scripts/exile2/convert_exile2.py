@@ -595,6 +595,8 @@ def write_town_xml(
     item_id_by_name: dict[str, int],
     monster_map: list[int],
     spec_strings: list[str] | None = None,
+    outdoor_entrance: tuple[int, int] | None = None,
+    outdoor_exit: tuple[int, int] | None = None,
 ) -> None:
     dim = town.dim
     light = (
@@ -604,8 +606,11 @@ def write_town_xml(
     )
     # Exile II and BoE both treat each town's in-town rectangle as exit tiles.
     left, top, right, bottom = town.in_town_rect
-    boe_top, boe_left, boe_bottom, boe_right = top, left, bottom, right
-    bounds = (boe_top, boe_left, boe_bottom, boe_right)
+    bounds = (top, left, bottom, right)
+    if bounds == (0, 0, dim - 1, dim - 1):
+        # BoE needs an on-map tile outside the rectangle to trigger an exit.
+        bounds = (1, 1, dim - 2, dim - 2)
+    boe_top, boe_left, boe_bottom, boe_right = bounds
     if not valid_rect(bounds, dim):
         raise ValueError(f"town {town.index} has invalid converted bounds {bounds}")
 
@@ -620,9 +625,22 @@ def write_town_xml(
     text += "  <difficulty>0</difficulty>\n"
     text += f"  <lighting>{light}</lighting>\n"
     # Exile II exit specs are in N,E,S,W order, matching its start markers.
-    # Zero is the no-special sentinel; there are no exit-location fields in
-    # the Exile II town record to emit as BoE <exit> elements.
-    for spec, direction in zip(town.exit_specs, ("n", "e", "s", "w")):
+    # Zero is the no-special sentinel; the town record has no exit locations.
+    # The final outdoor move uses the emitted tile after the engine's nudge.
+    # Retain the old fallback only when no adjacent tile is walkable.
+    steps = ((0, -2), (2, 0), (0, 2), (-2, 0))
+    for i, (spec, direction) in enumerate(zip(town.exit_specs, ("n", "e", "s", "w"))):
+        if outdoor_exit is not None or outdoor_entrance is not None:
+            if outdoor_exit is not None:
+                exit_x, exit_y = outdoor_exit
+            else:
+                dx, dy = steps[i]
+                x, y = outdoor_entrance
+                exit_x, exit_y = x + dx, y + dy
+                if not (0 <= exit_x < OUTDOOR_DIM and 0 <= exit_y < OUTDOOR_DIM):
+                    # Use the entrance at an edge so the engine nudges inward.
+                    exit_x, exit_y = x, y
+            text += f'  <exit dir="{direction}" x="{exit_x}" y="{exit_y}" />\n'
         if spec >= FIRST_SCENARIO_SPECIAL_ID:
             text += f'  <onexit dir="{direction}">{spec}</onexit>\n'
     # The engine requires a flags element even when no flags are converted.
@@ -813,6 +831,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         town_roads[town.index] = road_cells
     sector_roads: dict[int, set[tuple[int, int]]] = {}
     sector_entrances: dict[int, list[tuple[int, int, int]]] = {}
+    town_entrances: dict[int, tuple[int, int]] = {}
+    town_exit_tiles: dict[int, tuple[int, int]] = {}
     for sector in data.outdoors:
         sector_roads[sector.index] = convert_common.apply_road_states(
             sector.terrain, OUTDOOR_DIM, ROAD_UNDERLAY
@@ -823,6 +843,19 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
                 continue
             dest = sector.exit_dests[i]
             entrances.append((x, y, dest))
+            if dest not in town_entrances:
+                town_entrances[dest] = (x, y)
+                # Match the endless generator: all exits use the first
+                # walkable neighbor, preferring south, east, north, then west.
+                for dx, dy in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+                    exit_x, exit_y = x + dx, y + dy
+                    if (
+                        0 <= exit_x < OUTDOOR_DIM
+                        and 0 <= exit_y < OUTDOOR_DIM
+                        and sector.terrain[exit_x][exit_y] in walkable
+                    ):
+                        town_exit_tiles[dest] = (exit_x, exit_y)
+                        break
             if sector.terrain[x][y] not in ENTRANCE_TERRAINS:
                 sector.terrain[x][y] = 232
         sector_entrances[sector.index] = entrances
@@ -857,6 +890,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             item_id_by_name,
             monster_map,
             spec_strings,
+            town_entrances.get(town.index),
+            town_exit_tiles.get(town.index),
         )
         write_special_spec(
             out_dir / "towns" / f"town{town.index}.spec",
