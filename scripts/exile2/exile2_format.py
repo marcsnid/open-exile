@@ -463,7 +463,6 @@ class TownCreature:
     x: int
     y: int
     mobile: int
-    time_flag: int
 
 
 @dataclass
@@ -538,11 +537,10 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         creatures.append(
             TownCreature(
                 number=rec[p],
-                attitude=rec[p + 1],
+                attitude=rec[p + 4],
                 x=rec[p + 2],
                 y=rec[p + 3],
-                mobile=rec[p + 4],
-                time_flag=rec[p + 5],
+                mobile=rec[p + 5],
             )
         )
 

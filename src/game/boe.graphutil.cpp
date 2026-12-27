@@ -73,6 +73,16 @@ void draw_one_terrain_spot (short i,short j,short terrain_to_draw) {
 		fill_rect(terrain_screen_gworld(), where_draw, ui::Color::Black);
 		return;
 	}
+	if(terrain_to_draw < 10000) {
+		if(terrain_to_draw < 0 || static_cast<size_t>(terrain_to_draw) >= univ.scenario.ter_types.size()) {
+			fill_rect(terrain_screen_gworld(), where_draw, ui::Color::Black);
+			return;
+		}
+	}
+	else if(terrain_to_draw - 10000 >= 960) { // animated built-ins are handled elsewhere
+		fill_rect(terrain_screen_gworld(), where_draw, ui::Color::Black);
+		return;
+	}
  	
 	if(terrain_to_draw >= 10000) { // force using a specific graphic
 		terrain_to_draw -= 10000;

@@ -47,12 +47,15 @@ START_SECTOR_INDEX = 5
 START_SECTOR = (START_SECTOR_INDEX % OUT_WIDTH, START_SECTOR_INDEX // OUT_WIDTH)
 START_SECTOR_LOC = (27, 1)
 LIGHT_NAMES = ("lit", "dark", "drains", "none")
+ATTITUDE_NAMES = ("docile", "hostile-a", "friendly", "hostile-b")
 # Bladbase supplies presentation; Exile II behaviour is explicit below.
 # Only these edge terrains need frill trim back to the ground terrain.
 EDGE_FRILLS = {1, 180, 181, 182, 183, 184, 185, 186, 187, 188}
 GROUND_ZERO = {0, 1, 177, 198, 199, 200, 201, 202, 203, 204, 224, 231}
 ROAD_UNDERLAY = {204: 0}
 ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
+# EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
+FIRST_SCENARIO_SPECIAL_ID = 73
 
 
 def esc(text: str) -> str:
@@ -353,7 +356,7 @@ def _used_special_ids(
     used = {
         sid
         for (x, y), sid in zip(record.special_locs, record.special_ids)
-        if sid > 0
+        if sid >= FIRST_SCENARIO_SPECIAL_ID
         and (x, y) != (0, 0)
         and 0 <= x < dim
         and 0 <= y < dim
@@ -361,7 +364,9 @@ def _used_special_ids(
     if isinstance(record, ex2.TownRecord):
         # Exit specials are referenced by town XML even when no map tile uses
         # them, so their nodes must be present in the generated spec file.
-        used.update(sid for sid in record.exit_specs if sid > 0)
+        used.update(
+            sid for sid in record.exit_specs if sid >= FIRST_SCENARIO_SPECIAL_ID
+        )
     return used
 
 
@@ -391,7 +396,7 @@ def write_special_spec(
     special_nodes: dict[int, dict],
 ) -> None:
     used_ids = _used_special_ids(record, dim)
-    next_extra = max(used_ids, default=0) + 1
+    next_extra = max(used_ids, default=FIRST_SCENARIO_SPECIAL_ID - 1) + 1
     text_parts: list[str] = []
 
     def emit(
@@ -492,7 +497,7 @@ def write_town_map(
             add(item.x, item.y, f"@{i}")
 
     for (x, y), sid in zip(town.special_locs, town.special_ids):
-        if sid > 0 and (x, y) != (0, 0):
+        if sid >= FIRST_SCENARIO_SPECIAL_ID and (x, y) != (0, 0):
             add(x, y, f":{sid}")
 
     # Exile II and BoE both store the four start markers in N,E,S,W order.
@@ -513,7 +518,6 @@ def write_town_xml(
     signs: list[str],
     item_id_by_name: dict[str, int],
     monster_map: list[int],
-    template_attitude: dict[int, str],
     spec_strings: list[str] | None = None,
 ) -> None:
     dim = town.dim
@@ -543,7 +547,7 @@ def write_town_xml(
     # Zero is the no-special sentinel; there are no exit-location fields in
     # the Exile II town record to emit as BoE <exit> elements.
     for spec, direction in zip(town.exit_specs, ("n", "e", "s", "w")):
-        if spec > 0:
+        if spec >= FIRST_SCENARIO_SPECIAL_ID:
             text += f'  <onexit dir="{direction}">{spec}</onexit>\n'
     # The engine requires a flags element even when no flags are converted.
     text += "  <flags>\n"
@@ -588,9 +592,11 @@ def write_town_xml(
         ):
             continue
         boe_id = monster_map[creature.number]
-        # The shipped Exile II attitude byte is zero, so retain the mapped
-        # BoE monster's template attitude instead of interpreting it as BoE's.
-        attitude = template_attitude.get(boe_id, "hostile-a")
+        attitude = (
+            ATTITUDE_NAMES[creature.attitude]
+            if 0 <= creature.attitude < len(ATTITUDE_NAMES)
+            else "hostile-a"
+        )
         text += f'  <creature id="{i}">\n'
         text += f"    <type>{boe_id}</type>\n"
         text += f"    <attitude>{attitude}</attitude>\n"
@@ -624,7 +630,7 @@ def write_outdoor_map(
             features.setdefault((x, y), []).append(f"!{i}")
     for (x, y), sid in zip(sector.special_locs, sector.special_ids):
         if (
-            sid > 0
+            sid >= FIRST_SCENARIO_SPECIAL_ID
             and (x, y) != (0, 0)
             and 0 <= x < OUTDOOR_DIM
             and 0 <= y < OUTDOOR_DIM
@@ -679,11 +685,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
 
     monster_root = ET.parse(template_dir / "monsters.xml").getroot()
     boe_names: list[tuple[int, str]] = []
-    template_attitude: dict[int, str] = {}
     for block in monster_root.findall("monster"):
         monster_id = int(block.get("id", "-1"))
         boe_names.append((monster_id, block.findtext("name") or ""))
-        template_attitude[monster_id] = block.findtext("attitude") or "hostile-a"
     monster_map, missing = convert_common.build_monster_map(
         data.monster_names, boe_names
     )
@@ -770,7 +774,6 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             signs,
             item_id_by_name,
             monster_map,
-            template_attitude,
             spec_strings,
         )
         write_special_spec(
