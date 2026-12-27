@@ -3462,6 +3462,9 @@ void ifthen_spec(const runtime_state& ctx) {
 			if(univ.party.calc_day() >= spec.ex1a)
 				ctx.next_spec = spec.ex1b;
 			break;
+		case eSpecType::IF_TIME_ELAPSED:
+			if(univ.party.age >= spec.ex1a) ctx.next_spec = spec.ex1b;
+			break;
 		case eSpecType::IF_FIELDS:
 			if(is_out()) break;
 			if(!isValidField(spec.m1, false)) {

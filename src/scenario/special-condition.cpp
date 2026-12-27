@@ -9,7 +9,7 @@
 #include "special-conditions.hpp"
 
 // Note: If adding a new node type below, be sure to adjust the end point here too.
-node_category_info_t CAT_COND{eSpecType::IF_SDF, eSpecType::IF_QUEST};
+node_category_info_t CAT_COND{eSpecType::IF_SDF, eSpecType::IF_TIME_ELAPSED};
 
 namespace {
 	node_properties_t S_SDF = node_builder_t(eSpecType::IF_SDF)
@@ -88,6 +88,9 @@ namespace {
 		.ex1c(eSpecPicker::NODE)
 		.no_preview();
 	node_properties_t S_DAY = node_builder_t(eSpecType::IF_DAY_REACHED)
+		.ex1b(eSpecPicker::NODE)
+		.no_preview();
+	node_properties_t S_TIME = node_builder_t(eSpecType::IF_TIME_ELAPSED)
 		.ex1b(eSpecPicker::NODE)
 		.no_preview();
 	node_properties_t S_FIELDS = node_builder_t(eSpecType::IF_FIELDS)
