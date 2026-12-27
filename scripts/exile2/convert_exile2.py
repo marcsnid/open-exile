@@ -403,6 +403,14 @@ def build_special_nodes(
     for sid in sorted(_used_special_ids(record, dim)):
         event_actions = events.get(str(sid))
         if event_actions is not None:
+            slot = ENCOUNTER_SDF_SLOT
+            ENCOUNTER_SDF_SLOT += 1
+            sdf = (
+                ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
+                slot % ENCOUNTER_SDF_COLUMNS,
+            )
+            # Each one-shot node checks its own SDF, so the whole chain must
+            # share one marker to keep the event from running again.
             actions: list[tuple[str, dict]] = []
             for event in event_actions:
                 if event["action"] == "show":
@@ -410,19 +418,15 @@ def build_special_nodes(
                     for text in node.get("messages", []):
                         msg = len(strings)
                         strings.append(decode_special_text(text))
-                        actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+                        actions.append((
+                            "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
+                        ))
                 elif event["action"] == "activate":
-                    slot = ENCOUNTER_SDF_SLOT
-                    ENCOUNTER_SDF_SLOT += 1
-                    sdf = (
-                        ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
-                        slot % ENCOUNTER_SDF_COLUMNS,
-                    )
                     actions.append((
                         "once-town-encounter",
                         {"sdf": sdf, "ex1": (event["code"], -1, -1)},
                     ))
-            special_nodes[sid] = {"actions": actions}
+            special_nodes[sid] = {"actions": actions, "event_sdf": sdf}
             continue
 
         node = node_table[sid] if sid < len(node_table) else {}
@@ -464,6 +468,7 @@ def write_special_spec(
         set_sdfs = node.get("set_sdfs", [])
         messages = node.get("messages", [])
         actions = node.get("actions")
+        event_sdf = node.get("event_sdf", (-1, -1))
         if actions is None:
             actions = []
             for sdf in set_sdfs:
@@ -474,7 +479,7 @@ def write_special_spec(
                 actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
 
         if not actions:
-            emit("nop", sid)
+            emit("nop", sid, sdf=event_sdf)
             continue
 
         end_id = next_extra
@@ -503,7 +508,7 @@ def write_special_spec(
                 ex2=fields.get("ex2", (-1, -1, -1)),
                 jump=jump,
             )
-        emit("nop", end_id)
+        emit("nop", end_id, sdf=event_sdf)
 
     emit("nop", next_extra)
     path.write_text("".join(text_parts), encoding="utf-8")
