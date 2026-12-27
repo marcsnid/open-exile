@@ -1,9 +1,1161 @@
 {
   "source": "EXILE2.EXE dispatcher 1030:13xx; table 1030:180c; handlers 1038/1060/1070, inline stubs 1030:1534/1565/16a2, custom table 1038:3f99; 0x8005 NE resources and dialog helpers 1078:20a0/27b6/3807",
   "conditions": {
+    "0": {
+      "13": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "14": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "1": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "12": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "2": {
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "15": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "18": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "3": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "9": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "14": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "5": {
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "6": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "8": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "7": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "9": {
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "14": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "15": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "10": {
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "12": {
+      "1": {
+        "unverified": "action path not recovered"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "15": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "15": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "17": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "16": {
+      "7": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "9": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "10": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "13": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "15": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "21": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "11": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "22": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "23": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "24": {
+      "2": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "25": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "9": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "11": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "12": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "26": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "6": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "9": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "27": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "28": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "6": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "29": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "12": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "30": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "8": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "31": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "11": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "12": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "33": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "34": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "35": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "6": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "36": {
+      "5": {
+        "unverified": "action path not recovered"
+      },
+      "9": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "39": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "40": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "42": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "43": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "12": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "15": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "44": {
+      "5": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "6": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "45": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "46": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "47": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "8": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "48": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "49": {
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "24": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "25": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "50": {
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "52": {
+      "11": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "53": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "57": {
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "58": {
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "59": {
+      "5": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "41": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "60": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "6": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "8": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "61": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "12": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "62": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "63": {
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "5": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "64": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "65": {
+      "9": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "67": {
+      "6": {
+        "unverified": "action path not recovered"
+      }
+    },
     "70": {
       "1": {
-        "time": 351
+        "time": 351,
+        "or": [
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 16,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 17,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 18,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 19,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 20,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 21,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 22,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 23,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 24,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 25,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 26,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 27,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 28,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 29,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 30,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 31,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 32,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 33,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 34,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 35,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 36,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 37,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 38,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 39,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 40,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 41,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 42,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 43,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 44,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 45,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 46,
+                  "want": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "time": 101
+              },
+              {
+                "flag": {
+                  "bank": "town",
+                  "index": 47,
+                  "want": 1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "10": {
+        "unverified": "dialog result and counter guard"
+      }
+    },
+    "72": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "74": {
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "75": {
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "78": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "80": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "82": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "83": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "87": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "88": {
+      "2": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "89": {
+      "1": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "4": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "90": {
+      "4": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "91": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "92": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "94": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "95": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "96": {
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "7": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "97": {
+      "1": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "98": {
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "99": {
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "3": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "11": {
+        "unverified": "dialog/state branch not expressible"
+      }
+    },
+    "101": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "107": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "2": {
+        "unverified": "dialog/state branch not expressible"
+      },
+      "12": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "110": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "111": {
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "123": {
+      "12": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "124": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "125": {
+      "1": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "3": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "4": {
+        "unverified": "word/state guard not single-bit"
+      },
+      "5": {
+        "unverified": "word/state guard not single-bit"
+      }
+    },
+    "126": {
+      "1": {
+        "unverified": "action path not recovered"
+      },
+      "2": {
+        "unverified": "action path not recovered"
+      },
+      "3": {
+        "unverified": "action path not recovered"
+      },
+      "16": {
+        "unverified": "action path not recovered"
+      }
+    },
+    "81": {
+      "1": {
+        "unverified": "word-wide flag test not single-bit"
+      },
+      "123": {
+        "unverified": "word-wide flag test not single-bit"
+      },
+      "124": {
+        "unverified": "word-wide flag test not single-bit"
+      },
+      "125": {
+        "unverified": "word-wide flag test not single-bit"
+      },
+      "126": {
+        "unverified": "word-wide flag test not single-bit"
       }
     }
   },
@@ -3466,5 +4618,14 @@
         }
       ]
     }
+  },
+  "condition_schema": {
+    "time": "{\"time\": N} means age >= N (strict > is rounded up).",
+    "flag": "{\"flag\": {\"bank\": \"global\"|\"town\", \"index\": N, \"want\": 0|1}}; index is a zero-based bit index.",
+    "all": "AND: {\"all\": [condition objects]}.",
+    "or": "OR: {\"or\": [condition objects]}. A top-level \"time\" is the first alternative and remains converter-visible.",
+    "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
+    "none": "No conditions entry means no guard was found.",
+    "town70": "FUN_1038_001e references town words +2/+4; bits 16..47 are expanded from those word-wide nonzero tests."
   }
 }
