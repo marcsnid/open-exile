@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import copy
 import html
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -56,6 +57,15 @@ ROAD_UNDERLAY = {204: 0}
 ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
 FIRST_SCENARIO_SPECIAL_ID = 73
+
+TOWN_EVENTS = json.loads(
+    Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
+)["events"]
+
+# Match Exile III's encounter markers, which start above party-status rows.
+ENCOUNTER_SDF_ROW = 310
+ENCOUNTER_SDF_COLUMNS = 50
+ENCOUNTER_SDF_SLOT = 0
 
 
 def esc(text: str) -> str:
@@ -350,13 +360,22 @@ def _sdf_row_col(sdf: int) -> tuple[int, int]:
     return sdf // 50, sdf % 50
 
 
+def _town_event_table(
+    record: ex2.TownRecord | ex2.OutdoorRecord,
+) -> dict[str, list[dict]]:
+    if not isinstance(record, ex2.TownRecord):
+        return {}
+    return TOWN_EVENTS.get(str(record.index), {})
+
+
 def _used_special_ids(
     record: ex2.TownRecord | ex2.OutdoorRecord, dim: int
 ) -> set[int]:
+    events = _town_event_table(record)
     used = {
         sid
         for (x, y), sid in zip(record.special_locs, record.special_ids)
-        if sid >= FIRST_SCENARIO_SPECIAL_ID
+        if (sid >= FIRST_SCENARIO_SPECIAL_ID or str(sid) in events)
         and (x, y) != (0, 0)
         and 0 <= x < dim
         and 0 <= y < dim
@@ -375,10 +394,37 @@ def build_special_nodes(
     dim: int,
     node_table: list[dict],
 ) -> tuple[dict[int, dict], list[str]]:
+    global ENCOUNTER_SDF_SLOT
+
     strings: list[str] = []
     special_nodes: dict[int, dict] = {}
+    events = _town_event_table(record)
     keys = ("messages", "buttons", "set_sdfs", "give_items", "text_controls")
     for sid in sorted(_used_special_ids(record, dim)):
+        event_actions = events.get(str(sid))
+        if event_actions is not None:
+            actions: list[tuple[str, dict]] = []
+            for event in event_actions:
+                if event["action"] == "show":
+                    node = node_table[event["node"]]
+                    for text in node.get("messages", []):
+                        msg = len(strings)
+                        strings.append(decode_special_text(text))
+                        actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+                elif event["action"] == "activate":
+                    slot = ENCOUNTER_SDF_SLOT
+                    ENCOUNTER_SDF_SLOT += 1
+                    sdf = (
+                        ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
+                        slot % ENCOUNTER_SDF_COLUMNS,
+                    )
+                    actions.append((
+                        "once-town-encounter",
+                        {"sdf": sdf, "ex1": (event["code"], -1, -1)},
+                    ))
+            special_nodes[sid] = {"actions": actions}
+            continue
+
         node = node_table[sid] if sid < len(node_table) else {}
         indexed = {key: list(node.get(key, [])) for key in keys}
         indexed["messages"] = []
@@ -396,7 +442,10 @@ def write_special_spec(
     special_nodes: dict[int, dict],
 ) -> None:
     used_ids = _used_special_ids(record, dim)
-    next_extra = max(used_ids, default=FIRST_SCENARIO_SPECIAL_ID - 1) + 1
+    next_extra = max(
+        max(used_ids, default=FIRST_SCENARIO_SPECIAL_ID - 1),
+        FIRST_SCENARIO_SPECIAL_ID - 1,
+    ) + 1
     text_parts: list[str] = []
 
     def emit(
@@ -414,13 +463,15 @@ def write_special_spec(
         node = special_nodes.get(sid, {})
         set_sdfs = node.get("set_sdfs", [])
         messages = node.get("messages", [])
-        actions: list[tuple[str, dict]] = []
-        for sdf in set_sdfs:
-            actions.append(
-                ("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)})
-            )
-        for msg in messages:
-            actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+        actions = node.get("actions")
+        if actions is None:
+            actions = []
+            for sdf in set_sdfs:
+                actions.append(
+                    ("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)})
+                )
+            for msg in messages:
+                actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
 
         if not actions:
             emit("nop", sid)
@@ -496,8 +547,9 @@ def write_town_map(
         ):
             add(item.x, item.y, f"@{i}")
 
+    used_ids = _used_special_ids(town, town.dim)
     for (x, y), sid in zip(town.special_locs, town.special_ids):
-        if sid >= FIRST_SCENARIO_SPECIAL_ID and (x, y) != (0, 0):
+        if sid in used_ids and (x, y) != (0, 0):
             add(x, y, f":{sid}")
 
     # Exile II and BoE both store the four start markers in N,E,S,W order.
@@ -679,6 +731,9 @@ def write_outdoor_xml(
 
 
 def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
+    global ENCOUNTER_SDF_SLOT
+
+    ENCOUNTER_SDF_SLOT = 0
     data = ex2.load_exile2(game_dir)
 
     if out_dir.exists():
