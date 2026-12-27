@@ -8,16 +8,97 @@
     "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
     "none": "No conditions entry means no guard was found.",
     "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=.",
-    "state_byte": "{\"state_byte\": {\"segment\": \"1150\", \"offset\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}; DGROUP selector and byte offset.",
+    "state_byte": "{\"state_byte\": {\"segment\": \"1150\", \"offset\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}; DGROUP selector and byte offset. State bytes map to dedicated SDF row 340, columns 0-19; see state_byte_map.",
     "time_bank": "{\"time_bank\": N} selects the threshold table used by 10c8:54b8 and may accompany \"time\"."
+  },
+  "state_byte_map": {
+    "1150:0085": {
+      "row": 340,
+      "col": 0
+    },
+    "1150:00ad": {
+      "row": 340,
+      "col": 1
+    },
+    "1150:00b3": {
+      "row": 340,
+      "col": 2
+    },
+    "1150:00d7": {
+      "row": 340,
+      "col": 3
+    },
+    "1150:00fe": {
+      "row": 340,
+      "col": 4
+    },
+    "1150:00ff": {
+      "row": 340,
+      "col": 5
+    },
+    "1150:0101": {
+      "row": 340,
+      "col": 6
+    },
+    "1150:0102": {
+      "row": 340,
+      "col": 7
+    },
+    "1150:0103": {
+      "row": 340,
+      "col": 8
+    },
+    "1150:0104": {
+      "row": 340,
+      "col": 9
+    },
+    "1150:012a": {
+      "row": 340,
+      "col": 10
+    },
+    "1150:012b": {
+      "row": 340,
+      "col": 11
+    },
+    "1150:01e1": {
+      "row": 340,
+      "col": 12
+    },
+    "1150:0220": {
+      "row": 340,
+      "col": 13
+    },
+    "1150:0222": {
+      "row": 340,
+      "col": 14
+    },
+    "1150:0233": {
+      "row": 340,
+      "col": 15
+    },
+    "1150:03e1": {
+      "row": 340,
+      "col": 16
+    },
+    "1150:03e2": {
+      "row": 340,
+      "col": 17
+    },
+    "1150:03e6": {
+      "row": 340,
+      "col": 18
+    },
+    "1150:0592": {
+      "row": 340,
+      "col": 19
+    }
   },
   "conditions": {
     "0": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 133,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 0,
           "value": 0
         }
       },
@@ -30,10 +111,9 @@
     },
     "1": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 133,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 0,
           "value": 0
         }
       },
@@ -46,10 +126,9 @@
     },
     "2": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 133,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 0,
           "value": 0
         }
       },
@@ -62,10 +141,9 @@
     },
     "3": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 133,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 0,
           "value": 0
         }
       },
@@ -78,18 +156,16 @@
     },
     "4": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 173,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 1,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 179,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 2,
           "value": 0
         }
       },
@@ -120,18 +196,16 @@
     },
     "5": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 173,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 1,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 179,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 2,
           "value": 0
         }
       },
@@ -162,18 +236,16 @@
     },
     "6": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 173,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 1,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 179,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 2,
           "value": 0
         }
       },
@@ -204,18 +276,16 @@
     },
     "7": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 173,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 1,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 179,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 2,
           "value": 0
         }
       },
@@ -249,50 +319,44 @@
         "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
       },
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 254,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 4,
           "value": 0
         }
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 255,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 5,
           "value": 0
         }
       },
       "5": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 257,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 6,
           "value": 0
         }
       },
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 258,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 7,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 259,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 8,
           "value": 0
         }
       },
       "8": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 260,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 9,
           "value": 0
         }
       },
@@ -305,50 +369,44 @@
         "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
       },
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 254,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 4,
           "value": 0
         }
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 255,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 5,
           "value": 0
         }
       },
       "5": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 257,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 6,
           "value": 0
         }
       },
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 258,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 7,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 259,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 8,
           "value": 0
         }
       },
       "8": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 260,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 9,
           "value": 0
         }
       },
@@ -361,50 +419,44 @@
         "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
       },
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 254,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 4,
           "value": 0
         }
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 255,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 5,
           "value": 0
         }
       },
       "5": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 257,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 6,
           "value": 0
         }
       },
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 258,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 7,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 259,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 8,
           "value": 0
         }
       },
       "8": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 260,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 9,
           "value": 0
         }
       },
@@ -417,50 +469,44 @@
         "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
       },
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 254,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 4,
           "value": 0
         }
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 255,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 5,
           "value": 0
         }
       },
       "5": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 257,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 6,
           "value": 0
         }
       },
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 258,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 7,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 259,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 8,
           "value": 0
         }
       },
       "8": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 260,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 9,
           "value": 0
         }
       },
@@ -470,18 +516,16 @@
     },
     "16": {
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 298,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 10,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 299,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 11,
           "value": 0
         }
       },
@@ -500,18 +544,16 @@
     },
     "17": {
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 298,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 10,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 299,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 11,
           "value": 0
         }
       },
@@ -530,18 +572,16 @@
     },
     "18": {
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 298,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 10,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 299,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 11,
           "value": 0
         }
       },
@@ -560,18 +600,16 @@
     },
     "19": {
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 298,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 10,
           "value": 0
         }
       },
       "7": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 299,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 11,
           "value": 0
         }
       },
@@ -781,10 +819,9 @@
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 215,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 3,
           "value": 0
         }
       },
@@ -812,10 +849,9 @@
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 215,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 3,
           "value": 0
         }
       },
@@ -843,10 +879,9 @@
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 215,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 3,
           "value": 0
         }
       },
@@ -874,10 +909,9 @@
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
       },
       "3": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 215,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 3,
           "value": 0
         }
       },
@@ -1034,10 +1068,9 @@
     },
     "34": {
       "11": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 481,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 12,
           "value": 0
         }
       },
@@ -1193,18 +1226,16 @@
     },
     "41": {
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 544,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 13,
           "value": 0
         }
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 546,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 14,
           "value": 0
         }
       },
@@ -1217,10 +1248,9 @@
     },
     "43": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 563,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 15,
           "value": 0
         }
       },
@@ -1659,26 +1689,23 @@
     },
     "86": {
       "1": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 993,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 16,
           "value": 0
         }
       },
       "2": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 994,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 17,
           "value": 0
         }
       },
       "6": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 998,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 18,
           "value": 0
         }
       }
@@ -1755,10 +1782,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
@@ -1780,10 +1806,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
@@ -1805,10 +1830,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
@@ -1830,10 +1854,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
@@ -1855,10 +1878,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
@@ -1880,10 +1902,9 @@
         "unverified": "multiple conditional branches at 10b0:1618, 10b0:1646"
       },
       "4": {
-        "state_byte": {
-          "segment": "1150",
-          "offset": 1426,
-          "op": "==",
+        "sdf_eq": {
+          "row": 340,
+          "col": 19,
           "value": 0
         }
       },
