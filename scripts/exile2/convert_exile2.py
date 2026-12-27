@@ -352,10 +352,32 @@ def _spec_node(
     )
 
 
-def write_nop_spec(path: Path) -> None:
+def _write_specials_xml(path: Path, text_parts: list[str]) -> None:
+    nodes: list[str] = []
+    for part in text_parts:
+        lines = part.splitlines()
+        opcode, node_id = lines[0][1:].split(" = ")
+        attrs = {"id": node_id, "type": opcode}
+        for line in lines[1:]:
+            key, value = line.strip().split(" ", 1)
+            attrs[key] = value
+        nodes.append(
+            "    <node "
+            + " ".join(f'{key}="{value}"' for key, value in attrs.items())
+            + " />\n"
+        )
+    specials = "  <specials>\n" + "".join(nodes) + "  </specials>\n"
+    text = path.read_text(encoding="utf-8")
+    # Generated documents end with their root closing tag.
+    closing = text.rfind("</")
     path.write_text(
-        _spec_node("nop", 0, (-1, -1, -1), (-1, -1, -1)),
-        encoding="utf-8",
+        text[:closing] + specials + text[closing:], encoding="utf-8"
+    )
+
+
+def write_nop_xml(path: Path) -> None:
+    _write_specials_xml(
+        path, [_spec_node("nop", 0, (-1, -1, -1), (-1, -1, -1))]
     )
 
 
@@ -406,7 +428,7 @@ def _used_special_ids(
     }
     if isinstance(record, ex2.TownRecord):
         # Exit specials are referenced by town XML even when no map tile uses
-        # them, so their nodes must be present in the generated spec file.
+        # them, so their nodes must be present in the generated specials element.
         used.update(
             sid for sid in record.exit_specs if sid >= FIRST_SCENARIO_SPECIAL_ID
         )
@@ -476,7 +498,7 @@ def build_special_nodes(
     return special_nodes, strings
 
 
-def write_special_spec(
+def write_special_xml(
     path: Path,
     record: ex2.TownRecord | ex2.OutdoorRecord,
     dim: int,
@@ -589,7 +611,7 @@ def write_special_spec(
             )
 
     emit("nop", next_extra)
-    path.write_text("".join(text_parts), encoding="utf-8")
+    _write_specials_xml(path, text_parts)
 
 
 def valid_rect(rect: tuple[int, int, int, int], dim: int) -> bool:
@@ -925,7 +947,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
 
     write_header(out_dir, NUM_TOWNS)
     write_scenario_xml(out_dir, data)
-    write_nop_spec(out_dir / "scenario.spec")
+    write_nop_xml(out_dir / "scenario.xml")
 
     for town in data.towns:
         town_text = data.town_texts[town.index]
@@ -952,8 +974,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             town_entrances.get(town.index),
             town_exit_tiles.get(town.index),
         )
-        write_special_spec(
-            out_dir / "towns" / f"town{town.index}.spec",
+        write_special_xml(
+            out_dir / "towns" / f"town{town.index}.xml",
             town,
             town.dim,
             special_nodes,
@@ -972,8 +994,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         )
         write_outdoor_xml(out_dir / "out", sector, spec_strings)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
-        write_special_spec(
-            out_dir / "out" / f"{basename}.spec",
+        write_special_xml(
+            out_dir / "out" / f"{basename}.xml",
             sector,
             OUTDOOR_DIM,
             special_nodes,

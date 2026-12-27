@@ -1,0 +1,108 @@
+{
+  "source": "EXILE3.EXE dispatch 10d0:0107 (function entry 10d0:010b); 26-entry table 10d0:2333 (file 0x10d933), handler offsets 10d0:2367; NE segment 27 file base 0x10b600. Entries: 0:10d0:018a; 4:10d0:0222; 8:10d0:02ba; 12:10d0:0354; 16:10d0:0406; 22:10d0:04b8; 23:10d0:04b8; 26:10d0:04c5; 27:10d0:04c5; 28:10d0:04c7; 29:10d0:04c7; 30:10d0:04c7; 31:10d0:04c7; 32:10d0:04c9; 33:10d0:04c9; 37:10d0:04a0; 38:10d0:04c9; 46:10d0:04b8; 54:10d0:04c7; 60:10d0:04c9; 63:10d0:04c9; 71:10d0:04d6; 92:10d0:04c5; 103:10d0:04c7; 104:10d0:04c7; 108:10d0:04c9. Partial read-only extraction. Handler prefixes contain town-entry variant/time/state logic and global byte writes, but no direct 0x8005 show/activate call was recovered. Events and writes below are limited to data-backed white-spot 0x8005 nodes in TOWN.DAT; other handler special-id mappings remain unverified.",
+  "condition_schema": {
+    "time": "{\"time\": N} means age >= N (strict > is rounded up).",
+    "flag": "{\"flag\": {\"bank\": \"global\"|\"town\", \"index\": N, \"want\": 0|1}}; index is a zero-based bit index.",
+    "all": "AND: {\"all\": [condition objects]}.",
+    "or": "OR: {\"or\": [condition objects]}. A top-level \"time\" is the first alternative and remains converter-visible.",
+    "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
+    "none": "No conditions entry means no guard was found.",
+    "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=."
+  },
+  "conditions": {},
+  "events": {
+    "0": {
+      "104": [
+        {
+          "action": "show",
+          "node": 104
+        }
+      ]
+    },
+    "8": {
+      "102": [
+        {
+          "action": "show",
+          "node": 102
+        }
+      ],
+      "114": [
+        {
+          "action": "show",
+          "node": 114
+        }
+      ]
+    },
+    "26": {
+      "136": [
+        {
+          "action": "show",
+          "node": 136
+        }
+      ]
+    },
+    "31": {
+      "221": [
+        {
+          "action": "show",
+          "node": 221
+        }
+      ]
+    }
+  },
+  "writes": {
+    "0": {
+      "104": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 1,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "8": {
+      "102": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 14,
+            "value": 1
+          }
+        }
+      ],
+      "114": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 21,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "26": {
+      "136": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 14,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "31": {
+      "221": [
+        {
+          "set_sdf": {
+            "row": 1,
+            "col": 14,
+            "value": 1
+          }
+        }
+      ]
+    }
+  }
+}
