@@ -1,5 +1,16 @@
 # Open Exile
 
+Open Exile is a modern way to play older 2D CRPGs, specifically Blades of Exile
+and, eventually, the rest of the Exile series as scenarios. It is a fan project
+born out of love for the games of this era and for the Exile series by
+[Jeff Vogel](https://www.spiderwebsoftware.com/misc/jvogel.html) /
+[Spiderweb Software](http://www.spiderwebsoftware.com/). It is not affiliated
+with Spiderweb Software or OpenBoE in any official capacity.
+
+It is built out of Blades of Exile and is intended first and foremost for the
+Exile series (Exile I, II, III, and Blades of Exile). It is also a way to run
+other older CRPGs from that era.
+
 Open Exile is an unofficial fork of [Open Blades of Exile (OBoE)](https://codeberg.org/OpenBoE/oboe).
 OBoE continues the GPLv2 release of Blades of Exile by
 [Spiderweb Software](http://www.spiderwebsoftware.com/).
@@ -7,6 +18,33 @@ Open Exile is not affiliated with Spiderweb Software or the OpenBoE project.
 
 Blades of Exile scenarios and saves are supported now. Support for the other
 Exile titles is a roadmap goal. Those titles are not yet supported.
+
+If you are looking for an official, up-to-date version of these games, see the
+[Avernum](https://www.spiderwebsoftware.com/avernum/avernumold/index.html)
+series, which is the de facto way to play new Exile games. Open Exile exists to
+preserve the 2D games of this era that no longer run well on modern systems.
+
+## Vision
+
+Open Exile is a preservation project, not a remake. The Exile games keep
+their writing, combat, mechanics, and tile art. A change to old scenario
+behavior is a bug; legacy scenarios keep their original rules.
+
+What changes is presentation and platform support: SDL3, C++23, the
+single-window Dear ImGui HUD, widescreen and HiDPI from 1280x720 up,
+dark-town lighting sized to the wider view distance, a clearer dialogue
+interface, and data-driven rulesets.
+
+Upstream OBoE keeps the classic Blades of Exile experience and format as
+shipped. Open Exile starts from that compatibility and extends the engine
+into a general 2D tile CRPG runtime. The planned path is Exile I to III
+first, then conversion scripts that run other classic tile games (Nethergate,
+Ultima I to VII, Enchantasy) as scenarios, without distributing their
+copyrighted assets.
+
+The most useful contributions right now are testing the Exile I to III
+conversion pipeline, checking resolutions above 720p, and engine bug reports.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
