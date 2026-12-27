@@ -170,6 +170,16 @@ CONVERT_ITEMS = True
 # Exile monster id -> BoE monster id, populated by build_monster_map().
 MONSTER_ID_MAP: list[int] = []
 
+# The extracted Exile III event table is kept next to this converter.  It
+# contains handler-derived ids as well as ids in the town placement array, so
+# references from town code are not lost when only white spots are converted.
+TOWN_EVENT_DATA = json.loads(
+    Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
+)
+TOWN_EVENTS = TOWN_EVENT_DATA["events"]
+TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
+TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
+
 
 def mapped_monster_id(exile_id: int) -> int:
     # Exile III monster ids are 1-based: id 0 is the empty creature slot.
@@ -1389,6 +1399,30 @@ def _spec_node(
     )
 
 
+def _write_specials_xml(path: Path, text_parts: list[str]) -> None:
+    """Insert serialized special nodes into a town XML document."""
+    nodes: list[str] = []
+    for part in text_parts:
+        lines = part.splitlines()
+        opcode, node_id = lines[0][1:].split(" = ")
+        attrs = {"id": node_id, "type": opcode}
+        for line in lines[1:]:
+            key, value = line.strip().split(" ", 1)
+            attrs[key] = value
+        nodes.append(
+            "    <node "
+            + " ".join(f'{key}="{value}"' for key, value in attrs.items())
+            + " />\n"
+        )
+    specials = "  <specials>\n" + "".join(nodes) + "  </specials>\n"
+    text = path.read_text(encoding="utf-8")
+    # Generated documents end with their root closing tag.
+    closing = text.rfind("</")
+    path.write_text(
+        text[:closing] + specials + text[closing:], encoding="utf-8"
+    )
+
+
 def _max_spec_id(locs, ids) -> int:
     used = [sid for loc, sid in zip(locs, ids) if loc != (0, 0) and sid >= 0]
     return max(used) if used else 0
@@ -1605,6 +1639,103 @@ def _sdf_row_col(sdf: int) -> tuple[int, int]:
     return sdf // 50, sdf % 50
 
 
+def _allocate_encounter_sdf() -> tuple[int, int]:
+    global ENCOUNTER_SDF_SLOT
+    slot = ENCOUNTER_SDF_SLOT
+    ENCOUNTER_SDF_SLOT += 1
+    return (
+        ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
+        slot % ENCOUNTER_SDF_COLUMNS,
+    )
+
+
+def _normalize_event_condition(condition: dict) -> dict:
+    # The extracted table spells AND as all and keeps not beside sdf_eq.
+    if set(condition) == {"all"}:
+        return {
+            "and": [
+                _normalize_event_condition(part) for part in condition["all"]
+            ]
+        }
+    if set(condition) == {"or"}:
+        return {
+            "or": [
+                _normalize_event_condition(part) for part in condition["or"]
+            ]
+        }
+    if set(condition) == {"sdf_eq", "not"}:
+        fields = dict(condition["sdf_eq"])
+        fields["not"] = condition["not"]
+        return {"sdf_eq": fields}
+    return condition
+
+
+def _supported_event_condition(condition: dict) -> bool:
+    if not isinstance(condition, dict) or len(condition) != 1:
+        return False
+    key = next(iter(condition))
+    if key in ("sdf_eq", "sdf_cmp", "time"):
+        return True
+    if key in ("and", "or"):
+        parts = condition[key]
+        return (
+            isinstance(parts, list)
+            and bool(parts)
+            and all(_supported_event_condition(part) for part in parts)
+        )
+    return False
+
+
+def _event_condition(condition: dict) -> dict | None:
+    # Do not invent a BoE guard for register/dialog results or state bytes.
+    # The event is still emitted, but without that unknown guard for now.
+    if not condition or set(condition) in ({"unverified"}, {"state_byte"}):
+        return None
+    normalized = _normalize_event_condition(condition)
+    return normalized if _supported_event_condition(normalized) else None
+
+
+def build_town_event_nodes(
+    town: ex3.TownRecord, node_table: list[dict], strings: list[str]
+) -> dict[int, dict]:
+    """Build action chains for the extracted Exile III town event table."""
+    events = TOWN_EVENTS.get(str(town.index), {})
+    conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
+    writes = TOWN_EVENT_WRITES.get(str(town.index), {})
+    result: dict[int, dict] = {}
+    for sid_text in sorted(events, key=int):
+        sid = int(sid_text)
+        event_sdf = _allocate_encounter_sdf()
+        actions: list[tuple[str, dict]] = []
+        for event in events[sid_text]:
+            if event["action"] == "show":
+                node_id = event["node"]
+                if not 0 <= node_id < len(node_table):
+                    continue
+                # Show actions are ordinary messages in a chain.  The final
+                # one-shot marker node completes a show-only chain without
+                # preventing later messages or writes from running.
+                for text in node_table[node_id].get("messages", []):
+                    msg = len(strings)
+                    strings.append(text)
+                    actions.append((
+                        "disp-msg",
+                        {"msg": (msg, -1, -1), "sdf": event_sdf},
+                    ))
+            elif event["action"] == "activate":
+                actions.append((
+                    "once-town-encounter",
+                    {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
+                ))
+        result[sid] = {
+            "actions": actions,
+            "event_sdf": event_sdf,
+            "event_condition": _event_condition(conditions.get(sid_text, {})),
+            "event_writes": list(writes.get(sid_text, [])),
+        }
+    return result
+
+
 def write_town_spec(
     path: Path,
     town: ex3.TownRecord,
@@ -1613,15 +1744,30 @@ def write_town_spec(
     encounter_codes: dict[int, int] | None = None,
     special_nodes: dict[int, dict] | None = None,
 ) -> None:
-    """Write a .spec with real portal/stair nodes plus a safe nop fallback.
+    """Write town special nodes into the town XML document.
 
     BoE does NOT clamp out-of-range town special ids; get_node() shows an
     error.  Defining a node at max_id+1 makes the vector cover every used id,
     and unspecified ids default to NONE.
     """
     dim = town.layout.dim
-    max_id = _max_spec_id(town.special_locs, town.spec_id)
-    nop_id = max_id + 1
+    node_messages = node_messages or {}
+    special_nodes = special_nodes or {}
+    referenced_ids = {
+        sid
+        for sid in (
+            *town.exit_specs,
+            town.spec_on_entry,
+            town.spec_on_entry_if_dead,
+        )
+        if sid > 0
+    }
+    max_id = max(
+        _max_spec_id(town.special_locs, town.spec_id),
+        max(special_nodes, default=0),
+        max(node_messages, default=0),
+        max(referenced_ids, default=0),
+    )
     nodes: dict[int, tuple[str, tuple[int, int, int], tuple[int, int, int]]] = {}
 
     # Exact, data-backed special-node destinations.
@@ -1670,21 +1816,22 @@ def write_town_spec(
     # "once-town-encounter" calls activate_monsters(code).  The node's SDF is
     # what makes it one-shot; use the town index as the SDF row so encounters
     # in different towns do not share the same "already done" marker.
-    global ENCOUNTER_SDF_SLOT
     node_sdf: dict[int, tuple[int, int]] = {}
     for sid, code in sorted((encounter_codes or {}).items()):
-        if sid in nodes or not (0 <= code <= 255):
+        if (
+            sid in nodes
+            or "actions" in special_nodes.get(sid, {})
+            or not (0 <= code <= 255)
+        ):
             continue
-        slot = ENCOUNTER_SDF_SLOT
-        ENCOUNTER_SDF_SLOT += 1
         nodes[sid] = ("once-town-encounter", (code, -1, -1), (-1, -1, -1))
-        node_sdf[sid] = (
-            ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
-            slot % ENCOUNTER_SDF_COLUMNS,
-        )
+        node_sdf[sid] = _allocate_encounter_sdf()
 
-    node_messages = node_messages or {}
-    special_nodes = special_nodes or {}
+    max_id = max(
+        max_id,
+        max(nodes, default=0),
+        max(encounter_codes or {}, default=0),
+    )
     text_parts = []
     next_extra = max_id + 1
 
@@ -1695,6 +1842,120 @@ def write_town_spec(
     # actions: 0_N sets SDF N, 1_N gives item N, and the prose is the message.
     for sid in sorted(special_nodes):
         node = special_nodes[sid]
+        if "actions" in node:
+            # Extracted event chains use one marker for the whole chain.  A
+            # conditional head skips an already completed chain; the final
+            # marker node supplies the marker for show-only chains.  Messages
+            # remain ordinary nodes so several shows and writes can run in
+            # one activation, while activate nodes use BoE's native once
+            # encounter operation.  Existing portal/stair transitions run at
+            # the end instead of being discarded when an id is in the table.
+            event_sdf = node["event_sdf"]
+            event_condition = node.get("event_condition")
+            event_writes = node.get("event_writes", [])
+            derived = nodes.get(sid)
+            has_transition = derived is not None and derived[0] in (
+                "set-sector",
+                "stair",
+                "button-generic",
+            )
+            actions = list(node["actions"])
+            if has_transition and sid in node_messages:
+                # Preserve a gate's existing departure text before the
+                # extracted event actions and its transition.
+                actions.insert(0, (
+                    "disp-msg",
+                    {"msg": (node_messages[sid], -1, -1), "sdf": event_sdf},
+                ))
+            end_id = next_extra
+            next_extra += 1
+            marker_id = next_extra
+            next_extra += 1
+            guard_id = sid
+            if event_condition is not None:
+                guard_id = next_extra
+                next_extra += 1
+            action_ids = [next_extra + i for i in range(len(actions))]
+            next_extra += len(actions)
+            write_start = next_extra if event_writes else None
+            next_extra += len(event_writes)
+            first_target = (
+                action_ids[0]
+                if action_ids
+                else write_start if event_writes else marker_id
+            )
+
+            if event_condition is not None:
+                first_guard = True
+
+                def alloc_guard() -> int:
+                    nonlocal first_guard, next_extra
+                    if first_guard:
+                        first_guard = False
+                        return sid
+                    node_id = next_extra
+                    next_extra += 1
+                    return node_id
+
+                text_parts.extend(
+                    convert_common.lower_condition(
+                        event_condition, guard_id, end_id, alloc_guard
+                    )
+                )
+
+            # IF_SDF_EQ uses jumpto when the comparison is false and ex1b
+            # when it is true.  Thus 250 goes to the end, all other values
+            # enter the action/write chain.
+            emit(
+                "if-sdf-eq",
+                guard_id,
+                sdf=event_sdf,
+                ex1=(250, end_id, -1),
+                jump=first_target,
+            )
+            for i, (opcode, fields) in enumerate(actions):
+                jump = (
+                    action_ids[i + 1]
+                    if i + 1 < len(action_ids)
+                    else write_start if event_writes else marker_id
+                )
+                emit(
+                    opcode,
+                    action_ids[i],
+                    sdf=fields.get("sdf", (-1, -1)),
+                    msg=fields.get("msg", (-1, -1, -1)),
+                    ex1=fields.get("ex1", (-1, -1, -1)),
+                    ex2=fields.get("ex2", (-1, -1, -1)),
+                    jump=jump,
+                )
+            if event_writes:
+                write_parts = convert_common.emit_writes(event_writes, write_start)
+                # emit_writes terminates its last node with goto -1.  Continue
+                # to the shared marker so a writes-only event is one-shot too.
+                lines = write_parts[-1].splitlines()
+                for line_index, line in enumerate(lines):
+                    if line.strip().startswith("goto "):
+                        lines[line_index] = f"\tgoto {marker_id}"
+                write_parts[-1] = "\n".join(lines) + "\n"
+                text_parts.extend(write_parts)
+            if has_transition:
+                # A plain write still continues when an activate action has
+                # already set the shared marker, so the transition is not
+                # skipped.  The transition itself remains at the end node.
+                emit(
+                    "set-sdf",
+                    marker_id,
+                    sdf=event_sdf,
+                    ex1=(250, -1, -1),
+                    jump=end_id,
+                )
+                opcode, ex1, ex2 = derived
+                emit(opcode, end_id, ex1=ex1, ex2=ex2)
+            else:
+                emit("once", marker_id, sdf=event_sdf, jump=end_id)
+                emit("nop", end_id)
+            continue
+
         set_sdfs = node.get("set_sdfs", [])
         give_items = node.get("give_items", [])
         messages = node.get("messages", [])
@@ -1772,9 +2033,15 @@ def write_town_spec(
         elif msg is not None:
             emit("disp-msg", sid, msg=(msg, -1, -1))
 
+    # Entry and exit references can name a special even when no map tile uses
+    # it.  Give those references a safe fallback when the event table has no
+    # action for them.
+    for sid in sorted(referenced_ids):
+        if sid not in nodes and sid not in special_nodes and sid not in node_messages:
+            emit("nop", sid)
+
     emit("nop", next_extra)
-    text = "".join(text_parts)
-    path.write_text(text, encoding="utf-8")
+    _write_specials_xml(path, text_parts)
 
 
 def write_outdoor_spec(
@@ -2287,7 +2554,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
             town_strings.append(text)
 
         # Decoded 0x8005 node scripts.  Convert each prose message to a
-        # <string> index so the .spec can reference it.
+        # <string> index so the town XML can reference it.
         town_special_nodes = build_town_special_nodes(
             town, data.special_nodes, data.terrain_names
         )
@@ -2297,6 +2564,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 indexed.append(len(town_strings))
                 town_strings.append(text)
             node["messages"] = indexed
+        town_special_nodes.update(
+            build_town_event_nodes(town, data.special_nodes, town_strings)
+        )
         write_town_xml(
             out_dir / "towns",
             town,
@@ -2314,7 +2584,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
         )
         sibling = towns_by_index.get(sibling_by_index.get(town.index))
         write_town_spec(
-            out_dir / "towns" / f"town{town.index}.spec",
+            out_dir / "towns" / f"town{town.index}.xml",
             town,
             sibling,
             town_node_messages,
