@@ -12,7 +12,8 @@
     "time_bank": "{\"time_bank\": N} selects the threshold table used by 10c8:54b8 and may accompany \"time\".",
     "and": "AND: {\"and\": [condition objects]}.",
     "dialog_result": "{\"dialog_result\": N} for an exact raw result, or {\"dialog_result\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}. FUN_10d8_0097 returns raw result > 1 as a Boolean.",
-    "state_byte_map_note": "State-byte reads use dedicated SDF cells: existing addresses are in rows 340-341; new addresses start at row 342, 50 columns per row."
+    "state_byte_map_note": "State-byte reads use dedicated SDF cells: existing addresses are in rows 340-341; new addresses start at row 342, 50 columns per row.",
+    "negate": "{\"time\": N, \"negate\": true} means fire when age < N; the converter swaps branch targets."
   },
   "state_byte_map": {
     "1150:0085": {
@@ -1163,19 +1164,19 @@
     },
     "21": {
       "7": {
-        "unverified": "no unique decompiled case body at 1070:0e8d"
+        "unverified": "no unique decompiled case body at 1070:0e8d; jump table targets the shared epilogue"
       },
       "8": {
-        "unverified": "no unique decompiled case body at 1070:0e8d"
+        "unverified": "no unique decompiled case body at 1070:0e8d; jump table targets the shared epilogue"
       },
       "9": {
-        "unverified": "no unique decompiled case body at 1070:0e8d"
+        "unverified": "no unique decompiled case body at 1070:0e8d; jump table targets the shared epilogue"
       },
       "10": {
-        "unverified": "no unique decompiled case body at 1070:0e8d"
+        "unverified": "no unique decompiled case body at 1070:0e8d; jump table targets the shared epilogue"
       },
       "13": {
-        "unverified": "no unique decompiled case body at 1070:0e8d"
+        "unverified": "no unique decompiled case body at 1070:0e8d; jump table targets the shared epilogue"
       },
       "14": {
         "unverified": "multiple conditional branches at 1070:0d1f, 1070:0d2b, 1070:0d75"
@@ -3947,22 +3948,26 @@
     },
     "159": {
       "2": {
-        "unverified": "requires a negated time threshold at 10b0:38ac"
+        "time": 3,
+        "negate": true
       }
     },
     "160": {
       "2": {
-        "unverified": "requires a negated time threshold at 10b0:38ac"
+        "time": 3,
+        "negate": true
       }
     },
     "161": {
       "2": {
-        "unverified": "requires a negated time threshold at 10b0:38ac"
+        "time": 3,
+        "negate": true
       }
     },
     "162": {
       "2": {
-        "unverified": "requires a negated time threshold at 10b0:38ac"
+        "time": 3,
+        "negate": true
       }
     },
     "164": {

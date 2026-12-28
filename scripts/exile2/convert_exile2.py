@@ -423,7 +423,11 @@ def _normalize_event_condition(
 
 
 def _supported_event_condition(condition: dict) -> bool:
-    if not isinstance(condition, dict) or len(condition) != 1:
+    if not isinstance(condition, dict):
+        return False
+    if set(condition) == {"time", "negate"}:
+        return True
+    if len(condition) != 1:
         return False
     key = next(iter(condition))
     if key in (

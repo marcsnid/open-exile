@@ -52,7 +52,7 @@
     },
     "2": {
       "4": {
-        "unverified": "handler 1070:0430 | town runtime byte and party word comparison have no condition key"
+        "unverified": "1070:04ac, 1070:04bb and 1070:04d8 | dynamic party-word comparison has no condition key"
       },
       "11": {
         "sdf_eq": {
@@ -62,18 +62,230 @@
         }
       },
       "15": {
-        "unverified": "1138:0e50 and 1140:44d7 | raw town-state byte guards the dialog/SDF branch"
+        "or": [
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 0,
+                  "value": 25
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 178,
+                  "col": 6,
+                  "value": 0
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 0,
+                  "value": 25
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 178,
+                  "col": 6,
+                  "value": 0
+                },
+                "not": true
+              }
+            ]
+          }
+        ]
       },
       "18": {
-        "unverified": "1138:0e50 and 1140:49d7 | raw town-state byte guards the dialog/SDF branch"
+        "or": [
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 1,
+                  "value": 25
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 178,
+                  "col": 6,
+                  "value": 0
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 1,
+                  "value": 25
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 178,
+                  "col": 6,
+                  "value": 0
+                },
+                "not": true
+              }
+            ]
+          }
+        ]
       }
     },
     "3": {
       "1": {
-        "unverified": "handler 1070:0745 | multiple text responses plus save-state and dialog branches"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 2,
+              "value": 0
+            },
+            "not": true
+          },
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "or": [
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "ent"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "ell"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "zed"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "ain"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "air"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "owa"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "kav"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "vag"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "eas"
+                }
+              }
+            ]
+          }
+        ]
       },
       "3": {
-        "unverified": "1138:0e52 and 1140:469d | raw town-state byte and SDF branch"
+        "or": [
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 3,
+                  "value": 48
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 178,
+                  "col": 7,
+                  "op": "<",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "sdf_eq": {
+                  "row": 343,
+                  "col": 3,
+                  "value": 48
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 178,
+                  "col": 7,
+                  "op": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "9": {
         "sdf_eq": {
@@ -218,7 +430,60 @@
         }
       },
       "2": {
-        "unverified": "handler 1070:1934 | game-mode helper and two SDF branches"
+        "all": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 343,
+                  "col": 4,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "all": [
+                  {
+                    "sdf_cmp": {
+                      "row": 343,
+                      "col": 4,
+                      "op": ">=",
+                      "value": 20
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 343,
+                      "col": 4,
+                      "value": 37
+                    },
+                    "not": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 12,
+                  "col": 9,
+                  "op": "<",
+                  "value": 1
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 178,
+                  "col": 5,
+                  "op": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "11": {
         "sdf_cmp": {
@@ -229,7 +494,54 @@
         }
       },
       "15": {
-        "unverified": "handler 1070:1934 | game-mode helper, dialog result, and SDF branch"
+        "all": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 343,
+                  "col": 4,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "all": [
+                  {
+                    "sdf_cmp": {
+                      "row": 343,
+                      "col": 4,
+                      "op": ">=",
+                      "value": 20
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 343,
+                      "col": 4,
+                      "value": 37
+                    },
+                    "not": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 12,
+              "col": 9,
+              "op": "<",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "15": {
@@ -428,7 +740,7 @@
     },
     "25": {
       "2": {
-        "unverified": "handler 1060:05ab | item/party helper result is not a supported guard"
+        "unverified": "1060:0656 and helper 1078:011d | party item-selection result has no condition key"
       },
       "3": {
         "sdf_eq": {
@@ -787,7 +1099,30 @@
         ]
       },
       "12": {
-        "unverified": "1138:02ce and 1158:67da | save-state text branch and SDF counter"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 2,
+              "value": 0
+            },
+            "not": true
+          },
+          {
+            "sdf_cmp": {
+              "row": 31,
+              "col": 3,
+              "op": "<",
+              "value": 2
+            }
+          }
+        ]
       }
     },
     "33": {
@@ -863,7 +1198,7 @@
     },
     "36": {
       "5": {
-        "unverified": "1138:0336 and handler 1060:20c4 | PC selection and party-stat guards"
+        "unverified": "1060:2152, 1060:215d and 1060:218d | PC selection and party-stat guards have no condition keys"
       },
       "9": {
         "all": [
@@ -936,7 +1271,28 @@
         }
       },
       "15": {
-        "unverified": "1138:03b8 and 1140:3d3e | raw town-state byte and dialog/SDF branch"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 5,
+              "value": 27
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 43,
+              "col": 0,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "44": {
@@ -957,7 +1313,59 @@
     },
     "45": {
       "1": {
-        "unverified": "1138:03e0, 1138:03f0, 1138:03f2 and handler 1060:3268 | state machine with multiple text responses"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 45,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 45,
+              "col": 8,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 45,
+              "col": 9,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "or": [
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "bev"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "abb"
+                }
+              },
+              {
+                "text_response": {
+                  "op": "==",
+                  "value": "may"
+                }
+              }
+            ]
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 3
+            }
+          }
+        ]
       },
       "2": {
         "all": [
@@ -1179,7 +1587,7 @@
         }
       },
       "41": {
-        "unverified": "1138:0e9a and handler 1060:5327 | PC selection result and dialog branch"
+        "unverified": "1060:587d, 1060:5893 and 1060:5872 | PC selection and dialog branches have no condition keys"
       }
     },
     "60": {
@@ -1240,7 +1648,29 @@
         ]
       },
       "12": {
-        "unverified": "1138:0532 and 1140:41a3 | raw town-state byte and dialog/SDF branch"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 6,
+              "value": 19
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 61,
+              "col": 9,
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          }
+        ]
       }
     },
     "62": {
@@ -1336,7 +1766,7 @@
     },
     "67": {
       "6": {
-        "unverified": "handler 1060:6886 | PC selection and party-stat guards"
+        "unverified": "1060:6bb6, 1060:6bc0, 1060:6bd0 and 1060:6c00 | PC selection and party-stat guards have no condition keys"
       }
     },
     "70": {
@@ -1804,7 +2234,22 @@
     },
     "72": {
       "1": {
-        "unverified": "handler 1038:02c0 and 1140:408b | raw town-state byte and text response"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 7,
+              "value": 28
+            },
+            "not": true
+          },
+          {
+            "text_response": {
+              "op": "==",
+              "value": "gha"
+            }
+          }
+        ]
       }
     },
     "74": {
@@ -1834,7 +2279,22 @@
         }
       },
       "3": {
-        "unverified": "1138:0016 and 1140:3fc5 | event word plus raw town-state byte"
+        "all": [
+          {
+            "event_word": {
+              "index": 5,
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 8,
+              "value": 42
+            }
+          }
+        ]
       }
     },
     "80": {
@@ -2092,7 +2552,22 @@
         ]
       },
       "11": {
-        "unverified": "handler 1038:22d1 and 1140:3dbc | raw town-state byte and dialog result"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 9,
+              "value": 76
+            },
+            "not": true
+          }
+        ]
       }
     },
     "101": {
@@ -2156,7 +2631,7 @@
         ]
       },
       "3": {
-        "unverified": "1138:0020, 1138:0022, 1138:0024, 1138:0e9a | event-word sum and PC selection guards"
+        "unverified": "1038:3228, 1038:3252 and 1038:3268 | event-word sum and PC selection guards"
       }
     },
     "111": {
@@ -2170,7 +2645,22 @@
     },
     "123": {
       "12": {
-        "unverified": "handler 1038:374d and 1140:3d7e | raw town-state byte and text response"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 10,
+              "value": 13
+            },
+            "not": true
+          },
+          {
+            "text_response": {
+              "op": "==",
+              "value": "scsc"
+            }
+          }
+        ]
       }
     },
     "124": {
@@ -7407,6 +7897,76 @@
     "food": "{\"food\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; converter support missing: if-has-food.",
     "have_item": "{\"have_item\": {\"class\": N, \"op\": \"==\"|\"!=\", \"value\": 1}}; converter support missing: if-have-item-class.",
     "ter_type": "{\"ter_type\": {\"x\": N, \"y\": N, \"mask\": 64, \"want\": 1}}; converter support missing: if-ter-type.",
-    "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; converter support missing: if-text-response."
+    "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; converter support missing: if-text-response.",
+    "state_byte_map": "Top-level raw-state map: each address has row, col, width, and writer. The writer field requires the matching raw write to be emitted.",
+    "state_byte_map_note": "Rows 343+ are reserved for raw 1140/1158 state. Conditions use sdf_eq/sdf_cmp against the mapped cells; 1158:67e6 is a word, and the other mapped addresses are bytes."
+  },
+  "state_byte_map": {
+    "1140:44d7": {
+      "row": 343,
+      "col": 0,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:49d7": {
+      "row": 343,
+      "col": 1,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1158:67da": {
+      "row": 343,
+      "col": 2,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:469d": {
+      "row": 343,
+      "col": 3,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1158:67e6": {
+      "row": 343,
+      "col": 4,
+      "width": 2,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:3d3e": {
+      "row": 343,
+      "col": 5,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:41a3": {
+      "row": 343,
+      "col": 6,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:408b": {
+      "row": 343,
+      "col": 7,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:3fc5": {
+      "row": 343,
+      "col": 8,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:3dbc": {
+      "row": 343,
+      "col": 9,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    },
+    "1140:3d7e": {
+      "row": 343,
+      "col": 10,
+      "width": 1,
+      "writer": "matching writer must also be emitted"
+    }
   }
 }

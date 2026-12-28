@@ -12,6 +12,7 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"have_item": {"class": N, "op": "==", "value": 1}}
     {"text_response": {"op": "!=", "value": "text"}}
     {"time": N}
+    {"time": N, "negate": bool}
     {"and": [conds]}
     {"or": [conds]}
 
@@ -192,7 +193,7 @@ def _lower_condition(
     node_id: int,
     strings: list[str] | None = None,
 ) -> list[str]:
-    if len(cond) != 1:
+    if len(cond) != 1 and set(cond) != {"time", "negate"}:
         raise ValueError("a condition must contain exactly one operation")
 
     if "and" in cond or "or" in cond:
@@ -434,6 +435,8 @@ def _lower_condition(
         )
 
     if "time" in cond:
+        if cond.get("negate", False):
+            true_id, false_id = false_id, true_id
         return [
             serialize_special_node(
                 "if-time",
@@ -484,6 +487,10 @@ def lower_condition(
 
     Text response conditions intern their prompt and answer in the scenario
     string table.
+
+    Time condition N branches when party age is at least N. With negate=true,
+    it branches when party age is below N.
+
     alloc_id is normally a zero-argument callable returning a fresh node id.
     An integer is treated as the first id in a consecutive sequence.
     """
