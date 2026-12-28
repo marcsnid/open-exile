@@ -275,13 +275,18 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
         p = 0x18
         messages: list[str] = []
         buttons: list[str] = []
+        text_inputs: list[str] = []
         set_sdfs: list[int] = []
         give_items: list[int] = []
         text_controls: list[int] = []
         while p + 4 + 3 <= len(raw):
             p += 4  # record index
             magic = raw[p : p + 3]
-            if magic not in (b"\x02\x50\x82", b"\x03\x50\x80"):
+            if magic not in (
+                b"\x02\x50\x82",
+                b"\x03\x50\x80",
+                b"\x81\x50\x81",
+            ):
                 break
             p += 3
             end = raw.find(b"\0", p)
@@ -299,6 +304,9 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
                 if label.strip():
                     buttons.append(label)
                 continue
+            if magic == b"\x81\x50\x81":
+                text_inputs.append(label)
+                continue
 
             match = re.fullmatch(r"(\d+)_(\d+)", label)
             if match and int(match.group(1)) in (0, 1, 5):
@@ -315,6 +323,7 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
             {
                 "messages": messages,
                 "buttons": buttons,
+                "text_inputs": text_inputs,
                 "set_sdfs": set_sdfs,
                 "give_items": give_items,
                 "text_controls": text_controls,
@@ -394,6 +403,8 @@ TOWN_START_LOCS_OFFSET = 0x50A
 # in left,top,right,bottom order. Both are big-endian u16 fields on disk.
 TOWN_EXIT_SPECS_OFFSET = 0x512
 TOWN_IN_TOWN_RECT_OFFSET = 0x51A
+# The special-message base is the final big-endian u16 in the common prefix.
+TOWN_SPECIAL_TEXT_BASE_OFFSET = 0xCBA
 
 
 @dataclass(frozen=True)
@@ -474,6 +485,15 @@ class TownItem:
     short_name: str
 
 
+def special_message_string_id(base: int, special_id: int) -> int:
+    """Map a town-local special id to its EXE RT_STRING id."""
+    if special_id < 100:
+        raise ValueError(f"special id must be at least 100: {special_id}")
+    if base < 2000:
+        raise ValueError(f"special text base must be at least 2000: {base}")
+    return (base - 2000) * 100 + 900 + (special_id - 100)
+
+
 @dataclass
 class TownRecord:
     """A town record with x-major terrain, indexed as terrain[x][y]."""
@@ -490,6 +510,7 @@ class TownRecord:
     wandering_locs: list[tuple[int, int]]
     special_locs: list[tuple[int, int]]
     special_ids: list[int]
+    special_text_base: int
     sign_locs: list[tuple[int, int]]
     lighting_type: int
     start_locs: list[tuple[int, int]]
@@ -572,6 +593,7 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         wandering_locs=wandering_locs,
         special_locs=special_locs,
         special_ids=special_ids,
+        special_text_base=be16(rec, TOWN_SPECIAL_TEXT_BASE_OFFSET),
         sign_locs=sign_locs,
         lighting_type=be16(rec, TOWN_LIGHTING_OFFSET),
         start_locs=start_locs,

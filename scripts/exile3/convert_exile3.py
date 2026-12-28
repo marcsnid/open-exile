@@ -1737,10 +1737,15 @@ def build_town_event_nodes(
                 node_id = event["node"]
                 if not 0 <= node_id < len(node_table):
                     continue
-                # Show actions are ordinary messages in a chain.  The final
-                # one-shot marker node completes a show-only chain without
-                # preventing later messages or writes from running.
-                for text in node_table[node_id].get("messages", []):
+                # Show actions share the chain's one-shot marker.  The final
+                # marker node completes a show-only chain without preventing
+                # later messages or writes from running.
+                node = node_table[node_id]
+                for item in node.get("give_items", []):
+                    actions.append(("give-item", {"ex1": (item, -1, -1), "ex2": (1, 0, 0)}))
+                for sdf in node.get("set_sdfs", []):
+                    actions.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
+                for text in node.get("messages", []):
                     msg = len(strings)
                     strings.append(text)
                     actions.append((

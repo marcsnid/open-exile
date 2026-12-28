@@ -764,6 +764,16 @@ def emit_writes(writes: list[dict], start_id: int) -> list[str]:
                     sdf=(fields["row"], fields["col"]),
                 )
             )
+        elif key == "change_ter":
+            nodes.append(
+                serialize_special_node(
+                    "change-ter",
+                    node_id,
+                    ex1=(fields["x"], fields["y"], -1),
+                    ex2=(fields["ter"], -1, -1),
+                    jump=jump,
+                )
+            )
         elif key in ("gold", "food"):
             amount = fields
             # As with inc-sdf, negative deltas use the take mode.

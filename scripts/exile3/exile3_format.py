@@ -1285,9 +1285,9 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
     offset 0x18 and have this layout::
 
         u32 index
-        02 50 82
+        02 50 82 (message/action) or 03 50 80 (button)
         NUL-terminated label or prose
-        one padding NUL byte
+        optional padding NUL byte
         u16 x, u16 y, u16 w, u16 h   (layout only)
 
     In the map-node range (resource index >= 100) the labels are actions:
@@ -1296,9 +1296,10 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
         1_N   give item N
         5_N   text control (the prose is the message; not an action)
 
-    Resources 0..99 are UI dialogs and also use 2_/6_/7_/8_ controls; those
-    are not map-node actions and are ignored here.  The returned list is
-    indexed by resource id (the Exile special-node id).
+    Non-empty button labels are returned in ``buttons``.  Resources 0..99 are
+    UI dialogs and also use 2_/6_/7_/8_ controls; those are not map-node
+    actions and are ignored here.  The returned list is indexed by resource
+    id (the Exile special-node id).
     """
     resources = read_ne_resources(exe_data).get(0x8005, [])
     nodes: list[dict] = []
@@ -1309,9 +1310,11 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
         give_items: list[int] = []
         text_controls: list[int] = []
         messages: list[str] = []
+        buttons: list[str] = []
         while p + 4 + 3 <= len(raw):
             p += 4  # record index
-            if raw[p : p + 3] != b"\x02\x50\x82":
+            magic = raw[p : p + 3]
+            if magic not in (b"\x02\x50\x82", b"\x03\x50\x80"):
                 break
             p += 3
             end = raw.find(b"\0", p)
@@ -1324,6 +1327,10 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
             if p + 8 > len(raw):
                 break
             p += 8  # layout rectangle
+            if magic == b"\x03\x50\x80":
+                if label.strip():
+                    buttons.append(label)
+                continue
             match = re.fullmatch(r"(\d+)_(\d+)", label)
             if match:
                 kind, value = int(match.group(1)), int(match.group(2))
@@ -1341,6 +1348,7 @@ def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
                 "give_items": give_items,
                 "text_controls": text_controls,
                 "messages": messages,
+                "buttons": buttons,
             }
         )
     return nodes

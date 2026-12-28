@@ -490,6 +490,8 @@ def build_special_nodes(
     record: ex2.TownRecord | ex2.OutdoorRecord,
     dim: int,
     node_table: list[dict],
+    string_resources: dict[int, str],
+    terrain_names: list[str],
     scenario_strings: list[str] | None = None,
 ) -> tuple[dict[int, dict], list[str]]:
     global ENCOUNTER_SDF_SLOT
@@ -548,6 +550,37 @@ def build_special_nodes(
                 "event_condition": event_condition,
                 "event_writes": writes.get(str(sid), []),
             }
+            continue
+
+        # Town-local ids >= 100 index RT_STRING, not 0x8005 special nodes.
+        if isinstance(record, ex2.TownRecord) and sid >= 100:
+            string_id = ex2.special_message_string_id(
+                record.special_text_base, sid
+            )
+            text = string_resources.get(string_id, "")
+            if not text:
+                continue
+            msg = convert_common.intern_scenario_string(
+                strings, decode_special_text(text)
+            )
+            special_nodes[sid] = {key: [] for key in keys}
+            special_nodes[sid]["messages"] = [msg]
+            wall_writes = []
+            for (x, y), placed_sid in zip(
+                record.special_locs, record.special_ids
+            ):
+                if (
+                    placed_sid != sid
+                    or (x, y) == (0, 0)
+                    or not (0 <= x < dim and 0 <= y < dim)
+                ):
+                    continue
+                terrain = record.terrain[x][y]
+                if terrain != 21 and "wall" in terrain_names[terrain].lower():
+                    wall_writes.append({
+                        "change_ter": {"x": x, "y": y, "ter": 21}
+                    })
+            special_nodes[sid]["event_writes"] = wall_writes
             continue
 
         node = node_table[sid] if sid < len(node_table) else {}
@@ -940,6 +973,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
 
     ENCOUNTER_SDF_SLOT = 0
     data = ex2.load_exile2(game_dir)
+    string_resources = ex2.read_ne_string_resources(data.exe_bytes)
     scenario_strings: list[str] = []
 
     if out_dir.exists():
@@ -1044,7 +1078,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             item_id_by_name,
         )
         special_nodes, spec_strings = build_special_nodes(
-            town, town.dim, data.special_nodes, scenario_strings
+            town, town.dim, data.special_nodes, string_resources,
+            data.terrain_names, scenario_strings
         )
         write_town_xml(
             out_dir / "towns",
@@ -1074,7 +1109,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             sector_roads[sector.index],
         )
         special_nodes, spec_strings = build_special_nodes(
-            sector, OUTDOOR_DIM, data.special_nodes, scenario_strings
+            sector, OUTDOOR_DIM, data.special_nodes, string_resources,
+            data.terrain_names, scenario_strings
         )
         write_outdoor_xml(out_dir / "out", sector, spec_strings)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
