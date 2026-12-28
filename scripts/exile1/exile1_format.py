@@ -59,8 +59,10 @@ town sign ids 0x3ea + town * 0x190 + slot and outdoor sign ids
 sequential pool at 0x4a200 contains 125 terrain names followed by 119
 monster names; the last monster, id 118, is Chasm drake, matching town 70.
 A 40-record item table at 0x32a00 is readable with 0x4f-byte records and
-30-byte short/full names at offsets 0x0a and 0x28.  It is only a partial
-item table; later item data and the terrain picture table remain unknown.
+30-byte short/full names at offsets 0x0a and 0x28.  NE segment 27 is exactly
+0xc58 bytes, so this table ends at 0x33658.  It is only a partial item table;
+later item-like data in other segments and the terrain picture table remain
+unknown.
 
 Only the Python standard library is used.
 """
@@ -212,6 +214,7 @@ MONSTER_NAME_COUNT = 119
 ITEM_NAME_TABLE_OFFSET = 0x32A00
 ITEM_NAME_TABLE_COUNT = 40
 ITEM_NAME_RECORD_SIZE = 0x4F
+ITEM_NAME_TABLE_END_OFFSET = ITEM_NAME_TABLE_OFFSET + ITEM_NAME_TABLE_COUNT * ITEM_NAME_RECORD_SIZE
 ITEM_SHORT_NAME_OFFSET = 0x0A
 ITEM_FULL_NAME_OFFSET = 0x28
 ITEM_NAME_WIDTH = 30
@@ -248,10 +251,9 @@ class ItemName:
 
 def read_item_name_table(exe_data: bytes) -> list[ItemName]:
     """Read the verified 40-record partial item table, not later item data."""
-    table_size = ITEM_NAME_TABLE_COUNT * ITEM_NAME_RECORD_SIZE
     _require_min_size(
         exe_data,
-        ITEM_NAME_TABLE_OFFSET + table_size,
+        ITEM_NAME_TABLE_END_OFFSET,
         "EXILE.EXE item name table",
     )
     result = []
@@ -670,8 +672,8 @@ def main(argv: list[str] | None = None) -> int:
         f"monster names: {len(monster_names)}; first two {monster_names[:2]!r}; last {monster_names[-1]!r}"
     )
     print(
-        f"item table: {len(item_names)} records (partial); record 8 "
-        f"{item_names[8].short_name!r}/{item_names[8].full_name!r}"
+        f"item table: {len(item_names)} records (partial), end 0x{ITEM_NAME_TABLE_END_OFFSET:x}; "
+        f"record 8 {item_names[8].short_name!r}/{item_names[8].full_name!r}"
     )
     print("terrain picture table: unknown; area descriptions and outdoor exit locations: unknown")
     return 0
