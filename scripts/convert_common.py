@@ -7,6 +7,7 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
     {"dialog_result": {"op": "==", "value": N}}
     {"event_word": {"index": N, "op": "==", "value": N}}
+    {"flag": {"bank": "town"|"global", "index": N, "want": 0|1}}
     {"skill": {"stat": "mage_lore", "op": ">=", "value": N}}
     {"food": {"op": ">", "value": N}}
     {"have_item": {"class": N, "op": "==", "value": 1}}
@@ -192,7 +193,11 @@ def _lower_condition(
     alloc_id: Callable[[], int],
     node_id: int,
     strings: list[str] | None = None,
+    town: int | None = None,
 ) -> list[str]:
+    # A top-level time is the first alternative of an OR condition.
+    if set(cond) == {"time", "or"}:
+        cond = {"or": [{"time": cond["time"]}, *cond["or"]]}
     if len(cond) != 1 and set(cond) != {"time", "negate"}:
         raise ValueError("a condition must contain exactly one operation")
 
@@ -203,21 +208,23 @@ def _lower_condition(
             raise ValueError(f"{key} condition must not be empty")
         if len(parts) == 1:
             return _lower_condition(
-                parts[0], true_id, false_id, alloc_id, node_id, strings
+                parts[0], true_id, false_id, alloc_id, node_id, strings, town=town
             )
 
         # AND tries the remaining conditions only after a true first branch;
         # OR tries them only after a false first branch.
         rest_id = alloc_id()
         rest_nodes = _lower_condition(
-            {key: parts[1:]}, true_id, false_id, alloc_id, rest_id, strings
+            {key: parts[1:]}, true_id, false_id, alloc_id, rest_id, strings,
+            town=town,
         )
         if key == "and":
             first_true, first_false = rest_id, false_id
         else:
             first_true, first_false = true_id, rest_id
         first_nodes = _lower_condition(
-            parts[0], first_true, first_false, alloc_id, node_id, strings
+            parts[0], first_true, first_false, alloc_id, node_id, strings,
+            town=town,
         )
         return first_nodes + rest_nodes
 
@@ -399,6 +406,47 @@ def _lower_condition(
             )
         ]
 
+    if "flag" in cond:
+        fields = cond["flag"]
+        bank = fields["bank"]
+        index = fields["index"]
+        want = fields["want"]
+        if want not in (0, 1):
+            raise ValueError(f"unsupported flag want value: {want}")
+        if bank == "town":
+            if town is None or not 0 <= town <= 129:
+                raise ValueError("town flag conditions require a town id from 0 to 129")
+            if not 0 <= index <= 47:
+                raise ValueError(f"town flag index out of range: {index}")
+            slot = town * 48 + index
+            row = 200 + slot // 50
+            col = slot % 50
+        elif bank == "global":
+            # The extracted table has no global flag entries; reserve row 341.
+            # Row 342 holds event words and row 343 holds raw state.
+            if not 0 <= index < 50:
+                raise ValueError(f"global flag index out of range: {index}")
+            row = 341
+            col = index
+        else:
+            raise ValueError(f"unsupported flag bank: {bank}")
+        return _lower_condition(
+            {
+                "sdf_eq": {
+                    "row": row,
+                    "col": col,
+                    "value": 1,
+                    "not": want == 0,
+                }
+            },
+            true_id,
+            false_id,
+            alloc_id,
+            node_id,
+            strings,
+            town=town,
+        )
+
     if "event_word" in cond:
         fields = cond["event_word"]
         op = fields["op"]
@@ -472,11 +520,18 @@ def lower_condition(
     false_id: int,
     alloc_id: Callable[[], int] | int,
     strings: list[str] | None = None,
+    town: int | None = None,
 ) -> list[str]:
     """Lower a condition to conditional nodes branching to true_id/false_id.
 
     Event word index N maps to SDF row 342, column N. Equality and
     inequality use the sdf_eq lowering; relational operators use sdf_cmp.
+
+    Town flag bit i (0..47) in town t (0..129) maps to SDF row
+    200 + (t*48+i)//50, column (t*48+i)%50. A town id is required for
+    this bank. Global flag bit i (0..49) uses row 341, column i; row 342
+    is event words and row 343 is raw state. A top-level time next to or
+    is the first OR alternative.
 
     Skill names map to eSkill ids: strength=0, dexterity=1, intelligence=2,
     edged_weapons=3, bashing_weapons=4, pole_weapons=5, thrown_missiles=6,
@@ -496,7 +551,7 @@ def lower_condition(
     """
     allocate = _condition_id_allocator(alloc_id)
     return _lower_condition(
-        cond, true_id, false_id, allocate, allocate(), strings
+        cond, true_id, false_id, allocate, allocate(), strings, town=town
     )
 
 

@@ -52,6 +52,24 @@
     },
     "2": {
       "4": {
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 343,
+              "col": 11,
+              "value": 1
+            },
+            "not": true
+          },
+          {
+            "town_word_cmp": {
+              "base": "1138:9282",
+              "index_address": "1140:0000",
+              "other_address": "1140:0ca6",
+              "op": "<"
+            }
+          }
+        ],
         "unverified": "1070:04ac, 1070:04bb and 1070:04d8 | dynamic party-word comparison has no condition key"
       },
       "11": {
@@ -740,7 +758,21 @@
     },
     "25": {
       "2": {
-        "unverified": "1060:0656 and helper 1078:011d | party item-selection result has no condition key"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "item_give_result": {
+              "helper": "1078:011d",
+              "op": "==",
+              "value": 1
+            }
+          }
+        ]
       },
       "3": {
         "sdf_eq": {
@@ -1198,7 +1230,32 @@
     },
     "36": {
       "5": {
-        "unverified": "1060:2152, 1060:215d and 1060:218d | PC selection and party-stat guards have no condition keys"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 36,
+              "col": 5,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "pc_select": {
+              "helper": "1078:20a0",
+              "op": "!=",
+              "value": 6
+            }
+          },
+          {
+            "pc_stat": {
+              "pc": "selected",
+              "stat": "item_lore",
+              "offset": "0x94e2",
+              "op": "<",
+              "value": 20
+            }
+          }
+        ]
       },
       "9": {
         "all": [
@@ -1587,7 +1644,21 @@
         }
       },
       "41": {
-        "unverified": "1060:587d, 1060:5893 and 1060:5872 | PC selection and dialog branches have no condition keys"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "pc_select": {
+              "helper": "1078:20a0",
+              "op": "!=",
+              "value": 6
+            }
+          }
+        ]
       }
     },
     "60": {
@@ -1766,7 +1837,39 @@
     },
     "67": {
       "6": {
-        "unverified": "1060:6bb6, 1060:6bc0, 1060:6bd0 and 1060:6c00 | PC selection and party-stat guards have no condition keys"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "pc_select": {
+              "helper": "1078:20a0",
+              "op": "<",
+              "value": 6
+            }
+          },
+          {
+            "pc_stat": {
+              "pc": "selected",
+              "stat": "cur_xp",
+              "offset": "0x950c",
+              "op": "<",
+              "value": 100
+            }
+          },
+          {
+            "pc_stat": {
+              "pc": "selected",
+              "stat": "strength",
+              "offset": "0x94c8",
+              "op": "<",
+              "value": 19
+            }
+          }
+        ]
       }
     },
     "70": {
@@ -2631,7 +2734,32 @@
         ]
       },
       "3": {
-        "unverified": "1038:3228, 1038:3252 and 1038:3268 | event-word sum and PC selection guards"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "event_word_sum": {
+              "indices": [
+                10,
+                11,
+                12
+              ],
+              "op": "<",
+              "value": 4
+            }
+          },
+          {
+            "pc_select": {
+              "helper": "1078:20a0",
+              "op": "!=",
+              "value": 6
+            }
+          }
+        ]
       }
     },
     "111": {
@@ -2861,6 +2989,24 @@
             "value": 1
           }
         }
+      ],
+      "15": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 0,
+            "value": 22
+          }
+        }
+      ],
+      "18": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 1,
+            "value": 22
+          }
+        }
       ]
     },
     "3": {
@@ -2870,6 +3016,15 @@
             "row": 3,
             "col": 9,
             "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 3,
+            "value": 45
           }
         }
       ]
@@ -3642,6 +3797,20 @@
             "col": 9,
             "value": 1
           }
+        },
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 5,
+            "value": 28
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 5,
+            "value": 27
+          }
         }
       ]
     },
@@ -3946,6 +4115,24 @@
             "value": 1
           }
         }
+      ],
+      "1": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 6,
+            "value": 76
+          }
+        }
+      ],
+      "12": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 6,
+            "value": 76
+          }
+        }
       ]
     },
     "62": {
@@ -4066,6 +4253,15 @@
             "row": 78,
             "col": 1,
             "value": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 8,
+            "value": 47
           }
         }
       ]
@@ -4239,6 +4435,15 @@
             "row": 99,
             "col": 3,
             "value": 1
+          }
+        }
+      ],
+      "11": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 9,
+            "value": 76
           }
         }
       ]
@@ -4417,6 +4622,48 @@
             "row": 98,
             "col": 4,
             "value": 1
+          }
+        }
+      ]
+    },
+    "72": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 7,
+            "value": 28
+          }
+        }
+      ]
+    },
+    "100": {
+      "20": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 9,
+            "value": 76
+          }
+        }
+      ]
+    },
+    "123": {
+      "11": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 10,
+            "value": 13
+          }
+        }
+      ],
+      "12": [
+        {
+          "set_sdf": {
+            "row": 343,
+            "col": 10,
+            "value": 13
           }
         }
       ]
@@ -7884,7 +8131,7 @@
   },
   "condition_schema": {
     "time": "{\"time\": N} means age >= N (strict > is rounded up).",
-    "flag": "{\"flag\": {\"bank\": \"global\"|\"town\", \"index\": N, \"want\": 0|1}}; index is a zero-based bit index.",
+    "flag": "{\"flag\": {\"bank\": \"global\"|\"town\", \"index\": N, \"want\": 0|1}}; town bank bit i (0..47) in town t (0..129) maps to SDF row 200 + (t*48+i)//50, column (t*48+i)%50. Global bank bit i (0..49) uses row 341, column i; row 342 is event words and row 343 is raw state.",
     "all": "AND: {\"all\": [condition objects]}.",
     "or": "OR: {\"or\": [condition objects]}. A top-level \"time\" is the first alternative and remains converter-visible.",
     "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
@@ -7893,80 +8140,95 @@
     "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=.",
     "event_word": "{\"event_word\": {\"index\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; index is zero-based in the 40-word bank at 1138:000c.",
     "dialog_result": "{\"dialog_result\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; result of FUN_1078_27b6.",
-    "skill": "{\"skill\": {\"stat\": \"mage_lore\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; converter support missing: if-statistic.",
-    "food": "{\"food\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; converter support missing: if-has-food.",
-    "have_item": "{\"have_item\": {\"class\": N, \"op\": \"==\"|\"!=\", \"value\": 1}}; converter support missing: if-have-item-class.",
-    "ter_type": "{\"ter_type\": {\"x\": N, \"y\": N, \"mask\": 64, \"want\": 1}}; converter support missing: if-ter-type.",
-    "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; converter support missing: if-text-response.",
-    "state_byte_map": "Top-level raw-state map: each address has row, col, width, and writer. The writer field requires the matching raw write to be emitted.",
-    "state_byte_map_note": "Rows 343+ are reserved for raw 1140/1158 state. Conditions use sdf_eq/sdf_cmp against the mapped cells; 1158:67e6 is a word, and the other mapped addresses are bytes."
+    "skill": "{\"skill\": {\"stat\": \"mage_lore\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; lowered to if-statistic.",
+    "food": "{\"food\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; lowered to if-food.",
+    "have_item": "{\"have_item\": {\"class\": N, \"op\": \"==\"|\"!=\", \"value\": 1}}; lowered to if-item-class.",
+    "ter_type": "{\"ter_type\": {\"x\": N, \"y\": N, \"mask\": 64, \"want\": 1}}; mask 64 is lowered to if-spot; other masks remain unsupported.",
+    "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; lowered to if-response.",
+    "state_byte_map": "Top-level raw-state map: each address has row, col, width, and writer. The writer names the recovered write site; engine_side marks writes outside town handlers.",
+    "state_byte_map_note": "Rows 343+ are reserved for raw 1140/1158 state. Conditions use sdf_eq/sdf_cmp against the mapped cells; 1158:67e6 is a word, and the other mapped addresses are bytes.",
+    "raw_byte": "{\"raw_byte\": {\"address\": \"1140:xxxx\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; mapped raw bytes are rewritten to sdf_eq/sdf_cmp through state_byte_map. Unmapped raw bytes remain unsupported.",
+    "town_word_cmp": "{\"town_word_cmp\": {\"base\": \"1138:9282\", \"index_address\": \"1140:0000\", \"other_address\": \"1140:0ca6\", \"op\": \"<\"|\">\"|\"<=\"|\">=\"|\"==\"|\"!=\"}}; compares the word at base + 2 * the word at index_address with other_address. Converter support missing.",
+    "item_give_result": "{\"item_give_result\": {\"helper\": \"1078:011d\", \"op\": \"==\"|\"!=\", \"value\": N}}; result of the party item-give helper. Converter support missing.",
+    "pc_select": "{\"pc_select\": {\"helper\": \"1078:20a0\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected PC index returned by FUN_1078_20a0; 6 is cancel. BoE select-pc / if-statistic selected-PC mode; converter support missing.",
+    "pc_stat": "{\"pc_stat\": {\"pc\": \"selected\", \"stat\": \"item_lore\"|\"strength\"|\"cur_xp\", \"offset\": \"0x94e2\"|\"0x94c8\"|\"0x950c\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected-PC statistic, lowered to BoE if-statistic with check mode -1. Offsets are relative to the 1138 PC record; converter support missing.",
+    "event_word_sum": "{\"event_word_sum\": {\"indices\": [N, ...], \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; sum of entries in the existing 1138:000c event-word bank. Left unguarded in this slice; aggregate SDF arithmetic needs verification."
   },
   "state_byte_map": {
     "1140:44d7": {
       "row": 343,
       "col": 0,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1070:0653 (town 2 id 15)"
     },
     "1140:49d7": {
       "row": 343,
       "col": 1,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1070:06d0 (town 2 id 18)"
     },
     "1158:67da": {
       "row": 343,
       "col": 2,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "10a8:2af2 and 10b8:0776 (engine)",
+      "engine_side": true
     },
     "1140:469d": {
       "row": 343,
       "col": 3,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1070:0bdd (town 3 id 3)"
     },
     "1158:67e6": {
       "row": 343,
       "col": 4,
       "width": 2,
-      "writer": "matching writer must also be emitted"
+      "writer": "engine and combat writers",
+      "engine_side": true
     },
     "1140:3d3e": {
       "row": 343,
       "col": 5,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1060:2d67 and 1060:2db2 (town 43 id 15)"
     },
     "1140:41a3": {
       "row": 343,
       "col": 6,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1060:5ec7 (town 61 id 12); 1060:5f1a (town 61 id 1)"
     },
     "1140:408b": {
       "row": 343,
       "col": 7,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1038:0355 (town 72 id 1)"
     },
     "1140:3fc5": {
       "row": 343,
       "col": 8,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1038:06a5 (town 78 id 3)"
     },
     "1140:3dbc": {
       "row": 343,
       "col": 9,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1038:2486 (town 99 id 11); 1038:26b3 (town 100 id 20)"
     },
     "1140:3d7e": {
       "row": 343,
       "col": 10,
       "width": 1,
-      "writer": "matching writer must also be emitted"
+      "writer": "1038:37d6 (town 123 id 11); 1038:3821 (town 123 id 12)"
+    },
+    "1140:3a73": {
+      "row": 343,
+      "col": 11,
+      "width": 1,
+      "writer": "1078:15fc and 1018:0e0a (engine)",
+      "engine_side": true
     }
   }
 }

@@ -397,6 +397,16 @@ def _normalize_event_condition(
     condition: dict, strings: list[str] | None = None
 ) -> dict:
     # The extracted table spells AND as all and keeps not beside sdf_eq.
+    if set(condition) == {"time", "or"}:
+        return {
+            "or": [
+                {"time": condition["time"]},
+                *(
+                    _normalize_event_condition(part, strings)
+                    for part in condition["or"]
+                ),
+            ]
+        }
     if set(condition) == {"all"}:
         return {
             "and": [
@@ -427,11 +437,15 @@ def _supported_event_condition(condition: dict) -> bool:
         return False
     if set(condition) == {"time", "negate"}:
         return True
+    if set(condition) == {"time", "or"}:
+        return _supported_event_condition(
+            {"or": [{"time": condition["time"]}, *condition["or"]]}
+        )
     if len(condition) != 1:
         return False
     key = next(iter(condition))
     if key in (
-        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time",
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "flag", "time",
         "skill", "food", "have_item", "text_response", "ter_type",
     ):
         return True
@@ -617,6 +631,7 @@ def write_special_xml(
                     end_id,
                     alloc_guard,
                     strings=scenario_strings,
+                    town=record.index if isinstance(record, ex2.TownRecord) else None,
                 )
             )
         elif event_time is not None:
