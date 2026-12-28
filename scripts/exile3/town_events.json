@@ -9,7 +9,10 @@
     "none": "No conditions entry means no guard was found.",
     "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=.",
     "state_byte": "{\"state_byte\": {\"segment\": \"1150\", \"offset\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}; DGROUP selector and byte offset. State bytes map to dedicated SDF row 340, columns 0-19; see state_byte_map.",
-    "time_bank": "{\"time_bank\": N} selects the threshold table used by 10c8:54b8 and may accompany \"time\"."
+    "time_bank": "{\"time_bank\": N} selects the threshold table used by 10c8:54b8 and may accompany \"time\".",
+    "and": "AND: {\"and\": [condition objects]}.",
+    "dialog_result": "{\"dialog_result\": N} for an exact raw result, or {\"dialog_result\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}. FUN_10d8_0097 returns raw result > 1 as a Boolean.",
+    "state_byte_map_note": "State-byte reads use dedicated SDF cells: existing addresses are in row 340; new addresses start at row 341, 50 columns per row."
   },
   "state_byte_map": {
     "1150:0085": {
@@ -91,6 +94,46 @@
     "1150:0592": {
       "row": 340,
       "col": 19
+    },
+    "1150:0089": {
+      "row": 341,
+      "col": 0
+    },
+    "1150:00c0": {
+      "row": 341,
+      "col": 1
+    },
+    "1150:00de": {
+      "row": 341,
+      "col": 2
+    },
+    "1150:00fd": {
+      "row": 341,
+      "col": 3
+    },
+    "1150:01a4": {
+      "row": 341,
+      "col": 4
+    },
+    "1150:046a": {
+      "row": 341,
+      "col": 5
+    },
+    "1150:049d": {
+      "row": 341,
+      "col": 6
+    },
+    "1150:074f": {
+      "row": 341,
+      "col": 7
+    },
+    "1150:0c85": {
+      "row": 341,
+      "col": 8
+    },
+    "1150:0c87": {
+      "row": 341,
+      "col": 9
     }
   },
   "conditions": {
@@ -103,10 +146,27 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:0070"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "5": {
-        "unverified": "multiple conditional branches at 1070:00e0, 1070:00ed"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "1": {
@@ -118,10 +178,27 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:0070"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "5": {
-        "unverified": "multiple conditional branches at 1070:00e0, 1070:00ed"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "2": {
@@ -133,10 +210,27 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:0070"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "5": {
-        "unverified": "multiple conditional branches at 1070:00e0, 1070:00ed"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "3": {
@@ -148,10 +242,27 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:0070"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "5": {
-        "unverified": "multiple conditional branches at 1070:00e0, 1070:00ed"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "4": {
@@ -170,19 +281,45 @@
         }
       },
       "8": {
-        "unverified": "multiple conditional branches at 1070:02aa, 1070:02b7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 1,
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:031d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:033d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:035d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:037d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
         "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
@@ -210,19 +347,45 @@
         }
       },
       "8": {
-        "unverified": "multiple conditional branches at 1070:02aa, 1070:02b7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 1,
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:031d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:033d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:035d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:037d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
         "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
@@ -250,19 +413,45 @@
         }
       },
       "8": {
-        "unverified": "multiple conditional branches at 1070:02aa, 1070:02b7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 1,
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:031d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:033d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:035d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:037d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
         "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
@@ -290,19 +479,45 @@
         }
       },
       "8": {
-        "unverified": "multiple conditional branches at 1070:02aa, 1070:02b7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 1,
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:031d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:033d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:035d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:037d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
         "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
@@ -316,7 +531,33 @@
     },
     "12": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 3,
+              "value": 0
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
       },
       "2": {
         "sdf_eq": {
@@ -366,7 +607,33 @@
     },
     "13": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 3,
+              "value": 0
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
       },
       "2": {
         "sdf_eq": {
@@ -416,7 +683,33 @@
     },
     "14": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 3,
+              "value": 0
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
       },
       "2": {
         "sdf_eq": {
@@ -466,7 +759,33 @@
     },
     "15": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:05a1, 1070:05ae, 1070:05bb"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 3,
+              "value": 0
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
       },
       "2": {
         "sdf_eq": {
@@ -530,10 +849,16 @@
         }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:093d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:096d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
         "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
@@ -558,10 +883,16 @@
         }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:093d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:096d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
         "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
@@ -586,10 +917,16 @@
         }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:093d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:096d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
         "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
@@ -614,10 +951,16 @@
         }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:093d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:096d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
         "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
@@ -652,7 +995,10 @@
         "unverified": "guard is a register/dialog result or complex expression at 1070:0d96"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:0e1e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "22": {
@@ -675,22 +1021,40 @@
         "unverified": "multiple conditional branches at 1070:1881, 1070:188b"
       },
       "21": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:18eb"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:190c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:192b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "24": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:194a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "25": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1969"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "26": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1988"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "23": {
@@ -698,28 +1062,49 @@
         "unverified": "multiple conditional branches at 1070:1b04, 1070:1b1b, 1070:1b21"
       },
       "8": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1b9a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
         "unverified": "multiple conditional branches at 1070:1bf6, 1070:1c05, 1070:1c3c, 1070:1c6f"
       },
       "21": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1cf9"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1d1a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1d39"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "24": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1d58"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "25": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1d77"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "26": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1d96"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "24": {
@@ -727,13 +1112,19 @@
         "unverified": "multiple conditional branches at 1070:1ecf, 1070:1edf, 1070:1f20, 1070:1f57"
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:1f75"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
         "unverified": "multiple conditional branches at 1070:2021, 1070:202d, 1070:208c, 1070:20a3"
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:20b3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
         "unverified": "multiple conditional branches at 1070:2103, 1070:2112, 1070:2153, 1070:216a, 1070:217a, 1070:21bb, 1070:21d2"
@@ -747,7 +1138,10 @@
         "unverified": "multiple conditional branches at 1070:23bb, 1070:23de, 1070:2419, 1070:2426"
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:24d1"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
         "unverified": "multiple conditional branches at 1070:2507, 1070:2511, 1070:254e, 1070:2565"
@@ -755,7 +1149,10 @@
     },
     "26": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:25df, 1070:2625"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:2804"
@@ -764,13 +1161,22 @@
         "unverified": "multiple conditional branches at 1070:284b, 1070:286a"
       },
       "18": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2889"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "20": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2782"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:27a3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "27": {
@@ -778,25 +1184,46 @@
         "unverified": "multiple conditional branches at 1070:29af, 1070:29cc, 1070:2a34"
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2b08"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2e33"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2e53"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2e72"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2e91"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2eb2"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:2ae7"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
         "unverified": "multiple conditional branches at 1070:2d2e, 1070:2d3b, 1070:2d57"
@@ -813,7 +1240,22 @@
     },
     "8": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:2f4d, 1070:2f5a"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "2": {
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
@@ -826,10 +1268,16 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:304d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:308d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "8": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
@@ -838,12 +1286,30 @@
         "unverified": "multiple conditional branches at 1070:3134, 1070:3151"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:324d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "9": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:2f4d, 1070:2f5a"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "2": {
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
@@ -856,10 +1322,16 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:304d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:308d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "8": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
@@ -868,12 +1340,30 @@
         "unverified": "multiple conditional branches at 1070:3134, 1070:3151"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:324d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "10": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:2f4d, 1070:2f5a"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "2": {
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
@@ -886,10 +1376,16 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:304d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:308d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "8": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
@@ -898,12 +1394,30 @@
         "unverified": "multiple conditional branches at 1070:3134, 1070:3151"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:324d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "11": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:2f4d, 1070:2f5a"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "2": {
         "unverified": "multiple conditional branches at 1070:2f81, 1070:2f8e, 1070:2fad"
@@ -916,10 +1430,16 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:304d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:308d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "8": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
@@ -928,12 +1448,18 @@
         "unverified": "multiple conditional branches at 1070:3134, 1070:3151"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:324d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "28": {
       "1": {
-        "unverified": "multiple conditional branches at 1070:3344, 1070:337f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "multiple conditional branches at 1070:3393, 1070:33a2, 1070:33ad, 1070:33c9, 1070:33d6, 1070:340b, 1070:343a, 1070:3469, 1070:34e4"
@@ -942,13 +1468,22 @@
         "unverified": "multiple conditional branches at 1070:356c, 1070:3585, 1070:35a1, 1070:35d5, 1070:362f"
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:371d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:373c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:375b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "29": {
@@ -956,25 +1491,51 @@
         "unverified": "multiple conditional branches at 1070:39f1, 1070:39fb"
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3a65"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3a65"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3a65"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
         "unverified": "multiple conditional branches at 1070:3b05, 1070:3b12, 1070:3b40"
       },
       "18": {
-        "unverified": "multiple conditional branches at 1070:3b62, 1070:3b6f"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 4,
+              "value": 6
+            }
+          }
+        ]
       },
       "19": {
         "unverified": "multiple conditional branches at 1070:3bc8, 1070:3bd5, 1070:3c03"
       },
       "20": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3c20"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "30": {
@@ -982,19 +1543,34 @@
         "unverified": "guard is a register/dialog result or complex expression at 1070:3ce9"
       },
       "11": {
-        "unverified": "multiple conditional branches at 1070:3de0, 1070:3e0b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3e66"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3e86"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3ea6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3ec6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
         "unverified": "multiple conditional branches at 1070:3fe4, 1070:3ff1"
@@ -1011,56 +1587,104 @@
     },
     "31": {
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4189"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:41d6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4283"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:42a4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:42c5"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:42e6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4307"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "32": {
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:44f2"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4518"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4537"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4568"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "33": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:46dd"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:46fe"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4731"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4752"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:47be"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:47fc"
@@ -1075,36 +1699,63 @@
         }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4a44"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "35": {
       "4": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4aec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4aec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4aec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4aec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4b49"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4b66"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4b83"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
         "unverified": "guard is a register/dialog result or complex expression at 1070:4ba6"
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:4c28"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "36": {
@@ -1121,24 +1772,39 @@
         "unverified": "multiple conditional branches at 1070:4f71, 1070:4f8a, 1070:4fb9"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:506b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:508c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
         "unverified": "multiple conditional branches at 1070:519e, 1070:51a8, 1070:51b5, 1070:51f6, 1070:5203, 1070:523e"
       },
       "20": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:50ad"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "37": {
       "14": {
-        "unverified": "multiple conditional branches at 1070:54f9, 1070:552d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:553d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "38": {
@@ -1149,40 +1815,73 @@
         "unverified": "multiple conditional branches at 1070:57ae, 1070:57da"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:57fe"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:581c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:583a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:5858"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "20": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "24": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "25": {
-        "unverified": "multiple conditional branches at 1070:5876, 1070:588a, 1070:58c9, 1070:58e0, 1070:5919, 1070:5930"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "26": {
         "unverified": "multiple conditional branches at 1070:59b5, 1070:59c2, 1070:59f3, 1070:5a0c, 1070:5a65, 1070:5aa1, 1070:5ab0"
       },
       "27": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:5b0f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "40": {
@@ -1193,24 +1892,42 @@
         "unverified": "multiple conditional branches at 1080:00b7, 1080:00cf, 1080:00e4, 1080:00fa, 1080:0107, 1080:013b, 1080:0148, 1080:0155, 1080:0162, 1080:0238, 1080:0245"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:02b9"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:02b9"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:02b9"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "44": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0399"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0375"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:03bf"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "45": {
@@ -1218,10 +1935,16 @@
         "unverified": "guard is a register/dialog result or complex expression at 1080:0480"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:04d6"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:04fa"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "41": {
@@ -1263,16 +1986,28 @@
         "unverified": "multiple conditional branches at 1080:0ce8, 1080:0d16, 1080:0d23"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0e26"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0e43"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0e60"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0e7d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "20": {
         "unverified": "multiple conditional branches at 1080:0e9c, 1080:0ea6"
@@ -1308,10 +2043,16 @@
         "unverified": "multiple conditional branches at 1080:13aa, 1080:13ce"
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1518"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:153f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
         "unverified": "multiple conditional branches at 1080:1560, 1080:1590, 1080:159f, 1080:15cf"
@@ -1331,10 +2072,16 @@
         "unverified": "multiple conditional branches at 1080:13aa, 1080:13ce"
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1518"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:153f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
         "unverified": "multiple conditional branches at 1080:1560, 1080:1590, 1080:159f, 1080:15cf"
@@ -1345,21 +2092,36 @@
     },
     "51": {
       "1": {
-        "unverified": "multiple conditional branches at 1080:19ac, 1080:19d7, 1080:19dc"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "52": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1b4e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "3": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1be0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1be0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1be0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:1c61"
@@ -1385,26 +2147,44 @@
         "unverified": "multiple conditional branches at 1080:1f42, 1080:1f59"
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1f8e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:1fad"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "55": {
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:21d3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "54": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:230a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:234a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:241b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:2441"
@@ -1415,16 +2195,28 @@
     },
     "78": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:26b7"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:274d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:276c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "multiple conditional branches at 1080:26e6, 1080:273d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "79": {
@@ -1435,41 +2227,74 @@
         "unverified": "branch does not select a unique action path at 1080:2979"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:29e5"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:2a04"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "56": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3092"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "multiple conditional branches at 1080:30ce, 1080:3102"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3116"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "multiple conditional branches at 1080:3149, 1080:317d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3191"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:31cc"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "57": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:32a6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3411"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3448"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "74": {
@@ -1477,10 +2302,16 @@
         "unverified": "guard is a register/dialog result or complex expression at 1080:35b5"
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:35f5"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:363b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "75": {
@@ -1488,42 +2319,78 @@
         "unverified": "multiple conditional branches at 1080:39f2, 1080:3a04, 1080:3a1b, 1080:3a31, 1080:3a5b"
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3acb"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "70": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3b7e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3b9f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3bc0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3be1"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3c02"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "18": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3c23"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "19": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3c44"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "20": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3c65"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3c85"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3ca5"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3cc6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "24": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:3cea"
@@ -1531,19 +2398,31 @@
     },
     "71": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3ef9"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3f1a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3f3b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:3f5f"
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:3f9e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:3fc2"
@@ -1563,12 +2442,18 @@
     },
     "76": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:42df"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "77": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:4386"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
         "unverified": "guard is a register/dialog result or complex expression at 1080:4400"
@@ -1576,26 +2461,44 @@
     },
     "72": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:49cf"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:49f0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "73": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:4dea"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "61": {
       "4": {
-        "unverified": "multiple conditional branches at 1080:505d, 1080:5093, 1080:50a4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
-        "unverified": "multiple conditional branches at 1080:505d, 1080:5093, 1080:50a4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
-        "unverified": "multiple conditional branches at 1080:505d, 1080:5093, 1080:50a4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
         "unverified": "multiple conditional branches at 1080:50c4, 1080:510a"
@@ -1604,7 +2507,10 @@
         "unverified": "multiple conditional branches at 1080:5128, 1080:5145"
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:51ec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "63": {
@@ -1612,33 +2518,60 @@
         "unverified": "multiple conditional branches at 1080:54a8, 1080:54b7"
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:54f9"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "multiple conditional branches at 1080:5534, 1080:555d, 1080:5575"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "multiple conditional branches at 1080:5534, 1080:555d, 1080:5575"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:5585"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:55e1"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "64": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:57f6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:5820"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:583f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:585e"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "20": {
         "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
@@ -1678,13 +2611,22 @@
     },
     "80": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:004a"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0097"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0071"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "86": {
@@ -1712,13 +2654,22 @@
     },
     "88": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:068f"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:06d4"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0719"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "89": {
@@ -1732,7 +2683,20 @@
         "unverified": "multiple conditional branches at 10b0:099f, 10b0:09d6"
       },
       "5": {
-        "unverified": "multiple conditional branches at 10b0:09f9, 10b0:0a06"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "11": {
         "unverified": "multiple conditional branches at 10b0:0a2d, 10b0:0a3d"
@@ -1743,16 +2707,28 @@
         "unverified": "guard is a register/dialog result or complex expression at 10b0:0c86"
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0ccb"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0cec"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "16": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0d0b"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "17": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:0d2a"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "82": {
@@ -1765,7 +2741,10 @@
     },
     "126": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1381"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "multiple conditional branches at 10b0:13a2, 10b0:13d0"
@@ -1789,13 +2768,22 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "127": {
@@ -1813,13 +2801,22 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "129": {
@@ -1837,13 +2834,22 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "131": {
@@ -1861,13 +2867,22 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "132": {
@@ -1885,13 +2900,22 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "135": {
@@ -1909,27 +2933,48 @@
         }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1722"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:177f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "9": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:17c4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "91": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:190d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:195c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:19b4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:19d4"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
         "unverified": "multiple conditional branches at 10b0:19f7, 10b0:1a06, 10b0:1a41, 10b0:1a52, 10b0:1aae"
@@ -1946,15 +2991,24 @@
     },
     "96": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1ba1"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1bc0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "93": {
       "1": {
-        "unverified": "multiple conditional branches at 10b0:1c3b, 10b0:1c76"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "138": {
@@ -1979,7 +3033,10 @@
     },
     "98": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1f8d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
@@ -1988,12 +3045,18 @@
         "unverified": "multiple conditional branches at 10b0:208a, 10b0:20b8"
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2124"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "142": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1f8d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
@@ -2002,12 +3065,18 @@
         "unverified": "multiple conditional branches at 10b0:208a, 10b0:20b8"
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2124"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "143": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1f8d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
@@ -2016,12 +3085,18 @@
         "unverified": "multiple conditional branches at 10b0:208a, 10b0:20b8"
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2124"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "144": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1f8d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
@@ -2030,12 +3105,18 @@
         "unverified": "multiple conditional branches at 10b0:208a, 10b0:20b8"
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2124"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "145": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:1f8d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "2": {
         "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
@@ -2044,12 +3125,18 @@
         "unverified": "multiple conditional branches at 10b0:208a, 10b0:20b8"
       },
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2124"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "99": {
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:22e0"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "3": {
         "unverified": "multiple conditional branches at 10b0:2325, 10b0:2334, 10b0:2341"
@@ -2058,7 +3145,22 @@
         "unverified": "multiple conditional branches at 10b0:243c, 10b0:245c"
       },
       "16": {
-        "unverified": "multiple conditional branches at 10b0:24a1, 10b0:24ae"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 5,
+              "value": 0,
+              "not": true
+            }
+          }
+        ]
       }
     },
     "133": {
@@ -2103,32 +3205,56 @@
     },
     "146": {
       "7": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2812"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "101": {
       "5": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2937"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:296d"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:29a3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:29c2"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:28ee"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "102": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2b61"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2baf"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "103": {
@@ -2136,13 +3262,22 @@
         "unverified": "multiple conditional branches at 10b0:2e36, 10b0:2e7e, 10b0:2f6c, 10b0:2f7e, 10b0:2f84"
       },
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2fb8"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:2fe7"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3016"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "128": {
@@ -2167,21 +3302,47 @@
     },
     "104": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3398"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "12": {
-        "unverified": "multiple conditional branches at 10b0:33b9, 10b0:33c6"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 6,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "<=",
+              "value": 1
+            }
+          }
+        ]
       },
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3416"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3437"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "105": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3563"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "159": {
@@ -2206,43 +3367,81 @@
     },
     "164": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3afc"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "165": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3afc"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "166": {
       "11": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3afc"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "163": {
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3c7c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "171": {
       "6": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3c7c"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "108": {
       "14": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3f3f"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "15": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:3f70"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "173": {
       "2": {
-        "unverified": "multiple conditional branches at 10b0:425d, 10b0:42da"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "3": {
-        "unverified": "multiple conditional branches at 10b0:42ea, 10b0:42f7"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 341,
+              "col": 7,
+              "value": 0
+            }
+          }
+        ]
       }
     }
   },

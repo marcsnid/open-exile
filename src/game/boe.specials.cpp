@@ -77,6 +77,7 @@ extern std::map<eSkill,short> skill_max;
 
 // global values for when processing special encounters
 bool special_in_progress = false;
+static short last_dialog_result = -1;
 
 struct runtime_state {
 	eSpecCtx which_mode;
@@ -2640,7 +2641,9 @@ void oneshot_spec(const runtime_state& ctx) {
 			break;
 		case eSpecType::ONCE_DIALOG:
 			check_mess = false;
+			last_dialog_result = -1;
 			dlg_res = once_dialog(univ, spec, ctx.cur_spec_type);
+			last_dialog_result = dlg_res;
 			if(dlg_res < 0) break;
 			if(spec.m3 > 0) {
 				if(dlg_res == 1) {
@@ -2662,7 +2665,9 @@ void oneshot_spec(const runtime_state& ctx) {
 			univ.get_strs(strs, ctx.cur_spec_type, spec.m1);
 			// Leave / Take
 			buttons[0] = 9; buttons[1] = 19;
+			last_dialog_result = -1;
 			dlg_res = custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons, true, spec.ex1c, spec.ex2c);
+			last_dialog_result = dlg_res;
 			if(dlg_res == 1) {set_sd = false; ctx.next_spec = -1;}
 			else {
 				store_i = univ.scenario.get_stored_item(spec.ex1a);
@@ -2702,7 +2707,9 @@ void oneshot_spec(const runtime_state& ctx) {
 			if((spec.m1 >= 0) || (spec.m2 >= 0)) {
 				univ.get_strs(strs[0],strs[1], ctx.cur_spec_type, spec.m1, spec.m2);
 				buttons[0] = 3; buttons[1] = 2;
+				last_dialog_result = -1;
 				dlg_res = custom_choice_dialog(strs,spec.pic,ePicType(spec.pictype),buttons, true, spec.ex1c, spec.ex2c);
+				last_dialog_result = dlg_res;
 				// TODO: Make custom_choice_dialog return string?
 			}
 			else dlg_res = cChoiceDlog("basic-trap",{"yes","no"}).show() == "no";
@@ -3471,6 +3478,16 @@ void ifthen_spec(const runtime_state& ctx) {
 					ctx.next_spec = spec.ex1b;
 			}
 			break;
+		case eSpecType::IF_DIALOG_RESULT:
+			if(spec.ex2a < 0) {
+				// Without an upper bound, preserve the original equality check.
+				if(last_dialog_result == spec.ex1a) ctx.next_spec = spec.ex1b;
+			}
+			else {
+				if(spec.ex1a >= 0 && last_dialog_result >= spec.ex1a) ctx.next_spec = spec.ex1b;
+				else if(spec.ex2a >= 0 && last_dialog_result < spec.ex2a) ctx.next_spec = spec.ex2b;
+			}
+			break;
 		case eSpecType::IF_FIELDS:
 			if(is_out()) break;
 			if(!isValidField(spec.m1, false)) {
@@ -4040,7 +4057,9 @@ void townmode_spec(const runtime_state& ctx) {
 			else {
 				univ.get_strs(strs,ctx.cur_spec_type, spec.m1);
 				buttons[0] = 9; buttons[1] = 35;
-				if(custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons, true, spec.ex1c, spec.ex2c) == 1)
+				last_dialog_result = -1;
+				last_dialog_result = custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons, true, spec.ex1c, spec.ex2c);
+				if(last_dialog_result == 1)
 					ctx.next_spec = -1;
 				else {
 					int x = univ.party.get_ptr(10), y = univ.party.get_ptr(11);
@@ -4071,7 +4090,9 @@ void townmode_spec(const runtime_state& ctx) {
 			else {
 				univ.get_strs(strs, ctx.cur_spec_type,spec.m1);
 				buttons[0] = 9; buttons[1] = 8;
-				if(custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons, true, spec.ex1c, spec.ex2c) == 1) {
+				last_dialog_result = -1;
+				last_dialog_result = custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons, true, spec.ex1c, spec.ex2c);
+				if(last_dialog_result == 1) {
 					ctx.next_spec = -1;
 					if(ctx.which_mode == eSpecCtx::OUT_MOVE || ctx.which_mode == eSpecCtx::TOWN_MOVE || ctx.which_mode == eSpecCtx::COMBAT_MOVE)
 						*ctx.ret_a = 1;
@@ -4103,7 +4124,12 @@ void townmode_spec(const runtime_state& ctx) {
 			else {
 				univ.get_strs(strs,ctx.cur_spec_type, spec.m1);
 				buttons[0] = 20; buttons[1] = 24;
-				int i = spec.ex2b == 1 ? 2 : custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons);
+				int i = 2;
+				if(spec.ex2b != 1) {
+					last_dialog_result = -1;
+					last_dialog_result = custom_choice_dialog(strs, spec.pic, ePicType(spec.pictype), buttons);
+					i = last_dialog_result;
+				}
 				*ctx.ret_a = 1;
 				if(i == 1) {
 					ctx.next_spec = -1;

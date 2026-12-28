@@ -5,6 +5,8 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
 
     {"sdf_eq": {"row": R, "col": C, "value": N, "not": bool}}
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
+    {"dialog_result": {"op": "==", "value": N}}
+    {"event_word": {"index": N, "op": "==", "value": N}}
     {"time": N}
     {"and": [conds]}
     {"or": [conds]}
@@ -146,6 +148,86 @@ def _lower_condition(
             )
         ]
 
+    if "dialog_result" in cond:
+        fields = cond["dialog_result"]
+        op = fields["op"]
+        value = fields["value"]
+        if op == "!=":
+            true_id, false_id = false_id, true_id
+            op = "=="
+        if op == "==":
+            # Equality needs separate lower and upper bound nodes.
+            equal_id = alloc_id()
+            return [
+                serialize_special_node(
+                    "if-dialog-result",
+                    node_id,
+                    ex1=(value, equal_id, -1),
+                    jump=false_id,
+                ),
+                serialize_special_node(
+                    "if-dialog-result",
+                    equal_id,
+                    ex2=(value + 1, true_id, -1),
+                    jump=false_id,
+                ),
+            ]
+        if op in (">", ">="):
+            threshold = value + 1 if op == ">" else value
+            return [
+                serialize_special_node(
+                    "if-dialog-result",
+                    node_id,
+                    ex1=(threshold, true_id, -1),
+                    ex2=(0, false_id, -1),
+                    jump=false_id,
+                )
+            ]
+        if op in ("<", "<="):
+            threshold = value + 1 if op == "<=" else value
+            return [
+                serialize_special_node(
+                    "if-dialog-result",
+                    node_id,
+                    ex2=(threshold, true_id, -1),
+                    jump=false_id,
+                )
+            ]
+        raise ValueError(f"unsupported dialog result comparison: {op}")
+
+    if "event_word" in cond:
+        fields = cond["event_word"]
+        op = fields["op"]
+        if op in ("==", "!="):
+            return _lower_condition(
+                {
+                    "sdf_eq": {
+                        "row": 342,
+                        "col": fields["index"],
+                        "value": fields["value"],
+                        "not": op == "!=",
+                    }
+                },
+                true_id,
+                false_id,
+                alloc_id,
+                node_id,
+            )
+        return _lower_condition(
+            {
+                "sdf_cmp": {
+                    "row": 342,
+                    "col": fields["index"],
+                    "op": op,
+                    "value": fields["value"],
+                }
+            },
+            true_id,
+            false_id,
+            alloc_id,
+            node_id,
+        )
+
     if "time" in cond:
         return [
             serialize_special_node(
@@ -166,6 +248,9 @@ def lower_condition(
     alloc_id: Callable[[], int] | int,
 ) -> list[str]:
     """Lower a condition to conditional nodes branching to true_id/false_id.
+
+    Event word index N maps to SDF row 342, column N. Equality and
+    inequality use the sdf_eq lowering; relational operators use sdf_cmp.
 
     alloc_id is normally a zero-argument callable returning a fresh node id.
     An integer is treated as the first id in a consecutive sequence.

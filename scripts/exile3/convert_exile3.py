@@ -1674,7 +1674,9 @@ def _supported_event_condition(condition: dict) -> bool:
     if not isinstance(condition, dict) or len(condition) != 1:
         return False
     key = next(iter(condition))
-    if key in ("sdf_eq", "sdf_cmp", "time"):
+    if key in (
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time"
+    ):
         return True
     if key in ("and", "or"):
         parts = condition[key]
@@ -1687,7 +1689,7 @@ def _supported_event_condition(condition: dict) -> bool:
 
 
 def _event_condition(condition: dict) -> dict | None:
-    # Do not invent a BoE guard for register/dialog results or state bytes.
+    # Do not invent a BoE guard for state bytes or unrecognized conditions.
     # The event is still emitted, but without that unknown guard for now.
     if not condition or set(condition) in ({"unverified"}, {"state_byte"}):
         return None

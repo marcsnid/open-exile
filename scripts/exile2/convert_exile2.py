@@ -414,6 +414,24 @@ def _normalize_event_condition(condition: dict) -> dict:
     return condition
 
 
+def _supported_event_condition(condition: dict) -> bool:
+    if not isinstance(condition, dict) or len(condition) != 1:
+        return False
+    key = next(iter(condition))
+    if key in (
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time"
+    ):
+        return True
+    if key in ("and", "or"):
+        parts = condition[key]
+        return (
+            isinstance(parts, list)
+            and bool(parts)
+            and all(_supported_event_condition(part) for part in parts)
+        )
+    return False
+
+
 def _used_special_ids(
     record: ex2.TownRecord | ex2.OutdoorRecord, dim: int
 ) -> set[int]:
@@ -475,10 +493,20 @@ def build_special_nodes(
                         {"sdf": sdf, "ex1": (event["code"], -1, -1)},
                     ))
             condition = conditions.get(str(sid), {})
-            event_time = condition.get("time")
-            event_condition = None
-            if event_time is None and condition and set(condition) != {"unverified"}:
-                event_condition = _normalize_event_condition(condition)
+            normalized = (
+                _normalize_event_condition(condition)
+                if condition and set(condition) != {"unverified"}
+                else {}
+            )
+            event_condition = (
+                normalized if _supported_event_condition(normalized) else None
+            )
+            # Complex time expressions retain the existing time-only guard.
+            event_time = (
+                normalized.get("time")
+                if event_condition is None and "time" in normalized
+                else None
+            )
             special_nodes[sid] = {
                 "actions": actions,
                 "event_sdf": sdf,

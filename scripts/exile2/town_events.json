@@ -3,7 +3,12 @@
   "conditions": {
     "0": {
       "13": {
-        "unverified": "dialog/state branch not expressible at 1138:060a"
+        "sdf_cmp": {
+          "row": 72,
+          "col": 7,
+          "op": ">",
+          "value": 0
+        }
       },
       "14": {
         "sdf_eq": {
@@ -22,15 +27,15 @@
         }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:007a"
+        "unverified": "dialog/state branch not expressible at 1138:007a | believed: iVar2 == 2 ; iRam1138007a == 0"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at handler 1070:022a"
+        "unverified": "dialog/state branch not expressible at handler 1070:022a | believed: iVar2 == 2"
       }
     },
     "2": {
       "4": {
-        "unverified": "word/state guard not single-bit at handler 1070:0430"
+        "unverified": "word/state guard not single-bit at handler 1070:0430 | believed: (cRam11403a73 != '\\x01') && (*(int *)(DAT_1140_0000 * 2 + -0x6d7e) < iRam11400ca6)"
       },
       "11": {
         "sdf_eq": {
@@ -40,18 +45,18 @@
         }
       },
       "15": {
-        "unverified": "word/state guard not single-bit at 1138:0e50"
+        "unverified": "word/state guard not single-bit at 1138:0e50 | believed: (cRam114044d7 == '\\x19') && (iVar1 = FUN_1078_27b6(0x16,0x7e9), iVar1 == 2) ; iRam11380e50 == 0"
       },
       "18": {
-        "unverified": "word/state guard not single-bit at 1138:0e50"
+        "unverified": "word/state guard not single-bit at 1138:0e50 | believed: (cRam114049d7 == '\\x19') && (iVar1 = FUN_1078_27b6(0x16,0x7e9), iVar1 == 2) ; iRam11380e50 == 0"
       }
     },
     "3": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1070:0745"
+        "unverified": "dialog/state branch not expressible at handler 1070:0745 | believed: DAT_1158_67da == '\\0' ; iVar1 == 1 ; ((cStack_163 == 'e') && (cStack_162 == 'n')) && (cStack_161 == 't') ; ((cStack_163 == 'e') && (cStack_162 == 'l')) && (cStack_161 == 'l') ; ((cStack_163 == 'z') && (cStack_162 == 'e')) && (cStack_161 == 'd') ; ((cStack_1..."
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0e52"
+        "unverified": "dialog/state branch not expressible at 1138:0e52 | believed: cRam1140469d != '0' ; iRam11380e52 < 1"
       },
       "9": {
         "sdf_eq": {
@@ -69,7 +74,7 @@
         "not": true
       },
       "14": {
-        "unverified": "dialog/state branch not expressible at handler 1070:0745"
+        "unverified": "dialog/state branch not expressible at handler 1070:0745 | believed: iVar1 == 2 ; iVar1 < 9"
       }
     },
     "5": {
@@ -153,15 +158,20 @@
     },
     "10": {
       "11": {
-        "unverified": "word/state guard not single-bit at 1138:0134"
+        "unverified": "word/state guard not single-bit at 1138:0134 | believed: iRam11380134 == 0 ; iVar1 < 7"
       }
     },
     "12": {
       "1": {
-        "unverified": "action path not recovered at 1138:015e, 1138:014e, 1138:0e9a"
+        "sdf_cmp": {
+          "row": 12,
+          "col": 9,
+          "op": "<",
+          "value": 1
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit at 1138:015e, 1138:0e4e"
+        "unverified": "word/state guard not single-bit at 1138:015e, 1138:0e4e | believed: cVar1 != '\\0' ; iRam1138015e < 1 ; iRam11380e4e < 1"
       },
       "11": {
         "sdf_cmp": {
@@ -172,18 +182,66 @@
         }
       },
       "15": {
-        "unverified": "word/state guard not single-bit at 1138:015e"
+        "unverified": "word/state guard not single-bit at 1138:015e | believed: cVar1 != '\\0' ; iVar2 == 1 ; iRam1138015e < 1"
       }
     },
     "15": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:0198, 1138:0196, 1138:018c"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 15,
+              "col": 7,
+              "value": 0
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 15,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          }
+        ]
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0198, 1138:0196, 1138:018e"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 15,
+              "col": 7,
+              "value": 0
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 15,
+              "col": 3,
+              "value": 0,
+              "not": true
+            }
+          }
+        ]
       },
       "4": {
-        "unverified": "word/state guard not single-bit at 1138:0198, 1138:0038, 1138:06ce"
+        "unverified": "word/state guard not single-bit at 1138:0198, 1138:0038, 1138:06ce | believed: iRam11380198 < 1 ; DAT_1138_0038 == 0 ; iRam113806ce < 2"
       },
       "5": {
         "sdf_eq": {
@@ -214,7 +272,11 @@
     },
     "16": {
       "7": {
-        "unverified": "word/state guard not single-bit at 1138:0036"
+        "event_word": {
+          "index": 21,
+          "op": "!=",
+          "value": 0
+        }
       },
       "9": {
         "sdf_eq": {
@@ -224,47 +286,73 @@
         }
       },
       "10": {
-        "unverified": "word/state guard not single-bit at 1138:0036"
+        "event_word": {
+          "index": 21,
+          "op": "!=",
+          "value": 0
+        }
       },
       "11": {
-        "unverified": "word/state guard not single-bit at 1138:0036"
+        "event_word": {
+          "index": 21,
+          "op": "!=",
+          "value": 0
+        }
       },
       "13": {
-        "unverified": "word/state guard not single-bit at 1138:0036"
+        "event_word": {
+          "index": 21,
+          "op": "!=",
+          "value": 0
+        }
       },
       "15": {
-        "unverified": "word/state guard not single-bit at 1138:0036"
+        "event_word": {
+          "index": 21,
+          "op": "!=",
+          "value": 0
+        }
       }
     },
     "21": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:0204"
+        "sdf_cmp": {
+          "row": 21,
+          "col": 2,
+          "op": ">",
+          "value": 0
+        }
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:01c4"
+        "unverified": "dialog/state branch not expressible at handler 1060:01c4 | believed: iVar2 == 2 ; iVar2 == 3"
       }
     },
     "22": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:031d"
+        "unverified": "dialog/state branch not expressible at handler 1060:031d | believed: iVar1 == 2"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at handler 1060:031d"
+        "unverified": "dialog/state branch not expressible at handler 1060:031d | believed: iVar1 == 2"
       }
     },
     "23": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:0016"
+        "unverified": "dialog/state branch not expressible at 1138:0016 | believed: DAT_1138_0016 < 1"
       }
     },
     "24": {
       "2": {
-        "unverified": "action path not recovered at 1138:0240"
+        "sdf_cmp": {
+          "row": 24,
+          "col": 2,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "25": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01'"
       },
       "3": {
         "sdf_eq": {
@@ -281,21 +369,21 @@
         }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:025a"
+        "unverified": "dialog/state branch not expressible at 1138:025a | believed: iStack_6 == 2 ; iRam1138025a < 1"
       },
       "9": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; iVar3 == 1"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01' ; cVar2 == '\\x01'"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab"
+        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01' ; cVar2 == '\\x01'"
       }
     },
     "26": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:0aa0"
+        "unverified": "dialog/state branch not expressible at handler 1060:0aa0 | believed: iVar1 == 2 ; iVar1 == 3"
       },
       "6": {
         "sdf_cmp": {
@@ -306,23 +394,33 @@
         }
       },
       "9": {
-        "unverified": "action path not recovered at 1138:0c56, 1138:0e9a"
+        "sdf_cmp": {
+          "row": 153,
+          "col": 3,
+          "op": "<",
+          "value": 1
+        }
       }
     },
     "27": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:027e"
+        "sdf_cmp": {
+          "row": 27,
+          "col": 3,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "28": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e"
+        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
       },
       "6": {
         "sdf_eq": {
@@ -334,7 +432,7 @@
     },
     "29": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:1137"
+        "unverified": "dialog/state branch not expressible at handler 1060:1137 | believed: iVar1 == 2"
       },
       "3": {
         "sdf_eq": {
@@ -344,18 +442,18 @@
         }
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at 1138:02b0"
+        "unverified": "dialog/state branch not expressible at 1138:02b0 | believed: iVar1 == 2 ; iRam113802b0 == 0"
       }
     },
     "30": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
       },
       "8": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6"
+        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
       }
     },
     "31": {
@@ -368,18 +466,22 @@
         }
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:02ce, 1138:027e, 1138:03c4, 1138:0026, 1138:0028, 1138:0020, 1138:0022, 1138:0024"
+        "sdf_eq": {
+          "row": 31,
+          "col": 3,
+          "value": 0
+        }
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:132b"
+        "unverified": "dialog/state branch not expressible at handler 1060:132b | believed: iVar1 == 2 ; iVar1 < 8"
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at 1138:02ce"
+        "unverified": "dialog/state branch not expressible at 1138:02ce | believed: iVar1 == 2 ; DAT_1158_67da == '\\0' ; iRam113802ce < 2"
       }
     },
     "33": {
       "3": {
-        "unverified": "dialog/state branch not expressible at handler 1060:1ab8"
+        "unverified": "handler 1060:1ab8; believed nonzero text length after 1078:3807"
       }
     },
     "34": {
@@ -393,27 +495,45 @@
     },
     "35": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031a"
+        "sdf_eq": {
+          "row": 35,
+          "col": 1,
+          "value": 0,
+          "not": true
+        }
       },
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031c"
+        "sdf_eq": {
+          "row": 35,
+          "col": 2,
+          "value": 0,
+          "not": true
+        }
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:031e"
+        "sdf_eq": {
+          "row": 35,
+          "col": 0,
+          "value": 0
+        }
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at 1138:0318, 1138:0326, 1138:0320"
+        "sdf_eq": {
+          "row": 35,
+          "col": 7,
+          "value": 0
+        }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0008"
+        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar3 == 3 ; iVar3 == 2 ; param_2 == 5 ; 10 < _DAT_1138_0008"
       },
       "6": {
-        "unverified": "dialog/state branch not expressible at 1138:0008"
+        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar3 == 3 ; iVar3 == 2 ; param_2 == 5 ; 10 < _DAT_1138_0008"
       }
     },
     "36": {
       "5": {
-        "unverified": "action path not recovered at 1138:0336"
+        "unverified": "action path not recovered at 1138:0336 | believed: iRam11380336 < 1 ; iVar2 != 6 ; *(int *)(iVar2 * 0x62d + -0x6b1e) < 0x14"
       },
       "9": {
         "all": [
@@ -471,7 +591,12 @@
     },
     "43": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:03ba"
+        "sdf_cmp": {
+          "row": 43,
+          "col": 1,
+          "op": "<",
+          "value": 1
+        }
       },
       "12": {
         "sdf_eq": {
@@ -481,7 +606,7 @@
         }
       },
       "15": {
-        "unverified": "dialog/state branch not expressible at 1138:03b8"
+        "unverified": "dialog/state branch not expressible at 1138:03b8 | believed: iVar2 == 2 ; cRam11403d3e == '\\x1b' ; iRam113803b8 == 0"
       }
     },
     "44": {
@@ -502,7 +627,7 @@
     },
     "45": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:03e0, 1138:03f0, 1138:03f2"
+        "unverified": "dialog/state branch not expressible at 1138:03e0, 1138:03f0, 1138:03f2 | believed: iRam113803e0 == 0 ; (iRam113803f0 < 1) && (iRam113803f2 < 1) ; ((((cStack_157 == 'b') && (cStack_156 == 'e')) && (cStack_155 == 'v')) || (((cStack_157 == 'a' && (cStack_156 == 'b')) && (cStack_155 == 'b')))) || (((cStack_157 == 'm' && (cStack_156 == 'a')) &..."
       },
       "2": {
         "all": [
@@ -523,29 +648,33 @@
         ]
       },
       "3": {
-        "unverified": "word/state guard not single-bit at 1138:00d4, 1138:0008"
+        "unverified": "word/state guard not single-bit at 1138:00d4, 1138:0008 | believed: (iRam113800d4 == 0) && (0 < _DAT_1138_0008) ; iVar1 == 1"
       }
     },
     "46": {
       "1": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b"
+        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
       },
       "2": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b"
+        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
       },
       "3": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b"
+        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0008"
+        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar2 == 2 ; 8 < _DAT_1138_0008"
       }
     },
     "47": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:3900"
+        "unverified": "dialog/state branch not expressible at handler 1060:3900 | believed: iVar2 == 2"
       },
       "8": {
-        "unverified": "dialog/state branch not expressible at 1138:0cee"
+        "sdf_eq": {
+          "row": 160,
+          "col": 9,
+          "value": 0
+        }
       }
     },
     "48": {
@@ -582,7 +711,7 @@
     },
     "50": {
       "4": {
-        "unverified": "dialog/state branch not expressible at 1138:044c"
+        "unverified": "dialog/state branch not expressible at 1138:044c | believed: iVar1 == 2 ; iRam1138044c == 0"
       }
     },
     "52": {
@@ -597,7 +726,12 @@
     },
     "53": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0486"
+        "sdf_eq": {
+          "row": 53,
+          "col": 3,
+          "value": 1,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -608,7 +742,12 @@
         "not": true
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:048a"
+        "sdf_eq": {
+          "row": 53,
+          "col": 5,
+          "value": 1,
+          "not": true
+        }
       }
     },
     "57": {
@@ -645,12 +784,12 @@
         }
       },
       "41": {
-        "unverified": "action path not recovered at 1138:0e9a"
+        "unverified": "action path not recovered at 1138:0e9a | believed: (iVar3 != 1) && (iRam11380e9a = FUN_1078_20a0(), iRam11380e9a != 6)"
       }
     },
     "60": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:591b"
+        "unverified": "dialog/state branch not expressible at handler 1060:591b | believed: iVar3 == 1"
       },
       "4": {
         "sdf_cmp": {
@@ -678,10 +817,10 @@
     },
     "61": {
       "2": {
-        "unverified": "word/state guard not single-bit at 1138:0524, 1138:001a"
+        "unverified": "word/state guard not single-bit at 1138:0524, 1138:001a | believed: iRam11380524 < 1 ; DAT_1138_001a == 0 ; iVar2 == 1"
       },
       "12": {
-        "unverified": "word/state guard not single-bit at 1138:0532"
+        "unverified": "word/state guard not single-bit at 1138:0532 | believed: cRam114041a3 == '\\x13' ; iRam11380532 < 1 ; iVar2 == 2 ; (char)iVar2 != '\\0'"
       }
     },
     "62": {
@@ -695,13 +834,13 @@
     },
     "63": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:054e"
+        "unverified": "dialog/state branch not expressible at 1138:054e | believed: iVar1 == 2 ; iRam1138054e == 0"
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at handler 1060:60c9"
+        "unverified": "dialog/state branch not expressible at handler 1060:60c9 | believed: iVar1 == 1 ; iVar1 == 3"
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at handler 1060:60c9"
+        "unverified": "dialog/state branch not expressible at handler 1060:60c9 | believed: iVar1 == 1 ; iVar1 == 3"
       }
     },
     "64": {
@@ -736,12 +875,28 @@
     },
     "65": {
       "9": {
-        "unverified": "dialog/state branch not expressible at 1138:0582, 1138:0e48"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 65,
+              "col": 9,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 178,
+              "col": 2,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "67": {
       "6": {
-        "unverified": "action path not recovered at handler 1060:6886"
+        "unverified": "action path not recovered at handler 1060:6886 | believed: uVar2 == 2 ; (int)uVar2 < 6 ; *(int *)(uVar2 * 0x62d + -0x6af4) < 100 ; *(int *)(uVar2 * 0x62d + -0x6b38) < 0x13"
       }
     },
     "70": {
@@ -1209,7 +1364,7 @@
     },
     "72": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:02c0"
+        "unverified": "dialog/state branch not expressible at handler 1038:02c0 | believed: cRam1140408b != '\\x1c' ; ((cStack_10b == 'g') && (cStack_10a == 'h')) && (cStack_109 == 'a')"
       }
     },
     "74": {
@@ -1239,51 +1394,66 @@
         }
       },
       "3": {
-        "unverified": "word/state guard not single-bit at 1138:0016"
+        "unverified": "1138:0016 event word 5 > 1 and 1140:3fc5 byte == 0x2a; text branch remains unverified"
       }
     },
     "80": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:06bd"
+        "unverified": "dialog/state branch not expressible at handler 1038:06bd | believed: iVar1 == 2"
       }
     },
     "82": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:06ce"
+        "unverified": "dialog/state branch not expressible at 1138:06ce | believed: 0 < iRam113806ce ; iVar2 < 0xc"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:06ce"
+        "unverified": "dialog/state branch not expressible at 1138:06ce | believed: iVar2 == 1 ; iRam113806ce == 0"
       }
     },
     "83": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0909"
+        "unverified": "dialog/state branch not expressible at handler 1038:0909 | believed: iStack_6 == 2"
       }
     },
     "87": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0b3f"
+        "unverified": "dialog/state branch not expressible at handler 1038:0b3f | believed: iVar2 != 1"
       },
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0b3f"
+        "unverified": "handler 1038:0b3f at 1038:0bd7; believed last dialog button != 1"
       }
     },
     "88": {
       "2": {
-        "unverified": "action path not recovered at 1138:074e, 1138:0e9a"
+        "sdf_cmp": {
+          "row": 88,
+          "col": 9,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "89": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0e2e"
+        "unverified": "dialog/state branch not expressible at handler 1038:0e2e | believed: iVar4 == 2"
       },
       "4": {
-        "unverified": "action path not recovered at 1138:0762, 1138:0e9a"
+        "sdf_cmp": {
+          "row": 89,
+          "col": 9,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "90": {
       "4": {
-        "unverified": "action path not recovered at 1138:0776, 1138:0e9a"
+        "sdf_cmp": {
+          "row": 90,
+          "col": 9,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "91": {
@@ -1298,7 +1468,11 @@
     },
     "92": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:0794, 1138:079c"
+        "sdf_eq": {
+          "row": 92,
+          "col": 4,
+          "value": 0
+        }
       },
       "3": {
         "sdf_eq": {
@@ -1362,12 +1536,12 @@
         }
       },
       "7": {
-        "unverified": "dialog/state branch not expressible at handler 1038:1f7a"
+        "unverified": "dialog/state branch not expressible at handler 1038:1f7a | believed: iStack_6 == 2 ; iVar1 < 9"
       }
     },
     "97": {
       "1": {
-        "unverified": "action path not recovered at 1138:07f2"
+        "unverified": "action path not recovered at 1138:07f2 | believed: uVar1 == 2 ; iRam113807f2 == 3"
       }
     },
     "98": {
@@ -1381,13 +1555,13 @@
     },
     "99": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:082a"
+        "unverified": "dialog/state branch not expressible at 1138:082a | believed: (iRam1138082a == 0) && (iVar1 = FUN_1078_27b6(), iVar1 == 2)"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:081e"
+        "unverified": "dialog/state branch not expressible at 1138:081e | believed: iVar1 == 1 ; iRam1138081e == 0"
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1038:22d1"
+        "unverified": "dialog/state branch not expressible at handler 1038:22d1 | believed: iVar1 == 1 ; cRam11403dbc == 'L'"
       }
     },
     "101": {
@@ -1415,7 +1589,11 @@
         }
       },
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:08bc"
+        "sdf_eq": {
+          "row": 107,
+          "col": 2,
+          "value": 0
+        }
       },
       "12": {
         "sdf_eq": {
@@ -1447,7 +1625,7 @@
         ]
       },
       "3": {
-        "unverified": "action path not recovered at 1138:0020, 1138:0022, 1138:0024, 1138:0e9a"
+        "unverified": "action path not recovered at 1138:0020, 1138:0022, 1138:0024, 1138:0e9a | believed: iVar1 != 1 ; DAT_1138_0020 + DAT_1138_0022 + DAT_1138_0024 < 4 ; iRam11380e9a != 6"
       }
     },
     "111": {
@@ -1461,7 +1639,7 @@
     },
     "123": {
       "12": {
-        "unverified": "word/state guard not single-bit at handler 1038:374d"
+        "unverified": "word/state guard not single-bit at handler 1038:374d | believed: cRam11403d7e == '\\r' ; (((cStack_107 == 's') && (cStack_105 == 'c')) && (cStack_103 == 's')) && (cStack_101 == 'c')"
       }
     },
     "124": {
@@ -1505,16 +1683,67 @@
     },
     "126": {
       "1": {
-        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<=",
+              "value": 0
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 7,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "2": {
-        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<=",
+              "value": 0
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 7,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "3": {
-        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": "<=",
+              "value": 0
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 7,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "16": {
-        "unverified": "action path not recovered at handler 1038:3ced; custom table 1038:3f99"
+        "unverified": "handler 1038:3d30 at 1038:3d35; believed last dialog button == 2"
       }
     },
     "81": {
@@ -6637,6 +6866,7 @@
     "unverified": "{\"unverified\": \"short note\"} for complex or unrecovered guards.",
     "none": "No conditions entry means no guard was found.",
     "town70": "FUN_1038_001e references town words +2/+4; bits 16..47 are expanded from those word-wide nonzero tests.",
-    "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=."
+    "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=.",
+    "event_word": "{\"event_word\": {\"index\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; index is zero-based in the 40-word bank at 1138:000c."
   }
 }
