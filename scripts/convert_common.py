@@ -7,9 +7,14 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
     {"dialog_result": {"op": "==", "value": N}}
     {"event_word": {"index": N, "op": "==", "value": N}}
+    {"event_word_sum": {"indices": [N, ...], "op": "<", "value": N}}
+    {"pc_select": {"op": "<"|"!=", "value": 6}}
+    {"pc_stat": {"pc": "selected", "stat": "item_lore", "op": "<", "value": N}}
     {"flag": {"bank": "town"|"global", "index": N, "want": 0|1}}
     {"skill": {"stat": "mage_lore", "op": ">=", "value": N}}
     {"food": {"op": ">", "value": N}}
+    {"gold": {"op": "<"|">"|"<="|">="|"=="|"!=", "value": N}}
+    {"ter_equals": {"x": X, "y": Y, "ter": N, "not"?: true}}
     {"have_item": {"class": N, "op": "==", "value": 1}}
     {"text_response": {"op": "!=", "value": "text"}}
     {"time": N}
@@ -33,6 +38,11 @@ import html
 from collections.abc import Callable
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+
+# Converter state mappings use rows 340..344. Row 339 is scratch space for
+# aggregate event-word conditions.
+EVENT_WORD_SUM_SCRATCH = (339, 0)
 
 
 SKILL_IDS = {
@@ -323,6 +333,86 @@ def _lower_condition(
             ]
         raise ValueError(f"unsupported dialog result comparison: {op}")
 
+    if "pc_select" in cond:
+        fields = cond["pc_select"]
+        if fields.get("value") != 6 or fields.get("op") not in ("<", "!="):
+            raise ValueError("pc_select only supports a valid-PC test against cancel value 6")
+        # SELECT_TARGET follows goto on a successful pick and ex1b on cancel.
+        return [
+            serialize_special_node(
+                "select-pc",
+                node_id,
+                ex1=(0, false_id, -1),
+                jump=true_id,
+            )
+        ]
+
+    if "pc_stat" in cond:
+        fields = cond["pc_stat"]
+        if fields.get("pc") != "selected":
+            raise ValueError("pc_stat only supports the PC picked by select-pc")
+        stat = fields["stat"]
+        if stat not in SKILL_IDS:
+            raise ValueError(f"unsupported selected-PC stat: {stat}")
+        return _lower_at_least_condition(
+            "if-statistic",
+            node_id,
+            fields["value"],
+            fields["op"],
+            true_id,
+            false_id,
+            alloc_id,
+            (SKILL_IDS[stat], -1, -1),
+        )
+
+    if "event_word_sum" in cond:
+        fields = cond["event_word_sum"]
+        indices = fields["indices"]
+        if not indices or any(not 0 <= index < 50 for index in indices):
+            raise ValueError("event_word_sum indices must be in the range 0..49")
+        nodes = []
+        current_id = node_id
+        for offset, index in enumerate(indices):
+            next_id = alloc_id()
+            if offset == 0:
+                nodes.append(
+                    serialize_special_node(
+                        "copy-sdf",
+                        current_id,
+                        ex1=(342, index, -1),
+                        jump=next_id,
+                        sdf=EVENT_WORD_SUM_SCRATCH,
+                    )
+                )
+            else:
+                nodes.append(
+                    serialize_special_node(
+                        "sdf-add",
+                        current_id,
+                        ex1=(*EVENT_WORD_SUM_SCRATCH, -1),
+                        ex2=(342, index, -1),
+                        jump=next_id,
+                        sdf=EVENT_WORD_SUM_SCRATCH,
+                    )
+                )
+            current_id = next_id
+        return nodes + _lower_condition(
+            {
+                "sdf_cmp": {
+                    "row": EVENT_WORD_SUM_SCRATCH[0],
+                    "col": EVENT_WORD_SUM_SCRATCH[1],
+                    "op": fields["op"],
+                    "value": fields["value"],
+                }
+            },
+            true_id,
+            false_id,
+            alloc_id,
+            current_id,
+            strings,
+            town=town,
+        )
+
     if "skill" in cond:
         fields = cond["skill"]
         stat = fields["stat"]
@@ -343,6 +433,19 @@ def _lower_condition(
         fields = cond["food"]
         return _lower_at_least_condition(
             "if-food",
+            node_id,
+            fields["value"],
+            fields["op"],
+            true_id,
+            false_id,
+            alloc_id,
+            (0, -1, -1),
+        )
+
+    if "gold" in cond:
+        fields = cond["gold"]
+        return _lower_at_least_condition(
+            "if-gold",
             node_id,
             fields["value"],
             fields["op"],
@@ -494,6 +597,20 @@ def _lower_condition(
             )
         ]
 
+    if "ter_equals" in cond:
+        fields = cond["ter_equals"]
+        if fields.get("not", False):
+            true_id, false_id = false_id, true_id
+        return [
+            serialize_special_node(
+                "if-ter",
+                node_id,
+                ex1=(fields["x"], fields["y"], -1),
+                ex2=(fields["ter"], true_id, -1),
+                jump=false_id,
+            )
+        ]
+
     if "ter_type" in cond:
         fields = cond["ter_type"]
         if fields["mask"] == 64:
@@ -526,6 +643,9 @@ def lower_condition(
 
     Event word index N maps to SDF row 342, column N. Equality and
     inequality use the sdf_eq lowering; relational operators use sdf_cmp.
+    Event-word sums use copy-sdf and sdf-add through row 339, column 0.
+    PC selection uses the select-pc cancellation branch, and selected-PC
+    statistics use if-statistic mode -1 after that selection.
 
     Town flag bit i (0..47) in town t (0..129) maps to SDF row
     200 + (t*48+i)//50, column (t*48+i)%50. A town id is required for
@@ -545,6 +665,9 @@ def lower_condition(
 
     Time condition N branches when party age is at least N. With negate=true,
     it branches when party age is below N.
+
+    Gold comparisons lower to if-gold nodes without taking gold. Terrain
+    equality lowers to if-ter; not=true swaps the two branch targets.
 
     alloc_id is normally a zero-argument callable returning a fresh node id.
     An integer is treated as the first id in a consecutive sequence.

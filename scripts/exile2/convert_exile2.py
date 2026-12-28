@@ -445,8 +445,9 @@ def _supported_event_condition(condition: dict) -> bool:
         return False
     key = next(iter(condition))
     if key in (
-        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "flag", "time",
-        "skill", "food", "have_item", "text_response", "ter_type",
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "event_word_sum",
+        "pc_select", "pc_stat", "flag", "time", "skill", "food", "gold",
+        "have_item", "text_response", "ter_type", "ter_equals",
     ):
         return True
     if key in ("and", "or"):

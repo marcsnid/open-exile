@@ -70,7 +70,8 @@
             }
           }
         ],
-        "unverified": "1070:04ac, 1070:04bb and 1070:04d8 | dynamic party-word comparison has no condition key"
+        "unverified": "1070:04ac, 1070:04bb and 1070:04d8 | dynamic party-word comparison has no condition key",
+        "note": "Needs an engine opcode for dynamic party-word comparison."
       },
       "11": {
         "sdf_eq": {
@@ -772,7 +773,8 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "note": "Needs an engine opcode for the party item-give result."
       },
       "3": {
         "sdf_eq": {
@@ -8150,9 +8152,9 @@
     "raw_byte": "{\"raw_byte\": {\"address\": \"1140:xxxx\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; mapped raw bytes are rewritten to sdf_eq/sdf_cmp through state_byte_map. Unmapped raw bytes remain unsupported.",
     "town_word_cmp": "{\"town_word_cmp\": {\"base\": \"1138:9282\", \"index_address\": \"1140:0000\", \"other_address\": \"1140:0ca6\", \"op\": \"<\"|\">\"|\"<=\"|\">=\"|\"==\"|\"!=\"}}; compares the word at base + 2 * the word at index_address with other_address. Converter support missing.",
     "item_give_result": "{\"item_give_result\": {\"helper\": \"1078:011d\", \"op\": \"==\"|\"!=\", \"value\": N}}; result of the party item-give helper. Converter support missing.",
-    "pc_select": "{\"pc_select\": {\"helper\": \"1078:20a0\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected PC index returned by FUN_1078_20a0; 6 is cancel. BoE select-pc / if-statistic selected-PC mode; converter support missing.",
-    "pc_stat": "{\"pc_stat\": {\"pc\": \"selected\", \"stat\": \"item_lore\"|\"strength\"|\"cur_xp\", \"offset\": \"0x94e2\"|\"0x94c8\"|\"0x950c\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected-PC statistic, lowered to BoE if-statistic with check mode -1. Offsets are relative to the 1138 PC record; converter support missing.",
-    "event_word_sum": "{\"event_word_sum\": {\"indices\": [N, ...], \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; sum of entries in the existing 1138:000c event-word bank. Left unguarded in this slice; aggregate SDF arithmetic needs verification."
+    "pc_select": "{\"pc_select\": {\"helper\": \"1078:20a0\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected PC index returned by FUN_1078_20a0; 6 is cancel. Valid-PC tests against 6 are lowered to select-pc with a cancellation branch.",
+    "pc_stat": "{\"pc_stat\": {\"pc\": \"selected\", \"stat\": \"item_lore\"|\"strength\"|\"cur_xp\", \"offset\": \"0x94e2\"|\"0x94c8\"|\"0x950c\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected-PC statistic, lowered to BoE if-statistic with check mode -1 after pc_select. Offsets are relative to the 1138 PC record.",
+    "event_word_sum": "{\"event_word_sum\": {\"indices\": [N, ...], \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; sum of entries in the existing 1138:000c event-word bank, lowered with copy-sdf and sdf-add through scratch SDF row 339, column 0."
   },
   "state_byte_map": {
     "1140:44d7": {

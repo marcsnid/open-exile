@@ -12,9 +12,12 @@
     "time_bank": "{\"time_bank\": N} selects the threshold table used by 10c8:54b8 and may accompany \"time\".",
     "and": "AND: {\"and\": [condition objects]}.",
     "dialog_result": "{\"dialog_result\": N} for an exact raw result, or {\"dialog_result\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\" , \"value\": N}}. FUN_10d8_0097 returns raw result > 1 as a Boolean.",
-    "state_byte_map_note": "State-byte reads use dedicated SDF cells: existing addresses are in rows 340-342; new addresses start at row 344, 50 columns per row.",
+    "state_byte_map_note": "Raw state reads use dedicated SDF cells. New entries start at row 345, 50 columns per row, and carry width 1 for bytes or width 2 for words; entries without width are bytes. Reference them with sdf_eq or sdf_cmp.",
     "negate": "{\"time\": N, \"negate\": true} means fire when age < N; the converter swaps branch targets.",
-    "skill": "{\"skill\": {\"stat\": \"mage_lore\", \"op\": \">=\", \"value\": N}}; party mage-lore sum returned by 10a8:302f."
+    "skill": "{\"skill\": {\"stat\": \"mage_lore\", \"op\": \">=\", \"value\": N}}; party mage-lore sum returned by 10a8:302f.",
+    "gold": "{\"gold\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; party gold at 1150:0004; BoE if-gold.",
+    "ter_equals": "{\"ter_equals\": {\"x\": X, \"y\": Y, \"ter\": N, \"not\": bool}}; exact terrain type at a location; BoE if-ter.",
+    "condition_notes": "Top-level path-selection notes keyed by town and event id; converters ignore this metadata."
   },
   "state_byte_map": {
     "1150:0085": {
@@ -224,6 +227,216 @@
     "1150:048b": {
       "row": 344,
       "col": 2
+    },
+    "1170:3d50": {
+      "row": 345,
+      "col": 0,
+      "width": 2
+    },
+    "1150:002a": {
+      "row": 345,
+      "col": 1,
+      "width": 2
+    },
+    "1150:0136": {
+      "row": 345,
+      "col": 2,
+      "width": 1
+    },
+    "1150:6b94": {
+      "row": 345,
+      "col": 3,
+      "width": 2
+    },
+    "1150:0c67": {
+      "row": 345,
+      "col": 4,
+      "width": 1
+    },
+    "1150:0058": {
+      "row": 345,
+      "col": 5,
+      "width": 2
+    },
+    "1150:00dc": {
+      "row": 345,
+      "col": 6,
+      "width": 1
+    },
+    "1150:00e6": {
+      "row": 345,
+      "col": 7,
+      "width": 1
+    },
+    "1150:00f0": {
+      "row": 345,
+      "col": 8,
+      "width": 1
+    },
+    "1150:00fa": {
+      "row": 345,
+      "col": 9,
+      "width": 1
+    },
+    "1150:0c8a": {
+      "row": 345,
+      "col": 10,
+      "width": 1
+    },
+    "1150:01a1": {
+      "row": 345,
+      "col": 11,
+      "width": 1
+    },
+    "1150:01b1": {
+      "row": 345,
+      "col": 12,
+      "width": 1
+    },
+    "1150:0c1e": {
+      "row": 345,
+      "col": 13,
+      "width": 1
+    },
+    "1150:0c1f": {
+      "row": 345,
+      "col": 14,
+      "width": 1
+    },
+    "1150:0c20": {
+      "row": 345,
+      "col": 15,
+      "width": 1
+    },
+    "1150:0c21": {
+      "row": 345,
+      "col": 16,
+      "width": 1
+    },
+    "1150:0304": {
+      "row": 345,
+      "col": 17,
+      "width": 1
+    },
+    "1150:0305": {
+      "row": 345,
+      "col": 18,
+      "width": 1
+    },
+    "1150:0306": {
+      "row": 345,
+      "col": 19,
+      "width": 1
+    },
+    "1150:0307": {
+      "row": 345,
+      "col": 20,
+      "width": 1
+    },
+    "1150:0308": {
+      "row": 345,
+      "col": 21,
+      "width": 1
+    },
+    "1150:0309": {
+      "row": 345,
+      "col": 22,
+      "width": 1
+    },
+    "1150:030a": {
+      "row": 345,
+      "col": 23,
+      "width": 1
+    },
+    "1150:030b": {
+      "row": 345,
+      "col": 24,
+      "width": 1
+    },
+    "1150:030c": {
+      "row": 345,
+      "col": 25,
+      "width": 1
+    },
+    "1150:030d": {
+      "row": 345,
+      "col": 26,
+      "width": 1
+    },
+    "1158:192f": {
+      "row": 345,
+      "col": 27,
+      "width": 2
+    },
+    "1158:1933": {
+      "row": 345,
+      "col": 28,
+      "width": 1
+    },
+    "1150:0209": {
+      "row": 345,
+      "col": 29,
+      "width": 1
+    },
+    "1150:0208": {
+      "row": 345,
+      "col": 30,
+      "width": 1
+    },
+    "1150:0c92": {
+      "row": 345,
+      "col": 31,
+      "width": 1
+    },
+    "1150:0018": {
+      "row": 345,
+      "col": 32,
+      "width": 2
+    },
+    "1150:0c8c": {
+      "row": 345,
+      "col": 33,
+      "width": 1
+    },
+    "1150:0c91": {
+      "row": 345,
+      "col": 34,
+      "width": 1
+    },
+    "1150:025b": {
+      "row": 345,
+      "col": 35,
+      "width": 1
+    },
+    "1150:0022": {
+      "row": 345,
+      "col": 36,
+      "width": 2
+    },
+    "1150:045a": {
+      "row": 345,
+      "col": 37,
+      "width": 1
+    },
+    "1150:0612": {
+      "row": 345,
+      "col": 38,
+      "width": 1
+    },
+    "1150:061c": {
+      "row": 345,
+      "col": 39,
+      "width": 1
+    },
+    "1150:0626": {
+      "row": 345,
+      "col": 40,
+      "width": 1
+    },
+    "1150:0630": {
+      "row": 345,
+      "col": 41,
+      "width": 1
     }
   },
   "conditions": {
@@ -412,10 +625,36 @@
         }
       },
       "18": {
-        "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       },
       "20": {
-        "unverified": "multiple conditional branches at 1070:0410, 1070:0420"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 5
+            }
+          }
+        ]
       },
       "21": {
         "and": [
@@ -492,10 +731,36 @@
         }
       },
       "18": {
-        "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       },
       "20": {
-        "unverified": "multiple conditional branches at 1070:0410, 1070:0420"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 5
+            }
+          }
+        ]
       },
       "21": {
         "and": [
@@ -572,10 +837,36 @@
         }
       },
       "18": {
-        "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       },
       "20": {
-        "unverified": "multiple conditional branches at 1070:0410, 1070:0420"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 5
+            }
+          }
+        ]
       },
       "21": {
         "and": [
@@ -652,10 +943,36 @@
         }
       },
       "18": {
-        "unverified": "multiple conditional branches at 1070:03a4, 1070:03b4"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       },
       "20": {
-        "unverified": "multiple conditional branches at 1070:0410, 1070:0420"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 5
+            }
+          }
+        ]
       },
       "21": {
         "and": [
@@ -748,7 +1065,54 @@
         }
       },
       "11": {
-        "unverified": "multiple conditional branches at 1070:0721, 1070:073c, 1070:075d"
+        "and": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 1,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "13": {
@@ -824,7 +1188,54 @@
         }
       },
       "11": {
-        "unverified": "multiple conditional branches at 1070:0721, 1070:073c, 1070:075d"
+        "and": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 1,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "14": {
@@ -900,7 +1311,54 @@
         }
       },
       "11": {
-        "unverified": "multiple conditional branches at 1070:0721, 1070:073c, 1070:075d"
+        "and": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 1,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "15": {
@@ -976,7 +1434,54 @@
         }
       },
       "11": {
-        "unverified": "multiple conditional branches at 1070:0721, 1070:073c, 1070:075d"
+        "and": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 1,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "16": {
@@ -1007,7 +1512,30 @@
         }
       },
       "16": {
-        "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 345,
+              "col": 3,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "24": {
         "and": [
@@ -1056,7 +1584,30 @@
         }
       },
       "16": {
-        "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 345,
+              "col": 3,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "24": {
         "and": [
@@ -1105,7 +1656,30 @@
         }
       },
       "16": {
-        "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 345,
+              "col": 3,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "24": {
         "and": [
@@ -1154,7 +1728,30 @@
         }
       },
       "16": {
-        "unverified": "multiple conditional branches at 1070:098f, 1070:09ac, 1070:09b9, 1070:09d7"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 2,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 345,
+              "col": 3,
+              "op": "<=",
+              "value": 0
+            }
+          }
+        ]
       },
       "24": {
         "and": [
@@ -1393,7 +1990,30 @@
     },
     "24": {
       "4": {
-        "unverified": "multiple conditional branches at 1070:1ecf, 1070:1edf, 1070:1f20, 1070:1f57"
+        "or": [
+          {
+            "and": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "gold": {
+                  "op": ">=",
+                  "value": 5
+                }
+              }
+            ]
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 3
+            }
+          }
+        ]
       },
       "11": {
         "dialog_result": {
@@ -1444,7 +2064,20 @@
     },
     "25": {
       "2": {
-        "unverified": "multiple conditional branches at 1070:229d, 1070:22a5, 1070:22d1, 1070:22e0, 1070:23a8"
+        "or": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 3
+            }
+          }
+        ]
       },
       "3": {
         "sdf_eq": {
@@ -1491,7 +2124,22 @@
         }
       },
       "17": {
-        "unverified": "multiple conditional branches at 1070:284b, 1070:286a"
+        "and": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 4,
+              "value": 6,
+              "not": true
+            }
+          }
+        ]
       },
       "18": {
         "dialog_result": {
@@ -1514,7 +2162,33 @@
     },
     "27": {
       "2": {
-        "unverified": "multiple conditional branches at 1070:29af, 1070:29cc, 1070:2a34"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 5,
+              "value": 0
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 5,
+                  "value": 0,
+                  "not": true
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "12": {
         "dialog_result": {
@@ -1559,7 +2233,21 @@
         }
       },
       "22": {
-        "unverified": "multiple conditional branches at 1070:2d2e, 1070:2d3b, 1070:2d57"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 0
+            }
+          },
+          {
+            "ter_equals": {
+              "x": 52,
+              "y": 34,
+              "ter": 132
+            }
+          }
+        ]
       },
       "23": {
         "dialog_result": {
@@ -1568,7 +2256,21 @@
         }
       },
       "24": {
-        "unverified": "multiple conditional branches at 1070:2bfc, 1070:2c0b, 1070:2c27"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 0
+            }
+          },
+          {
+            "ter_equals": {
+              "x": 52,
+              "y": 34,
+              "ter": 132
+            }
+          }
+        ]
       },
       "25": {
         "dialog_result": {
@@ -1645,7 +2347,12 @@
         }
       },
       "8": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
+        "sdf_eq": {
+          "row": 345,
+          "col": 6,
+          "value": 0,
+          "not": true
+        }
       },
       "11": {
         "and": [
@@ -1740,7 +2447,12 @@
         }
       },
       "8": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
+        "sdf_eq": {
+          "row": 345,
+          "col": 7,
+          "value": 0,
+          "not": true
+        }
       },
       "11": {
         "and": [
@@ -1835,7 +2547,12 @@
         }
       },
       "8": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
+        "sdf_eq": {
+          "row": 345,
+          "col": 8,
+          "value": 0,
+          "not": true
+        }
       },
       "11": {
         "and": [
@@ -1930,7 +2647,12 @@
         }
       },
       "8": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:30ff"
+        "sdf_eq": {
+          "row": 345,
+          "col": 9,
+          "value": 0,
+          "not": true
+        }
       },
       "11": {
         "and": [
@@ -1965,10 +2687,137 @@
         }
       },
       "2": {
-        "unverified": "multiple conditional branches at 1070:3393, 1070:33a2, 1070:33ad, 1070:33c9, 1070:33d6, 1070:340b, 1070:343a, 1070:3469, 1070:34e4"
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 341,
+              "col": 4,
+              "op": "<",
+              "value": 7
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 10,
+              "value": 0
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "5": {
-        "unverified": "multiple conditional branches at 1070:356c, 1070:3585, 1070:35a1, 1070:35d5, 1070:362f"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 10,
+              "value": 0
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 11,
+              "value": 2,
+              "not": true
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 4,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 4,
+                  "value": 1
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 341,
+                  "col": 4,
+                  "value": 2
+                }
+              }
+            ]
+          }
+        ]
       },
       "11": {
         "dialog_result": {
@@ -2063,7 +2912,12 @@
     },
     "30": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 1070:3ce9"
+        "sdf_eq": {
+          "row": 345,
+          "col": 12,
+          "value": 0,
+          "not": true
+        }
       },
       "11": {
         "dialog_result": {
@@ -2096,16 +2950,72 @@
         }
       },
       "23": {
-        "unverified": "multiple conditional branches at 1070:3fe4, 1070:3ff1"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 13,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "24": {
-        "unverified": "multiple conditional branches at 1070:3fe4, 1070:3ff1"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 14,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "25": {
-        "unverified": "multiple conditional branches at 1070:3fe4, 1070:3ff1"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 15,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "26": {
-        "unverified": "multiple conditional branches at 1070:3fe4, 1070:3ff1"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 16,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "31": {
@@ -2338,7 +3248,44 @@
         }
       },
       "19": {
-        "unverified": "multiple conditional branches at 1070:519e, 1070:51a8, 1070:51b5, 1070:51f6, 1070:5203, 1070:523e"
+        "or": [
+          {
+            "and": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "ter_equals": {
+                  "x": 36,
+                  "y": 59,
+                  "ter": 150,
+                  "not": true
+                }
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 3
+                }
+              },
+              {
+                "ter_equals": {
+                  "x": 36,
+                  "y": 61,
+                  "ter": 150,
+                  "not": true
+                }
+              }
+            ]
+          }
+        ]
       },
       "20": {
         "dialog_result": {
@@ -2363,7 +3310,88 @@
     },
     "38": {
       "4": {
-        "unverified": "multiple conditional branches at 1070:56b3, 1070:56be, 1070:56d8, 1070:56e5, 1070:56f2"
+        "and": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 17,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 18,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 19,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 20,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 21,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 22,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 23,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 24,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 25,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 26,
+              "value": 0,
+              "not": true
+            }
+          }
+        ]
       },
       "12": {
         "dialog_result": {
@@ -2432,7 +3460,46 @@
         }
       },
       "26": {
-        "unverified": "multiple conditional branches at 1070:59b5, 1070:59c2, 1070:59f3, 1070:5a0c, 1070:5a65, 1070:5aa1, 1070:5ab0"
+        "or": [
+          {
+            "and": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 27,
+                  "op": ">",
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 28,
+                  "value": 180
+                }
+              }
+            ]
+          },
+          {
+            "and": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 29,
+                  "op": ">=",
+                  "value": 5
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 30,
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
       },
       "27": {
         "dialog_result": {
@@ -2449,7 +3516,154 @@
         }
       },
       "2": {
-        "unverified": "multiple conditional branches at 1080:00b7, 1080:00cf, 1080:00e4, 1080:00fa, 1080:0107, 1080:013b, 1080:0148, 1080:0155, 1080:0162, 1080:0238, 1080:0245"
+        "and": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "or": [
+              {
+                "or": [
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 34,
+                      "value": 1
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 34,
+                      "value": 2
+                    }
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 34,
+                      "value": 0
+                    }
+                  },
+                  {
+                    "or": [
+                      {
+                        "and": [
+                          {
+                            "sdf_eq": {
+                              "row": 345,
+                              "col": 31,
+                              "value": 0,
+                              "not": true
+                            }
+                          },
+                          {
+                            "sdf_eq": {
+                              "row": 345,
+                              "col": 32,
+                              "value": 0
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "sdf_eq": {
+                              "row": 341,
+                              "col": 8,
+                              "value": 0,
+                              "not": true
+                            }
+                          },
+                          {
+                            "sdf_eq": {
+                              "row": 341,
+                              "col": 9,
+                              "value": 0,
+                              "not": true
+                            }
+                          },
+                          {
+                            "sdf_eq": {
+                              "row": 345,
+                              "col": 10,
+                              "value": 0,
+                              "not": true
+                            }
+                          },
+                          {
+                            "sdf_eq": {
+                              "row": 345,
+                              "col": 33,
+                              "value": 0,
+                              "not": true
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "and": [
+                  {
+                    "or": [
+                      {
+                        "sdf_eq": {
+                          "row": 345,
+                          "col": 34,
+                          "value": 3
+                        }
+                      },
+                      {
+                        "sdf_eq": {
+                          "row": 345,
+                          "col": 34,
+                          "value": 4
+                        }
+                      },
+                      {
+                        "sdf_eq": {
+                          "row": 345,
+                          "col": 34,
+                          "value": 5
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "and": [
+                      {
+                        "sdf_eq": {
+                          "row": 345,
+                          "col": 31,
+                          "value": 0,
+                          "not": true
+                        }
+                      },
+                      {
+                        "sdf_eq": {
+                          "row": 345,
+                          "col": 32,
+                          "value": 0
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "14": {
         "dialog_result": {
@@ -2558,7 +3772,10 @@
         }
       },
       "2": {
-        "unverified": "multiple conditional branches at 1080:0b44, 1080:0bac"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "46": {
@@ -2624,7 +3841,12 @@
     },
     "47": {
       "1": {
-        "unverified": "guard is a register/dialog result or complex expression at 1080:0f96"
+        "sdf_eq": {
+          "row": 345,
+          "col": 35,
+          "value": 0,
+          "not": true
+        }
       },
       "2": {
         "and": [
@@ -3020,7 +4242,22 @@
     },
     "79": {
       "1": {
-        "unverified": "multiple conditional branches at 1080:286a, 1080:288a"
+        "and": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 4,
+              "value": 6,
+              "not": true
+            }
+          }
+        ]
       },
       "4": {
         "sdf_eq": {
@@ -3122,9 +4359,6 @@
       }
     },
     "75": {
-      "1": {
-        "unverified": "multiple conditional branches at 1080:39f2, 1080:3a04, 1080:3a1b, 1080:3a31, 1080:3a5b"
-      },
       "11": {
         "dialog_result": {
           "op": ">",
@@ -3244,16 +4478,28 @@
         }
       },
       "20": {
-        "unverified": "multiple conditional branches at 1080:4011, 1080:4034, 1080:4055, 1080:40d3, 1080:40f3, 1080:4113, 1080:4133"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
-        "unverified": "multiple conditional branches at 1080:4011, 1080:4034, 1080:4055, 1080:40d3, 1080:40f3, 1080:4113, 1080:4133"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "22": {
-        "unverified": "multiple conditional branches at 1080:4011, 1080:4034, 1080:4055, 1080:40d3, 1080:40f3, 1080:4113, 1080:4133"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "23": {
-        "unverified": "multiple conditional branches at 1080:4011, 1080:4034, 1080:4055, 1080:40d3, 1080:40f3, 1080:4113, 1080:4133"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "76": {
@@ -3327,7 +4573,22 @@
         }
       },
       "11": {
-        "unverified": "multiple conditional branches at 1080:5128, 1080:5145"
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 345,
+              "col": 3,
+              "op": "<=",
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "16": {
         "dialog_result": {
@@ -3338,7 +4599,46 @@
     },
     "63": {
       "11": {
-        "unverified": "multiple conditional branches at 1080:54a8, 1080:54b7"
+        "and": [
+          {
+            "or": [
+              {
+                "sdf_cmp": {
+                  "row": 345,
+                  "col": 0,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              {
+                "and": [
+                  {
+                    "sdf_cmp": {
+                      "row": 345,
+                      "col": 0,
+                      "op": ">",
+                      "value": 19
+                    }
+                  },
+                  {
+                    "sdf_eq": {
+                      "row": 345,
+                      "col": 0,
+                      "value": 37,
+                      "not": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          }
+        ]
       },
       "12": {
         "dialog_result": {
@@ -3397,34 +4697,294 @@
         }
       },
       "20": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 17,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 17,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "21": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 18,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 18,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "22": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 19,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 19,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "23": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 20,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 20,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "24": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 21,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 21,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "25": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 22,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 22,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "26": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 23,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 23,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "27": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 24,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 24,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "28": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 25,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 25,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "29": {
-        "unverified": "multiple conditional branches at 1080:5748, 1080:5764, 1080:5775, 1080:578e"
+        "or": [
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 26,
+              "value": 0,
+              "not": true
+            }
+          },
+          {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 345,
+                  "col": 26,
+                  "value": 0
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "65": {
@@ -3500,13 +5060,49 @@
     },
     "89": {
       "1": {
-        "unverified": "multiple conditional branches at 10b0:0896, 10b0:08ad, 10b0:08b2, 10b0:08b7"
+        "and": [
+          {
+            "ter_equals": {
+              "x": 22,
+              "y": 7,
+              "ter": 10
+            }
+          },
+          {
+            "or": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 1
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 3
+                }
+              }
+            ]
+          }
+        ]
       },
       "3": {
-        "unverified": "multiple conditional branches at 10b0:099f, 10b0:09d6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "4": {
-        "unverified": "multiple conditional branches at 10b0:099f, 10b0:09d6"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
         "and": [
@@ -3525,7 +5121,23 @@
         ]
       },
       "11": {
-        "unverified": "multiple conditional branches at 10b0:0a2d, 10b0:0a3d"
+        "and": [
+          {
+            "ter_equals": {
+              "x": 14,
+              "y": 3,
+              "ter": 106
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 345,
+              "col": 36,
+              "value": 0,
+              "not": true
+            }
+          }
+        ]
       }
     },
     "90": {
@@ -4002,7 +5614,12 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
+        "sdf_eq": {
+          "row": 345,
+          "col": 37,
+          "value": 0,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -4026,7 +5643,12 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
+        "sdf_eq": {
+          "row": 345,
+          "col": 38,
+          "value": 0,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -4050,7 +5672,12 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
+        "sdf_eq": {
+          "row": 345,
+          "col": 39,
+          "value": 0,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -4074,7 +5701,12 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
+        "sdf_eq": {
+          "row": 345,
+          "col": 40,
+          "value": 0,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -4098,7 +5730,12 @@
         }
       },
       "2": {
-        "unverified": "guard is a register/dialog result or complex expression at 10b0:201d"
+        "sdf_eq": {
+          "row": 345,
+          "col": 41,
+          "value": 0,
+          "not": true
+        }
       },
       "4": {
         "sdf_eq": {
@@ -4290,22 +5927,74 @@
     },
     "128": {
       "15": {
-        "unverified": "multiple conditional branches at 10b0:31e4, 10b0:31f2"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "156": {
       "15": {
-        "unverified": "multiple conditional branches at 10b0:31e4, 10b0:31f2"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "157": {
       "15": {
-        "unverified": "multiple conditional branches at 10b0:31e4, 10b0:31f2"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "158": {
       "15": {
-        "unverified": "multiple conditional branches at 10b0:31e4, 10b0:31f2"
+        "and": [
+          {
+            "dialog_result": {
+              "op": ">",
+              "value": 1
+            }
+          },
+          {
+            "gold": {
+              "op": ">=",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "104": {
@@ -10438,6 +12127,11 @@
           "gold": -10
         }
       ]
+    }
+  },
+  "condition_notes": {
+    "28": {
+      "2": "event_word 0x5e and the second dialog select alternative paths; entry guards are retained."
     }
   }
 }
