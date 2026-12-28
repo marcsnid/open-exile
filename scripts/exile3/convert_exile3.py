@@ -163,6 +163,9 @@ DUMMY_TOWN_SLOTS = frozenset(
 # Exile monster ids are not BoE monster ids.  They are mapped by name in
 # convert(); never write a raw Exile monster id into the scenario.
 CONVERT_CREATURES = True
+# Wandering encounters are converted but disabled while the converted scenarios
+# are being play-tested; flipping this switch re-enables them.
+CONVERT_WANDERING = False
 # The Exile item table is decoded and written as a custom items.xml, so
 # preset item ids can be used directly.
 CONVERT_ITEMS = True
@@ -1104,9 +1107,10 @@ def map_feature_map(
         if 0 <= x < dim and 0 <= y < dim:
             add(x, y, marker)
 
-    for i, loc in enumerate(town.wandering_locs):
-        if loc != (0, 0):
-            add(loc[0], loc[1], f"*{i}")
+    if CONVERT_WANDERING:
+        for i, loc in enumerate(town.wandering_locs):
+            if loc != (0, 0):
+                add(loc[0], loc[1], f"*{i}")
 
     if road_cells:
         for x, y in road_cells:
@@ -1182,7 +1186,7 @@ def write_town_xml(
         )
     text += "  </flags>\n"
 
-    if CONVERT_CREATURES:
+    if CONVERT_WANDERING:
         for wandering in town.wandering:
             monsters = [m for m in wandering if m != 0 and m < 255]
             if monsters:

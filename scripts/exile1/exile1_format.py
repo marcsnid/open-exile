@@ -1,37 +1,47 @@
 #!/usr/bin/env python3
 """Readers for the Exile I EXILE.EXE, TOWN.DAT, and OUTDOOR.DAT files.
 
-The offsets below are verified against EXILE.EXE, NE code segment 13
-(Ghidra address 1060), and against the extracted data files.  The game
-assets are not checked in.
+The record sizes and map offsets are verified against EXILE.EXE NE code
+segment 13 and the extracted data files.  The game assets are not checked
+in.
 
 TOWN.DAT is 80 fixed records of 0xa16 bytes.  Code13 0xe39 multiplies the
 record index by 0xa16 and reads that many bytes.  Its 0x30 by 0x30 loop
 addresses record offset 0x90, verifying a 48 by 48 terrain map there.
-There are also 24 six-byte records at offset 0; their field names are not
-asserted.  The loader normalizes blocks at 0x9a8 (16 words), 0x9c8 (16
-bytes), and 0x9d8 (8 words).  Their coordinate and id patterns support
-the names special locations, special ids, and sign locations, but those
-semantic names are inferred rather than source-symbol verified.  Area
-rectangles, area descriptions, and start locations are not verified and
-are returned as None.  The complete raw record is retained.
+There are 24 six-byte creature records at offset 0.  Their byte offsets
+are exposed as number, attitude, x, y, mobile, and time; the semantic
+names are inferred from the coordinate ranges and the Exile II model,
+while the six-byte stride and raw values are verified.  Creature values
+are raw on-disk values; the loader's CR rewrite at creature offsets 0, 2,
+and 3 is not applied.
+
+The loader also normalizes four words at 0x9a0 and a 4 by 4 byte block at
+0x990.  These are exposed as four start locations and four raw byte
+rectangles.  Their location/rectangle semantics and rectangle corner
+order are inferred.  The loader normalizes 16 words at 0x9a8, 16 bytes at
+0x9c8, and 8 words at 0x9d8, supporting special locations[16], special
+ids[16], and sign locations[8].  The byte at 0x9e8 is exposed as an
+inferred lighting value.  Area descriptions, exit specs, the in-town
+rectangle, wall/door specials, and the remaining footer bytes are not
+decoded; the complete raw record is retained.
 
 OUTDOOR.DAT is 42 fixed records of 0x95c bytes.  Code13 0x1f00 computes
 (a * 7 + b) * 0x95c and reads 0x95c bytes.  The terrain is a 48 by 48 map
-at offset 0.  Metadata starts at 0x900.  The loader normalizes 13 words at 0x900, 13 bytes at 0x91a,
-3 words at 0x928, and 7 words at 0x932.  Coordinate and id patterns support
-interpreting these as special locations[13], special ids[13], entrance
-locations[3], and sign locations[7]; those semantic names are inferred,
-while the block offsets and counts are verified.  The bytes at 0x92e are
-present but their destination encoding is not verified.  The block at
-0x954 looks like locations, but is not named here.  Area rectangles and
-descriptions are not verified.  The flat index formula is verified; the
-world-grid axis names are not.
+at offset 0.  Metadata starts at 0x900.  The loader normalizes 13 words at
+0x900, 13 bytes at 0x91a, 3 words at 0x928, 7 words at 0x932, and 4 words
+at 0x954.  These support special locations[13], special ids[13], entrance
+locations[3], sign locations[7], and four locations at 0x954.  The last
+block is exposed as inferred start locations, not as verified exits.
+The first three bytes at 0x92e are exposed as entrance destination town
+numbers; every destination paired with a non-empty entrance location is
+in 0..79.  The fourth auxiliary byte and the 16 bytes at 0x944 remain raw.
+No distinct outdoor exit locations, area descriptions, or sector name are
+verified.  The flat index formula is verified; world-grid axis names are
+not.
 
 Code13 rewrites 0x0d to 0x0a in the location and metadata blocks listed
 above.  Parsed location and metadata fields apply that same rewrite.
-Terrain bytes are returned in their raw on-disk form.  Raw records are
-available in the record objects for independent inspection.
+Terrain bytes are returned in their raw on-disk form.
 
 EXILE.EXE uses the NE resource format.  RT_DIALOG is type 0x8005 and has
 899 resources.  A standard record starts at resource offset 0x18 with a
@@ -40,8 +50,17 @@ a NUL-terminated label, an optional NUL, and an eight-byte rectangle.
 The standard parser fully consumes 879 resources.  Twenty resources are
 not fully consumed by this grammar and are marked incomplete rather than
 being silently misparsed; their trailing bytes are retained.  No N_M
-labels were found in the shipped data, but
-they are recognized for compatibility with the Exile II reader.
+labels were found in the shipped data, but they are recognized for
+compatibility with the Exile II reader.
+
+RT_STRING uses the Windows LoadString layout.  Code segment 9 verifies
+town sign ids 0x3ea + town * 0x190 + slot and outdoor sign ids
+2 + sector * 10 + slot.  Town names use 0x3e9 + town * 0x190.  The
+sequential pool at 0x4a200 contains 125 terrain names followed by 119
+monster names; the last monster, id 118, is Chasm drake, matching town 70.
+A 40-record item table at 0x32a00 is readable with 0x4f-byte records and
+30-byte short/full names at offsets 0x0a and 0x28.  It is only a partial
+item table; later item data and the terrain picture table remain unknown.
 
 Only the Python standard library is used.
 """
@@ -77,6 +96,14 @@ def normalize_cr(raw: bytes) -> bytes:
 
 def _locations(data: bytes, offset: int, count: int) -> list[tuple[int, int]]:
     return [(data[offset + i * 2], data[offset + i * 2 + 1]) for i in range(count)]
+
+
+def _byte_rects(data: bytes, offset: int, count: int) -> list[tuple[int, int, int, int]]:
+    """Read raw four-byte rectangles without assigning corner semantics."""
+    return [
+        tuple(data[offset + i * 4 : offset + i * 4 + 4])
+        for i in range(count)
+    ]
 
 
 def _map(data: bytes, offset: int, dim: int) -> list[list[int]]:
@@ -174,6 +201,75 @@ def read_ne_string_resources(exe_data: bytes) -> dict[int, str]:
 
 
 # ---------------------------------------------------------------------------
+# EXE string and item tables
+# ---------------------------------------------------------------------------
+
+
+EXE_STRING_POOL_OFFSET = 0x4A200
+TERRAIN_NAME_COUNT = 125
+MONSTER_NAME_OFFSET = 0x4A597
+MONSTER_NAME_COUNT = 119
+ITEM_NAME_TABLE_OFFSET = 0x32A00
+ITEM_NAME_TABLE_COUNT = 40
+ITEM_NAME_RECORD_SIZE = 0x4F
+ITEM_SHORT_NAME_OFFSET = 0x0A
+ITEM_FULL_NAME_OFFSET = 0x28
+ITEM_NAME_WIDTH = 30
+
+
+def read_exe_string_pool(exe_data: bytes, offset: int, count: int) -> list[str]:
+    """Read exactly count NUL-terminated Latin-1 strings, including empty ones."""
+    _require_min_size(exe_data, offset + 1, "EXILE.EXE string pool")
+    strings = []
+    for index in range(count):
+        end = exe_data.find(b"\0", offset)
+        if end < 0:
+            raise ValueError(f"EXILE.EXE string pool string {index} is not NUL-terminated")
+        strings.append(exe_data[offset:end].decode("latin-1"))
+        offset = end + 1
+    return strings
+
+
+def read_terrain_names(exe_data: bytes) -> list[str]:
+    """Read terrain names 0..124 from the verified sequential pool."""
+    return read_exe_string_pool(exe_data, EXE_STRING_POOL_OFFSET, TERRAIN_NAME_COUNT)
+
+
+def read_monster_names(exe_data: bytes) -> list[str]:
+    """Read monster names 0..118, including the empty placeholder entries."""
+    return read_exe_string_pool(exe_data, MONSTER_NAME_OFFSET, MONSTER_NAME_COUNT)
+
+
+@dataclass(frozen=True)
+class ItemName:
+    short_name: str
+    full_name: str
+
+
+def read_item_name_table(exe_data: bytes) -> list[ItemName]:
+    """Read the verified 40-record partial item table, not later item data."""
+    table_size = ITEM_NAME_TABLE_COUNT * ITEM_NAME_RECORD_SIZE
+    _require_min_size(
+        exe_data,
+        ITEM_NAME_TABLE_OFFSET + table_size,
+        "EXILE.EXE item name table",
+    )
+    result = []
+    for index in range(ITEM_NAME_TABLE_COUNT):
+        record = exe_data[
+            ITEM_NAME_TABLE_OFFSET + index * ITEM_NAME_RECORD_SIZE :
+            ITEM_NAME_TABLE_OFFSET + (index + 1) * ITEM_NAME_RECORD_SIZE
+        ]
+        result.append(
+            ItemName(
+                short_name=c_string(record[ITEM_SHORT_NAME_OFFSET : ITEM_SHORT_NAME_OFFSET + ITEM_NAME_WIDTH]),
+                full_name=c_string(record[ITEM_FULL_NAME_OFFSET : ITEM_FULL_NAME_OFFSET + ITEM_NAME_WIDTH]),
+            )
+        )
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Dialog resources
 # ---------------------------------------------------------------------------
 
@@ -262,16 +358,34 @@ TOWN_CREATURE_OFFSET = 0x000
 TOWN_CREATURE_COUNT = 24
 TOWN_CREATURE_RECORD_SIZE = 6
 TOWN_TERRAIN_OFFSET = 0x090
+TOWN_AREA_RECTS_OFFSET = 0x990
+TOWN_AREA_RECT_COUNT = 4
+TOWN_AREA_RECT_SIZE = 4
+TOWN_START_LOCS_OFFSET = 0x9A0
+TOWN_START_LOC_COUNT = 4
 TOWN_SPECIAL_LOCS_OFFSET = 0x9A8
 TOWN_SPECIAL_IDS_OFFSET = 0x9C8
 TOWN_SIGN_LOCS_OFFSET = 0x9D8
 TOWN_SPECIAL_COUNT = 16
 TOWN_SIGN_COUNT = 8
+TOWN_LIGHTING_OFFSET = 0x9E8
+
+
+@dataclass(frozen=True)
+class TownCreature:
+    """Raw six-byte creature fields; semantic names are inferred."""
+
+    number: int
+    attitude: int
+    x: int
+    y: int
+    mobile: int
+    time: int
 
 
 @dataclass
 class TownRecord:
-    """A verified town record; unverified fields are explicitly None."""
+    """A town record; undecoded fields are explicitly None."""
 
     index: int
     dim: int
@@ -284,6 +398,11 @@ class TownRecord:
     area_rects: list[tuple[int, int, int, int]] | None = None
     area_desc: list[str] | None = None
     start_locs: list[tuple[int, int]] | None = None
+    creatures: list[TownCreature] = field(default_factory=list)
+    lighting_type: int | None = None
+    footer: bytes = field(default=b"", repr=False)
+    exit_specs: list[int] | None = None
+    in_town_rect: tuple[int, int, int, int] | None = None
 
 
 def read_town(town_data: bytes, index: int) -> TownRecord:
@@ -300,6 +419,21 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
             TOWN_CREATURE_OFFSET + (i + 1) * TOWN_CREATURE_RECORD_SIZE]
         for i in range(TOWN_CREATURE_COUNT)
     ]
+    creature_values = [
+        TownCreature(
+            number=creature[0],
+            attitude=creature[1],
+            x=creature[2],
+            y=creature[3],
+            mobile=creature[4],
+            time=creature[5],
+        )
+        for creature in creatures
+    ]
+    area_rects = _byte_rects(raw, TOWN_AREA_RECTS_OFFSET, TOWN_AREA_RECT_COUNT)
+    start_raw = normalize_cr(
+        raw[TOWN_START_LOCS_OFFSET : TOWN_START_LOCS_OFFSET + TOWN_START_LOC_COUNT * 2]
+    )
     special_raw = normalize_cr(raw[TOWN_SPECIAL_LOCS_OFFSET : TOWN_SPECIAL_LOCS_OFFSET + TOWN_SPECIAL_COUNT * 2])
     ids_raw = normalize_cr(raw[TOWN_SPECIAL_IDS_OFFSET : TOWN_SPECIAL_IDS_OFFSET + TOWN_SPECIAL_COUNT])
     signs_raw = normalize_cr(raw[TOWN_SIGN_LOCS_OFFSET : TOWN_SIGN_LOCS_OFFSET + TOWN_SIGN_COUNT * 2])
@@ -308,10 +442,15 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         dim=TOWN_DIM,
         terrain=_map(terrain_raw, 0, TOWN_DIM),
         creature_records=creatures,
+        creatures=creature_values,
         special_locs=_locations(special_raw, 0, TOWN_SPECIAL_COUNT),
         special_ids=list(ids_raw),
         sign_locs=_locations(signs_raw, 0, TOWN_SIGN_COUNT),
+        area_rects=area_rects,
+        start_locs=_locations(start_raw, 0, TOWN_START_LOC_COUNT),
+        lighting_type=raw[TOWN_LIGHTING_OFFSET],
         raw=raw,
+        footer=raw[TOWN_LIGHTING_OFFSET:],
     )
 
 
@@ -336,9 +475,19 @@ OUTDOOR_ENTRANCE_LOCS_OFFSET = 0x928
 OUTDOOR_ENTRANCE_AUX_OFFSET = 0x92E
 OUTDOOR_SIGN_LOCS_OFFSET = 0x932
 OUTDOOR_OBJECT_OFFSET = 0x944
+OUTDOOR_START_LOCS_OFFSET = 0x954
 OUTDOOR_SPECIAL_COUNT = 13
 OUTDOOR_ENTRANCE_COUNT = 3
 OUTDOOR_SIGN_COUNT = 7
+OUTDOOR_START_LOC_COUNT = 4
+
+TOWN_STRING_NAME_BASE = 0x3E9
+TOWN_STRING_SIGN_BASE = 0x3EA
+TOWN_STRING_STRIDE = 0x190
+TOWN_SIGN_TEXT_COUNT = 8
+OUTDOOR_STRING_SIGN_BASE = 2
+OUTDOOR_STRING_STRIDE = 10
+OUTDOOR_SIGN_TEXT_COUNT = 7
 
 
 @dataclass
@@ -359,6 +508,8 @@ class OutdoorRecord:
     area_rects: list[tuple[int, int, int, int]] | None = None
     area_desc: list[str] | None = None
     start_locs: list[tuple[int, int]] | None = None
+    exit_locs: list[tuple[int, int]] | None = None
+    name: str | None = None
 
 
 def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
@@ -385,6 +536,7 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
     entrance_aux = normalize_cr(raw[OUTDOOR_ENTRANCE_AUX_OFFSET : OUTDOOR_ENTRANCE_AUX_OFFSET + 3])
     entrance_aux += raw[OUTDOOR_ENTRANCE_AUX_OFFSET + 3 : OUTDOOR_ENTRANCE_AUX_OFFSET + 4]
     object_data = normalize_cr(raw[OUTDOOR_OBJECT_OFFSET : OUTDOOR_OBJECT_OFFSET + 16])
+    start_raw = normalize_cr(raw[OUTDOOR_START_LOCS_OFFSET : OUTDOOR_START_LOCS_OFFSET + OUTDOOR_START_LOC_COUNT * 2])
     return OutdoorRecord(
         index=index,
         dim=OUTDOOR_DIM,
@@ -396,12 +548,64 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
         entrance_aux=entrance_aux,
         object_data=object_data,
         raw=raw,
+        town_entrance_dests=list(entrance_aux[:OUTDOOR_ENTRANCE_COUNT]),
+        start_locs=_locations(start_raw, 0, OUTDOOR_START_LOC_COUNT),
     )
 
 
 def read_all_outdoors(outdoor_data: bytes) -> list[OutdoorRecord]:
     _require_min_size(outdoor_data, OUTDOOR_DAT_SIZE, "OUTDOOR.DAT")
     return [read_outdoor(outdoor_data, i) for i in range(OUTDOOR_RECORD_COUNT)]
+
+
+@dataclass(frozen=True)
+class TownText:
+    index: int
+    name: str
+    signs: list[str]
+
+
+@dataclass(frozen=True)
+class OutdoorText:
+    index: int
+    signs: list[str]
+    # No non-empty sector name was verified in the shipped EXE.
+    name: str | None = None
+
+
+def read_town_texts(exe_data: bytes) -> list[TownText]:
+    """Read town names and eight sign texts using the code-verified ids."""
+    strings = read_ne_string_resources(exe_data)
+    result = []
+    for index in range(TOWN_RECORD_COUNT):
+        name_id = TOWN_STRING_NAME_BASE + TOWN_STRING_STRIDE * index
+        sign_id = TOWN_STRING_SIGN_BASE + TOWN_STRING_STRIDE * index
+        result.append(
+            TownText(
+                index=index,
+                name=strings.get(name_id, ""),
+                signs=[strings.get(sign_id + slot, "") for slot in range(TOWN_SIGN_TEXT_COUNT)],
+            )
+        )
+    return result
+
+
+def read_outdoor_texts(exe_data: bytes) -> list[OutdoorText]:
+    """Read seven sign texts per sector; sector names remain unverified."""
+    strings = read_ne_string_resources(exe_data)
+    return [
+        OutdoorText(
+            index=index,
+            signs=[
+                strings.get(
+                    OUTDOOR_STRING_SIGN_BASE + OUTDOOR_STRING_STRIDE * index + slot,
+                    "",
+                )
+                for slot in range(OUTDOOR_SIGN_TEXT_COUNT)
+            ],
+        )
+        for index in range(OUTDOOR_RECORD_COUNT)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -427,6 +631,11 @@ def main(argv: list[str] | None = None) -> int:
         towns = read_all_towns(town_data)
         outdoors = read_all_outdoors(outdoor_data)
         nodes = read_exe_special_nodes(exe_data)
+        town_texts = read_town_texts(exe_data)
+        outdoor_texts = read_outdoor_texts(exe_data)
+        terrain_names = read_terrain_names(exe_data)
+        monster_names = read_monster_names(exe_data)
+        item_names = read_item_name_table(exe_data)
     except (OSError, ValueError, struct.error) as exc:
         print(f"exile1_format: error: {exc}", file=sys.stderr)
         return 1
@@ -437,14 +646,34 @@ def main(argv: list[str] | None = None) -> int:
     print(f"OUTDOOR.DAT: {len(outdoors)} records, size 0x{OUTDOOR_RECORD_SIZE:x}, dim {OUTDOOR_DIM}")
     town = towns[0]
     print(
-        f"town 0: creatures {len(town.creature_records)}, specials {len(town.special_locs)}, "
-        f"signs {len(town.sign_locs)}, first special {town.special_locs[0]}, first sign {town.sign_locs[0]}"
+        f"town 0: creatures {len(town.creatures)}, area rects {len(town.area_rects)}, "
+        f"start locs {len(town.start_locs)}, lighting {town.lighting_type}, "
+        f"specials {len(town.special_locs)}, signs {len(town.sign_locs)}, "
+        f"first creature {town.creatures[0]}, first area rect {town.area_rects[0]}"
     )
     outdoor = outdoors[0]
     print(
         f"outdoor 0: specials {len(outdoor.special_locs)}, entrances {len(outdoor.town_entrance_locs)}, "
+        f"destinations {outdoor.town_entrance_dests}, start locs {len(outdoor.start_locs)}, "
         f"signs {len(outdoor.sign_locs)}, first entrance {outdoor.town_entrance_locs[0]}"
     )
+    print(
+        f"RT_STRING texts: town {len(town_texts)} names/{TOWN_SIGN_TEXT_COUNT} signs each, "
+        f"outdoor {len(outdoor_texts)} sectors/{OUTDOOR_SIGN_TEXT_COUNT} signs each"
+    )
+    print(
+        f"town text 0: {town_texts[0].name.strip()!r}; first sign {town_texts[0].signs[0]!r}; "
+        f"outdoor text 5: first sign {outdoor_texts[5].signs[0]!r}; sector name {outdoor_texts[5].name!r}"
+    )
+    print(
+        f"terrain names: {len(terrain_names)}; first {terrain_names[0]!r}; "
+        f"monster names: {len(monster_names)}; first two {monster_names[:2]!r}; last {monster_names[-1]!r}"
+    )
+    print(
+        f"item table: {len(item_names)} records (partial); record 8 "
+        f"{item_names[8].short_name!r}/{item_names[8].full_name!r}"
+    )
+    print("terrain picture table: unknown; area descriptions and outdoor exit locations: unknown")
     return 0
 
 

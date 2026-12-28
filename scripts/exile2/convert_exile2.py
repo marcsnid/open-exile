@@ -58,6 +58,10 @@ ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
 FIRST_SCENARIO_SPECIAL_ID = 73
 
+# Wandering encounters are converted but disabled while the converted scenarios
+# are being play-tested; flipping this switch re-enables them.
+CONVERT_WANDERING = False
+
 TOWN_EVENT_DATA = json.loads(
     Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
 )
@@ -725,6 +729,11 @@ def write_town_map(
     for marker, (x, y) in zip(("v", "<", "^", ">"), town.start_locs):
         add(x, y, marker)
 
+    if CONVERT_WANDERING:
+        for i, loc in enumerate(town.wandering_locs):
+            if loc != (0, 0):
+                add(loc[0], loc[1], f"*{i}")
+
     for x, y in road_cells:
         features.setdefault((x, y), []).append("&25")
 
@@ -791,6 +800,15 @@ def write_town_xml(
     # The engine requires a flags element even when no flags are converted.
     text += "  <flags>\n"
     text += "  </flags>\n"
+
+    if CONVERT_WANDERING:
+        for wandering in town.wandering_lists:
+            monsters = [m for m in wandering if 0 < m < len(monster_map)]
+            if monsters:
+                text += "  <wandering>\n"
+                for monster in monsters:
+                    text += f"    <monster>{monster_map[monster]}</monster>\n"
+                text += "  </wandering>\n"
 
     for i, desc in enumerate(town.area_desc):
         if not desc or i >= len(town.area_rects):
