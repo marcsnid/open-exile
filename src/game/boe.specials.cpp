@@ -22,6 +22,7 @@
 #include "boe.graphics.hpp"
 #include "boe.fileio.hpp"
 #include "boe.specials.hpp"
+#include "boe.town_move_special.hpp"
 #include "boe.newgraph.hpp"
 #include "boe.dlgutil.hpp"
 #include "mathutil.hpp"
@@ -241,17 +242,9 @@ bool check_special_terrain(location where_check,eSpecCtx mode,cPlayer& which_pc,
 		for(short i = 0; town_num == univ.party.town_num && i < univ.town->special_locs.size(); i++)
 			if(where_check == univ.town->special_locs[i]) {
 				spec_num = univ.town->special_locs[i].spec;
-				bool runSpecial = false;
-				if(!is_blocked(where_check)) runSpecial = true;
-				if(ter_special == eTerSpec::CHANGE_WHEN_STEP_ON) runSpecial = true;
-				if(ter_special == eTerSpec::CALL_SPECIAL) runSpecial = true;
-				// Prevent Action 'allow even if blocked/force allow' case:
 				cSpecial& spec = univ.town->specials[spec_num];
-				if(spec.type == eSpecType::CANT_ENTER && spec.ex2a > 0){
-					runSpecial = true;
-				}
-				if(!univ.scenario.is_legacy && univ.party.in_boat >= 0 && univ.scenario.ter_types[ter].boat_over)
-					runSpecial = true;
+				bool runSpecial = should_run_town_move_special(is_blocked(where_check), univ.scenario.is_legacy,
+					ter_special, spec, univ.party.in_boat >= 0, univ.scenario.ter_types[ter].boat_over);
 				if(runSpecial) {
 					give_help(54,0);
 					run_special(mode, eSpecCtxType::TOWN, spec_num, where_check, &s1, &s2);
