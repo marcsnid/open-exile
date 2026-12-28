@@ -7,6 +7,7 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
     {"sdf_compare": {"a": {"row": R, "col": C}, "b": {"row": R, "col": C}, "op": "<"}}
     {"dialog_result": {"op": "==", "value": N}}
+    {"item_give_result": {"op": "=="|"!=", "value": 0|1}}
     {"event_word": {"index": N, "op": "==", "value": N}}
     {"event_word_sum": {"indices": [N, ...], "op": "<", "value": N}}
     {"pc_select": {"op": "<"|"!=", "value": 6}}
@@ -352,6 +353,27 @@ def _lower_condition(
                 )
             ]
         raise ValueError(f"unsupported dialog result comparison: {op}")
+
+    if "item_give_result" in cond:
+        fields = cond["item_give_result"]
+        op = fields["op"]
+        value = fields["value"]
+        if op not in ("==", "!=") or value not in (0, 1):
+            raise ValueError(f"unsupported item give result comparison: {op} {value}")
+        # The native test is boolean, so value 0 or != reverses its direction.
+        native_match = value == 1
+        if op == "!=":
+            native_match = not native_match
+        match_target = true_id if native_match else false_id
+        no_match_target = false_id if native_match else true_id
+        return [
+            serialize_special_node(
+                "if-free-slot",
+                node_id,
+                ex1=(0, match_target, -1),
+                jump=no_match_target,
+            )
+        ]
 
     if "pc_select" in cond:
         fields = cond["pc_select"]

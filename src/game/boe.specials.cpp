@@ -3492,6 +3492,14 @@ void ifthen_spec(const runtime_state& ctx) {
 			if((is_town() || is_combat()) && univ.town.is_spot(spec.ex1a, spec.ex1b))
 				ctx.next_spec = spec.ex2b;
 			break;
+		case eSpecType::IF_HAVE_FREE_SLOT:
+			for(cPlayer& pc : univ.party)
+				if(pc.main_status == eMainStatus::ALIVE)
+					if(pc.has_space()) {
+						ctx.next_spec = spec.ex1b;
+						break;
+					}
+			break;
 		case eSpecType::IF_FIELDS:
 			if(is_out()) break;
 			if(!isValidField(spec.m1, false)) {

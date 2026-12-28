@@ -1687,7 +1687,7 @@ def _supported_event_condition(condition: dict) -> bool:
         return False
     key = next(iter(condition))
     if key in (
-        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time",
+        "sdf_eq", "sdf_cmp", "dialog_result", "item_give_result", "event_word", "time",
         "skill", "food", "gold", "have_item", "text_response", "ter_type",
         "ter_equals",
     ):
