@@ -113,14 +113,24 @@ def write_scenario_strings(path: Path, strings: list[str]) -> None:
     if not strings:
         return
     text = path.read_text(encoding="utf-8")
-    insert_at = text.find("  <specials>\n")
+    insert_at = text.rfind("</game>")
     if insert_at < 0:
-        insert_at = text.rfind("</")
+        raise ValueError(f"{path}: scenario XML has no <game> element")
+    close_line_start = text.rfind("\n", 0, insert_at) + 1
+    previous_line_end = close_line_start - 1
+    previous_line_start = text.rfind("\n", 0, previous_line_end) + 1
+    previous_line = text[previous_line_start:previous_line_end]
+    child_indent = previous_line[
+        : len(previous_line) - len(previous_line.lstrip(" \t"))
+    ]
     entries = "".join(
-        f'  <string id="{i}">{html.escape(value, quote=False)}</string>\n'
+        f'{child_indent}<string id="{i}">{html.escape(value, quote=False)}</string>\n'
         for i, value in enumerate(strings)
     )
-    path.write_text(text[:insert_at] + entries + text[insert_at:], encoding="utf-8")
+    path.write_text(
+        text[:close_line_start] + entries + text[close_line_start:],
+        encoding="utf-8",
+    )
 
 
 def _condition_id_allocator(

@@ -115,9 +115,11 @@ ctest --preset default
 
 The game, editors, and test executables are written under `build/cmake/bin`.
 
-Run the replay suite and the SDL3 smoke test from the repository root:
+Run the converted-scenario load check, replay suite, and SDL3 smoke test from
+the repository root. Run the converted-scenario check after any converter change:
 
 ```sh
+./test/converted_load.sh
 ./test/replays.sh 0
 ./build/cmake/bin/boe_sdl3_smoke --auto
 ```
