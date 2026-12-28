@@ -5,6 +5,7 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
 
     {"sdf_eq": {"row": R, "col": C, "value": N, "not": bool}}
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
+    {"sdf_compare": {"a": {"row": R, "col": C}, "b": {"row": R, "col": C}, "op": "<"}}
     {"dialog_result": {"op": "==", "value": N}}
     {"event_word": {"index": N, "op": "==", "value": N}}
     {"event_word_sum": {"indices": [N, ...], "op": "<", "value": N}}
@@ -252,8 +253,27 @@ def _lower_condition(
             )
         ]
 
+    if "sdf_compare" in cond:
+        fields = cond["sdf_compare"]
+        if fields["op"] != "<":
+            raise ValueError(f"unsupported SDF cell comparison: {fields['op']}")
+        a = (fields["a"]["row"], fields["a"]["col"])
+        b = (fields["b"]["row"], fields["b"]["col"])
+        # IF_SDF_COMPARE tests ex1 < sd.  Put a in ex1 and b in sd so
+        # the native test is a < b.  jumpto is the false branch.
+        return [
+            serialize_special_node(
+                "if-sdf-compare",
+                node_id,
+                ex1=(a[0], a[1], -1),
+                ex2=(-1, true_id, -1),
+                jump=false_id,
+                sdf=b,
+            )
+        ]
+
     if "sdf_cmp" in cond:
-        # IF_SDF_COMPARE compares two SDF cells, not a cell and a number.
+        # sdf_cmp compares one SDF cell with a constant.
         fields = cond["sdf_cmp"]
         op = fields["op"]
         value = fields["value"]
@@ -643,7 +663,9 @@ def lower_condition(
 
     Event word index N maps to SDF row 342, column N. Equality and
     inequality use the sdf_eq lowering; relational operators use sdf_cmp.
-    Event-word sums use copy-sdf and sdf-add through row 339, column 0.
+    sdf_compare lowers two cells with if-sdf-compare; its native test is
+    ex1 < sd, so a is placed in ex1 and b in sd. Event-word sums use
+    copy-sdf and sdf-add through row 339, column 0.
     PC selection uses the select-pc cancellation branch, and selected-PC
     statistics use if-statistic mode -1 after that selection.
 

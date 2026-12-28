@@ -62,16 +62,19 @@
             "not": true
           },
           {
-            "town_word_cmp": {
-              "base": "1138:9282",
-              "index_address": "1140:0000",
-              "other_address": "1140:0ca6",
+            "sdf_compare": {
+              "a": {
+                "row": 346,
+                "col": 0
+              },
+              "b": {
+                "row": 346,
+                "col": 1
+              },
               "op": "<"
             }
           }
-        ],
-        "unverified": "1070:04ac, 1070:04bb and 1070:04d8 | dynamic party-word comparison has no condition key",
-        "note": "Needs an engine opcode for dynamic party-word comparison."
+        ]
       },
       "11": {
         "sdf_eq": {
@@ -773,8 +776,7 @@
               "value": 1
             }
           }
-        ],
-        "note": "Needs an engine opcode for the party item-give result."
+        ]
       },
       "3": {
         "sdf_eq": {
@@ -8148,15 +8150,29 @@
     "ter_type": "{\"ter_type\": {\"x\": N, \"y\": N, \"mask\": 64, \"want\": 1}}; mask 64 is lowered to if-spot; other masks remain unsupported.",
     "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; lowered to if-response.",
     "state_byte_map": "Top-level raw-state map: each address has row, col, width, and writer. The writer names the recovered write site; engine_side marks writes outside town handlers.",
-    "state_byte_map_note": "Rows 343+ are reserved for raw 1140/1158 state. Conditions use sdf_eq/sdf_cmp against the mapped cells; 1158:67e6 is a word, and the other mapped addresses are bytes.",
-    "raw_byte": "{\"raw_byte\": {\"address\": \"1140:xxxx\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; mapped raw bytes are rewritten to sdf_eq/sdf_cmp through state_byte_map. Unmapped raw bytes remain unsupported.",
-    "town_word_cmp": "{\"town_word_cmp\": {\"base\": \"1138:9282\", \"index_address\": \"1140:0000\", \"other_address\": \"1140:0ca6\", \"op\": \"<\"|\">\"|\"<=\"|\">=\"|\"==\"|\"!=\"}}; compares the word at base + 2 * the word at index_address with other_address. Converter support missing.",
-    "item_give_result": "{\"item_give_result\": {\"helper\": \"1078:011d\", \"op\": \"==\"|\"!=\", \"value\": N}}; result of the party item-give helper. Converter support missing.",
+    "state_byte_map_note": "Rows 343+ are reserved for raw 1138/1140/1158 state. Conditions use sdf_eq/sdf_cmp/sdf_compare against the mapped cells; width 2 entries are words. Row 346 holds the town kill count and town kill threshold.",
+    "raw_byte": "{\"raw_byte\": {\"address\": \"1140:xxxx\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; mapped raw bytes are rewritten to sdf_eq/sdf_cmp/sdf_compare through state_byte_map. Unmapped raw bytes remain unsupported.",
+    "sdf_compare": "{\"sdf_compare\": {\"a\": {\"row\": R, \"col\": C}, \"b\": {\"row\": R, \"col\": C}, \"op\": \"<\"}}; compares two SDF cells and lowers to if-sdf-compare with a in ex1 and b in sd. The town kill-count array has 130 word slots, but its reset loop clears only the first 120.",
+    "item_give_result": "{\"item_give_result\": {\"helper\": \"1078:011d\", \"op\": \"==\"|\"!=\", \"value\": N}}; documented only. The helper gives the 0x4f-byte Blessed Kris/Curved Knife template to the first living PC with a free slot and returns 1 on success, 0 otherwise. BoE needs a post-give-result query or an if-have-item-class-is-full style opcode.",
     "pc_select": "{\"pc_select\": {\"helper\": \"1078:20a0\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected PC index returned by FUN_1078_20a0; 6 is cancel. Valid-PC tests against 6 are lowered to select-pc with a cancellation branch.",
     "pc_stat": "{\"pc_stat\": {\"pc\": \"selected\", \"stat\": \"item_lore\"|\"strength\"|\"cur_xp\", \"offset\": \"0x94e2\"|\"0x94c8\"|\"0x950c\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; selected-PC statistic, lowered to BoE if-statistic with check mode -1 after pc_select. Offsets are relative to the 1138 PC record.",
     "event_word_sum": "{\"event_word_sum\": {\"indices\": [N, ...], \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\"|\"value\": N}}; sum of entries in the existing 1138:000c event-word bank, lowered with copy-sdf and sdf-add through scratch SDF row 339, column 0."
   },
   "state_byte_map": {
+    "1138:9286": {
+      "row": 346,
+      "col": 0,
+      "width": 2,
+      "writer": "1030:4f9b (engine kill-counter increment); 1040:0791 (engine reset)",
+      "engine_side": true
+    },
+    "1140:0ca6": {
+      "row": 346,
+      "col": 1,
+      "width": 2,
+      "writer": "10a8:1172 (town loader byte swap); 10a8:1408 (TOWN.DAT read)",
+      "engine_side": true
+    },
     "1140:44d7": {
       "row": 343,
       "col": 0,
