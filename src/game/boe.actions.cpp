@@ -689,7 +689,10 @@ void handle_look(location destination, bool right_button, eKeyMod mods, bool& ne
 			if(adjacent(univ.party.town_loc,destination))
 				if(adj_town_look(destination))
 					need_redraw = true;
-		// TODO: This would be the place to call OUT_LOOK special
+		if(overall_mode == MODE_LOOK_OUTDOORS) {
+			location local_dest = global_to_local(destination);
+			run_outdoor_look_special(local_dest,univ.party.loc_in_sec,univ.out->special_locs);
+		}
 		// TODO: Do we really need an is_sign function?
 		if(is_sign(ter_looked_at)) {
 			print_buf();

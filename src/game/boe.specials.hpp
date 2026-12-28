@@ -1,4 +1,5 @@
 
+#include <vector>
 #include "universe/creature.hpp"
 
 bool handle_wandering_specials(short mode);
@@ -24,5 +25,15 @@ void push_things();
 bool queue_special(eSpecCtx mode, eSpecCtxType which_type, spec_num_t spec, location spec_loc);
 void run_special(eSpecCtx which_mode, eSpecCtxType which_type, spec_num_t start_spec, location spec_loc, short* a = nullptr, short* b = nullptr, bool* redraw = nullptr);
 void run_special(pending_special_type spec, short* a, short* b, bool* redraw);
+
+bool adjacent(location p1,location p2);
+inline void run_outdoor_look_special(location local_dest, location party_loc, const std::vector<spec_loc_t>& special_locs) {
+	if(!adjacent(local_dest,party_loc))
+		return;
+	short s1 = 0,s2 = 0;
+	for(int k = 0; k < special_locs.size(); k++)
+		if(local_dest == special_locs[k])
+			run_special(eSpecCtx::OUT_LOOK, eSpecCtxType::OUTDOOR, special_locs[k].spec, local_dest, &s1, &s2);
+}
 
 void set_campaign_flag(short sdf_a, short sdf_b, short cpf_a, short cpf_b, short str, bool get_send);
