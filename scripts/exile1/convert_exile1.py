@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import copy
 import html
+import json
 import shutil
 import sys
 from dataclasses import dataclass
@@ -50,6 +51,45 @@ CONVERT_ITEMS = True
 # Wandering groups are read when the reader exposes them, but are disabled
 # until their Exile I event semantics are converted.
 CONVERT_WANDERING = False
+
+TOWN_EVENT_DATA = json.loads(
+    Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
+)
+TOWN_EVENTS = TOWN_EVENT_DATA["events"]
+TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
+TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
+
+# Exile I's extracted state and write rows start at 324.  Keep the one-shot
+# markers below that range, using the same sequential allocator as Exile II.
+ENCOUNTER_SDF_ROW = 310
+ENCOUNTER_SDF_COLUMNS = 50
+ENCOUNTER_SDF_SLOT = 0
+
+
+def _event_table_sdf_rows() -> set[int]:
+    rows: set[int] = set()
+
+    def visit(value) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key == "row" and isinstance(item, int):
+                    rows.add(item)
+                visit(item)
+        elif isinstance(value, list):
+            for item in value:
+                visit(item)
+
+    for table in (
+        TOWN_EVENT_CONDITIONS,
+        TOWN_EVENT_WRITES,
+        TOWN_EVENT_DATA.get("state_byte_map", {}),
+    ):
+        visit(table)
+    return rows
+
+
+EVENT_TABLE_SDF_ROWS = _event_table_sdf_rows()
+RESERVED_SDF_ROWS = {304, 305, 339, 341, 342, 343}
 
 LIGHT_NAMES = ("lit", "dark", "drains", "none")
 ATTITUDE_NAMES = ("docile", "hostile-a", "friendly", "hostile-b")
@@ -244,21 +284,48 @@ def special_node_xml(
     opcode: str,
     msg: tuple[int, int, int] = (-1, -1, -1),
     jump: int = -1,
+    sdf: tuple[int, int] = (-1, -1),
+    ex1: tuple[int, int, int] = (-1, -1, -1),
+    ex2: tuple[int, int, int] = (-1, -1, -1),
 ) -> str:
     attrs = {
         "id": str(node_id),
         "type": opcode,
-        "sdf": "-1,-1",
+        "sdf": f"{sdf[0]},{sdf[1]}",
         "msg": f"{msg[0]},{msg[1]},{msg[2]}",
         "pic": "0,4",
-        "ex1": "-1,-1,-1",
-        "ex2": "-1,-1,-1",
+        "ex1": f"{ex1[0]},{ex1[1]},{ex1[2]}",
+        "ex2": f"{ex2[0]},{ex2[1]},{ex2[2]}",
         "goto": str(jump),
     }
     return "    <node " + " ".join(
         f'{key}="{html.escape(value, quote=True)}"'
         for key, value in attrs.items()
     ) + " />\n"
+
+
+def common_node_xml(text: str) -> str:
+    """Convert a node serialized by convert_common to scenario XML."""
+    lines = text.splitlines()
+    opcode, node_id = lines[0][1:].split(" = ")
+    attrs = {"id": node_id, "type": opcode}
+    for line in lines[1:]:
+        key, value = line.strip().split(" ", 1)
+        attrs[key] = value
+    return "    <node " + " ".join(
+        f'{key}="{html.escape(value, quote=True)}"'
+        for key, value in attrs.items()
+    ) + " />\n"
+
+
+def common_nodes_xml(parts: list[str], last_jump: int | None = None) -> list[str]:
+    if last_jump is not None and parts:
+        lines = parts[-1].splitlines()
+        for i, line in enumerate(lines):
+            if line.strip().startswith("goto "):
+                lines[i] = f"\tgoto {last_jump}"
+        parts[-1] = "\n".join(lines) + "\n"
+    return [common_node_xml(part) for part in parts]
 
 
 def insert_specials(path: Path, nodes: list[str]) -> None:
@@ -332,15 +399,149 @@ def valid_loc(loc: tuple[int, int], dim: int) -> bool:
     return 0 <= loc[0] < dim and 0 <= loc[1] < dim
 
 
+def placed_special_ids(record, dim: int) -> set[int]:
+    return {
+        sid
+        for loc, sid in zip(record.special_locs, record.special_ids)
+        if sid > 0 and loc != (0, 0) and valid_loc(loc, dim)
+    }
+
+
 def used_special_ids(record, dim: int) -> set[int]:
-    used: set[int] = set()
-    for loc, sid in zip(record.special_locs, record.special_ids):
-        if valid_loc(loc, dim) and loc != (0, 0) and sid > 0:
-            used.add(sid)
+    used = placed_special_ids(record, dim)
     for sid in getattr(record, "exit_specs", None) or []:
         if sid > 0:
             used.add(sid)
     return used
+
+
+def _allocate_encounter_sdf() -> tuple[int, int]:
+    global ENCOUNTER_SDF_SLOT
+    while True:
+        slot = ENCOUNTER_SDF_SLOT
+        ENCOUNTER_SDF_SLOT += 1
+        row = ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS
+        if row >= 350:
+            raise ValueError("no free SDF rows for Exile I encounter markers")
+        if row not in EVENT_TABLE_SDF_ROWS | RESERVED_SDF_ROWS:
+            return row, slot % ENCOUNTER_SDF_COLUMNS
+
+
+def _normalize_event_condition(
+    condition: dict, strings: list[str] | None = None
+) -> dict:
+    # The extracted table spells AND as all and keeps not beside sdf_eq.
+    if set(condition) == {"time", "or"}:
+        return {
+            "or": [
+                {"time": condition["time"]},
+                *(
+                    _normalize_event_condition(part, strings)
+                    for part in condition["or"]
+                ),
+            ]
+        }
+    if set(condition) == {"all"}:
+        return {
+            "and": [
+                _normalize_event_condition(part, strings)
+                for part in condition["all"]
+            ]
+        }
+    if set(condition) in ({"and"}, {"or"}):
+        key = next(iter(condition))
+        return {
+            key: [
+                _normalize_event_condition(part, strings)
+                for part in condition[key]
+            ]
+        }
+    if set(condition) == {"sdf_eq", "not"}:
+        fields = dict(condition["sdf_eq"])
+        fields["not"] = condition["not"]
+        return {"sdf_eq": fields}
+    if set(condition) == {"text_response"} and strings is not None:
+        value = condition["text_response"]["value"]
+        convert_common.intern_scenario_string(strings, "")
+        convert_common.intern_scenario_string(strings, value)
+    return condition
+
+
+def _supported_event_condition(condition: dict) -> bool:
+    if not isinstance(condition, dict) or not condition:
+        return False
+    if set(condition) == {"time", "negate"}:
+        return True
+    if len(condition) != 1:
+        return False
+    key = next(iter(condition))
+    if key in (
+        "sdf_eq", "sdf_cmp", "sdf_compare", "dialog_result",
+        "item_give_result", "event_word", "time", "skill", "food", "gold",
+        "have_item", "text_response", "ter_type", "ter_equals",
+    ):
+        return True
+    if key in ("and", "or"):
+        parts = condition[key]
+        return (
+            isinstance(parts, list)
+            and bool(parts)
+            and all(_supported_event_condition(part) for part in parts)
+        )
+    return False
+
+
+def _event_condition(
+    condition: dict, strings: list[str] | None = None
+) -> dict | None:
+    if not isinstance(condition, dict) or not condition:
+        return None
+    if set(condition) in ({"unverified"}, {"state_byte"}):
+        return None
+    normalized = _normalize_event_condition(condition, strings)
+    return normalized if _supported_event_condition(normalized) else None
+
+
+def build_town_event_nodes(town, node_table: list[dict], strings: list[str]) -> dict[int, dict]:
+    events = TOWN_EVENTS.get(str(town.index), {})
+    conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
+    writes = TOWN_EVENT_WRITES.get(str(town.index), {})
+    placed = placed_special_ids(town, town.dim)
+    result: dict[int, dict] = {}
+    for sid_text in sorted(events, key=int):
+        sid = int(sid_text)
+        if sid not in placed:
+            continue
+        event_sdf = _allocate_encounter_sdf()
+        actions: list[tuple[str, dict]] = []
+        for event in events[sid_text]:
+            if event["action"] == "show":
+                node_id = event["node"]
+                if not 0 <= node_id < len(node_table):
+                    continue
+                for text in node_table[node_id].get("messages", []):
+                    if not text:
+                        continue
+                    msg = convert_common.intern_scenario_string(
+                        strings, decode_special_text(text)
+                    )
+                    actions.append((
+                        "disp-msg", {"msg": (msg, -1, -1), "sdf": event_sdf}
+                    ))
+            elif event["action"] == "activate":
+                actions.append((
+                    "once-town-encounter",
+                    {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
+                ))
+        result[sid] = {
+            "actions": actions,
+            "event_sdf": event_sdf,
+            "event_condition": _event_condition(
+                conditions.get(sid_text, {}), strings
+            ),
+            "event_writes": list(writes.get(sid_text, [])),
+        }
+    return result
 
 
 def dialog_for(
@@ -409,6 +610,138 @@ def write_special_xml(
     if not nodes:
         nodes.append(special_node_xml(0, "nop"))
         node_count = 1
+    insert_specials(path, nodes)
+    return node_count
+
+
+def write_town_special_xml(
+    path: Path,
+    town,
+    event_nodes: dict[int, dict],
+    strings: list[str],
+) -> int:
+    used = used_special_ids(town, town.dim)
+    next_id = max(used | {0}) + 1
+    nodes: list[str] = []
+    node_count = 0
+
+    def emit(
+        node_id: int,
+        opcode: str,
+        msg: tuple[int, int, int] = (-1, -1, -1),
+        jump: int = -1,
+        sdf: tuple[int, int] = (-1, -1),
+        ex1: tuple[int, int, int] = (-1, -1, -1),
+        ex2: tuple[int, int, int] = (-1, -1, -1),
+    ) -> None:
+        nonlocal node_count
+        nodes.append(
+            special_node_xml(
+                node_id, opcode, msg=msg, jump=jump, sdf=sdf, ex1=ex1, ex2=ex2
+            )
+        )
+        node_count += 1
+
+    def extend(parts: list[str]) -> None:
+        nonlocal node_count
+        nodes.extend(parts)
+        node_count += len(parts)
+
+    for sid in sorted(used):
+        event = event_nodes.get(sid)
+        if event is None:
+            # The extracted table is authoritative for town specials.  Keep
+            # other placed ids addressable without inventing dialog text.
+            emit(sid, "nop")
+            continue
+
+        actions = event["actions"]
+        event_sdf = event["event_sdf"]
+        event_condition = event["event_condition"]
+        event_writes = event["event_writes"]
+        end_id = next_id
+        next_id += 1
+        marker_id = next_id
+        next_id += 1
+        if event_condition is None:
+            one_shot_guard_id = sid
+        else:
+            one_shot_guard_id = next_id
+            next_id += 1
+
+        action_ids = list(range(next_id, next_id + len(actions)))
+        next_id += len(actions)
+        write_start = next_id if event_writes else None
+        if event_writes:
+            next_id += len(event_writes)
+        first_target = (
+            action_ids[0]
+            if action_ids
+            else write_start if event_writes else marker_id
+        )
+
+        if event_condition is not None:
+            first_guard = True
+
+            def alloc_guard() -> int:
+                nonlocal first_guard, next_id
+                if first_guard:
+                    first_guard = False
+                    return sid
+                node_id = next_id
+                next_id += 1
+                return node_id
+
+            extend(
+                common_nodes_xml(
+                    convert_common.lower_condition(
+                        event_condition,
+                        one_shot_guard_id,
+                        end_id,
+                        alloc_guard,
+                        strings=strings,
+                        town=town.index,
+                    )
+                )
+            )
+
+        # IF_SDF_EQ sends an already completed chain to the end.  Otherwise
+        # it enters the action/write chain, whose nodes share event_sdf.
+        emit(
+            one_shot_guard_id,
+            "if-sdf-eq",
+            jump=first_target,
+            sdf=event_sdf,
+            ex1=(250, end_id, -1),
+        )
+
+        for i, (opcode, fields) in enumerate(actions):
+            jump = (
+                action_ids[i + 1]
+                if i + 1 < len(action_ids)
+                else write_start if event_writes else marker_id
+            )
+            emit(
+                action_ids[i],
+                opcode,
+                msg=fields.get("msg", (-1, -1, -1)),
+                jump=jump,
+                sdf=fields.get("sdf", event_sdf),
+                ex1=fields.get("ex1", (-1, -1, -1)),
+                ex2=fields.get("ex2", (-1, -1, -1)),
+            )
+        if event_writes:
+            write_parts = convert_common.emit_writes(event_writes, write_start)
+            # Continue through the shared marker after the final write.
+            extend(common_nodes_xml(write_parts, last_jump=marker_id))
+
+        # A show-only chain has no once-* action to set its marker.  The
+        # marker node also completes chains containing writes.
+        emit(marker_id, "once", sdf=event_sdf, jump=end_id)
+        emit(end_id, "nop")
+
+    if not nodes:
+        emit(0, "nop")
     insert_specials(path, nodes)
     return node_count
 
@@ -753,6 +1086,9 @@ def write_outdoor_xml(
 
 
 def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]:
+    global ENCOUNTER_SDF_SLOT
+
+    ENCOUNTER_SDF_SLOT = 0
     data = load_exile1(game_dir)
     if len(data.towns) != NUM_TOWNS or len(data.outdoors) != OUT_WIDTH * OUT_HEIGHT:
         raise ValueError("unexpected Exile I record counts")
@@ -848,9 +1184,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             decode_sign_text(sign)
             for sign in (town_text.signs if town_text else [])
         ]
-        used, messages, spec_strings = prepare_specials(
-            town, town.dim, dialogs_by_id, outdoor=False
-        )
+        used = used_special_ids(town, town.dim)
+        spec_strings: list[str] = []
+        event_nodes = build_town_event_nodes(town, data.special_nodes, spec_strings)
         stats["special_markers"] += sum(
             1 for loc, sid in zip(town.special_locs, town.special_ids)
             if sid in used and loc != (0, 0) and valid_loc(loc, town.dim)
@@ -874,8 +1210,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             and item_type(item, item_id_by_name, len(item_names)) is not None
             and valid_loc((getattr(item, "x", -1), getattr(item, "y", -1)), town.dim)
         )
-        stats["special_nodes"] += write_special_xml(
-            out_dir / "towns" / f"town{town.index}.xml", used, messages
+        stats["special_nodes"] += write_town_special_xml(
+            out_dir / "towns" / f"town{town.index}.xml",
+            town,
+            event_nodes,
+            spec_strings,
         )
         write_talk_xml(out_dir / "towns", town.index)
         stats["talk_files"] += 1
