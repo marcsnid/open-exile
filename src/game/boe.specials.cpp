@@ -3488,6 +3488,10 @@ void ifthen_spec(const runtime_state& ctx) {
 				else if(spec.ex2a >= 0 && last_dialog_result < spec.ex2a) ctx.next_spec = spec.ex2b;
 			}
 			break;
+		case eSpecType::IF_SPOT:
+			if((is_town() || is_combat()) && univ.town.is_spot(spec.ex1a, spec.ex1b))
+				ctx.next_spec = spec.ex2b;
+			break;
 		case eSpecType::IF_FIELDS:
 			if(is_out()) break;
 			if(!isValidField(spec.m1, false)) {

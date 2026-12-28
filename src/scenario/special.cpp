@@ -140,6 +140,7 @@ void cSpecial::import_legacy(legacy::special_node_type& old){
 		case 161: type = eSpecType::IF_TIME_ELAPSED; break;
 		case 162: type = eSpecType::IF_SDF_MASK; break;
 		case 163: type = eSpecType::IF_DIALOG_RESULT; break;
+		case 164: type = eSpecType::IF_SPOT; break;
 			// 156-169 were undefined
 		case 170:
 			type = eSpecType::MAKE_TOWN_HOSTILE;

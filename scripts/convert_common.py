@@ -7,6 +7,10 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
     {"dialog_result": {"op": "==", "value": N}}
     {"event_word": {"index": N, "op": "==", "value": N}}
+    {"skill": {"stat": "mage_lore", "op": ">=", "value": N}}
+    {"food": {"op": ">", "value": N}}
+    {"have_item": {"class": N, "op": "==", "value": 1}}
+    {"text_response": {"op": "!=", "value": "text"}}
     {"time": N}
     {"and": [conds]}
     {"or": [conds]}
@@ -23,9 +27,40 @@ zero-argument callable; an integer first id is also accepted for convenience.
 """
 
 import copy
+import html
 from collections.abc import Callable
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+
+SKILL_IDS = {
+    "strength": 0,
+    "dexterity": 1,
+    "intelligence": 2,
+    "edged_weapons": 3,
+    "bashing_weapons": 4,
+    "pole_weapons": 5,
+    "thrown_missiles": 6,
+    "archery": 7,
+    "defense": 8,
+    "mage_spells": 9,
+    "priest_spells": 10,
+    "mage_lore": 11,
+    "alchemy": 12,
+    "item_lore": 13,
+    "disarm_traps": 14,
+    "lockpicking": 15,
+    "assassination": 16,
+    "poison": 17,
+    "luck": 18,
+    "max_hp": 19,
+    "max_sp": 20,
+    "cur_hp": 100,
+    "cur_sp": 101,
+    "cur_xp": 102,
+    "cur_skill": 103,
+    "cur_level": 104,
+}
 
 
 def serialize_special_node(
@@ -36,17 +71,42 @@ def serialize_special_node(
     msg: tuple[int, int, int] = (-1, -1, -1),
     jump: int = -1,
     sdf: tuple[int, int] = (-1, -1),
+    pic: tuple[int, int] = (0, 4),
 ) -> str:
     """Serialise one node in the format used by the scenario converters."""
     return (
         f"@{opcode} = {node_id}\n"
         f"\tsdf {sdf[0]}, {sdf[1]}\n"
         f"\tmsg {msg[0]}, {msg[1]}, {msg[2]}\n"
-        "\tpic 0, 4\n"
+        f"\tpic {pic[0]}, {pic[1]}\n"
         f"\tex1 {ex1[0]}, {ex1[1]}, {ex1[2]}\n"
         f"\tex2 {ex2[0]}, {ex2[1]}, {ex2[2]}\n"
         f"\tgoto {jump}\n"
     )
+
+
+def intern_scenario_string(strings: list[str], text: str) -> int:
+    """Return the id for text, appending it to a scenario string table."""
+    try:
+        return strings.index(text)
+    except ValueError:
+        strings.append(text)
+        return len(strings) - 1
+
+
+def write_scenario_strings(path: Path, strings: list[str]) -> None:
+    """Insert scenario-level strings into an existing scenario XML file."""
+    if not strings:
+        return
+    text = path.read_text(encoding="utf-8")
+    insert_at = text.find("  <specials>\n")
+    if insert_at < 0:
+        insert_at = text.rfind("</")
+    entries = "".join(
+        f'  <string id="{i}">{html.escape(value, quote=False)}</string>\n'
+        for i, value in enumerate(strings)
+    )
+    path.write_text(text[:insert_at] + entries + text[insert_at:], encoding="utf-8")
 
 
 def _condition_id_allocator(
@@ -65,12 +125,72 @@ def _condition_id_allocator(
     return allocate
 
 
+def _lower_at_least_condition(
+    opcode: str,
+    node_id: int,
+    value: int,
+    op: str,
+    true_id: int,
+    false_id: int,
+    alloc_id: Callable[[], int],
+    ex2: tuple[int, int, int],
+) -> list[str]:
+    """Lower a comparison using an opcode whose native test is >=."""
+    if op == "=":
+        op = "=="
+    if op == "!=":
+        true_id, false_id = false_id, true_id
+        op = "=="
+    if op == "==":
+        equal_id = alloc_id()
+        return [
+            serialize_special_node(
+                opcode,
+                node_id,
+                ex1=(value, equal_id, -1),
+                ex2=ex2,
+                jump=false_id,
+            ),
+            serialize_special_node(
+                opcode,
+                equal_id,
+                ex1=(value + 1, false_id, -1),
+                ex2=ex2,
+                jump=true_id,
+            ),
+        ]
+    if op in (">", ">="):
+        threshold = value + 1 if op == ">" else value
+        return [
+            serialize_special_node(
+                opcode,
+                node_id,
+                ex1=(threshold, true_id, -1),
+                ex2=ex2,
+                jump=false_id,
+            )
+        ]
+    if op in ("<", "<="):
+        threshold = value if op == "<" else value + 1
+        return [
+            serialize_special_node(
+                opcode,
+                node_id,
+                ex1=(threshold, false_id, -1),
+                ex2=ex2,
+                jump=true_id,
+            )
+        ]
+    raise ValueError(f"unsupported {opcode} comparison: {op}")
+
+
 def _lower_condition(
     cond: dict,
     true_id: int,
     false_id: int,
     alloc_id: Callable[[], int],
     node_id: int,
+    strings: list[str] | None = None,
 ) -> list[str]:
     if len(cond) != 1:
         raise ValueError("a condition must contain exactly one operation")
@@ -82,21 +202,21 @@ def _lower_condition(
             raise ValueError(f"{key} condition must not be empty")
         if len(parts) == 1:
             return _lower_condition(
-                parts[0], true_id, false_id, alloc_id, node_id
+                parts[0], true_id, false_id, alloc_id, node_id, strings
             )
 
         # AND tries the remaining conditions only after a true first branch;
         # OR tries them only after a false first branch.
         rest_id = alloc_id()
         rest_nodes = _lower_condition(
-            {key: parts[1:]}, true_id, false_id, alloc_id, rest_id
+            {key: parts[1:]}, true_id, false_id, alloc_id, rest_id, strings
         )
         if key == "and":
             first_true, first_false = rest_id, false_id
         else:
             first_true, first_false = true_id, rest_id
         first_nodes = _lower_condition(
-            parts[0], first_true, first_false, alloc_id, node_id
+            parts[0], first_true, first_false, alloc_id, node_id, strings
         )
         return first_nodes + rest_nodes
 
@@ -195,6 +315,89 @@ def _lower_condition(
             ]
         raise ValueError(f"unsupported dialog result comparison: {op}")
 
+    if "skill" in cond:
+        fields = cond["skill"]
+        stat = fields["stat"]
+        if stat not in SKILL_IDS:
+            raise ValueError(f"unsupported skill stat: {stat}")
+        return _lower_at_least_condition(
+            "if-statistic",
+            node_id,
+            fields["value"],
+            fields["op"],
+            true_id,
+            false_id,
+            alloc_id,
+            (SKILL_IDS[stat], 0, -1),
+        )
+
+    if "food" in cond:
+        fields = cond["food"]
+        return _lower_at_least_condition(
+            "if-food",
+            node_id,
+            fields["value"],
+            fields["op"],
+            true_id,
+            false_id,
+            alloc_id,
+            (0, -1, -1),
+        )
+
+    if "have_item" in cond:
+        fields = cond["have_item"]
+        op = fields["op"]
+        value = fields["value"]
+        if op == "=":
+            op = "=="
+        if op not in ("==", "!=") or value not in (0, 1):
+            raise ValueError(f"unsupported item class comparison: {op} {value}")
+        # The native test is boolean, so value 0 reverses its direction.
+        native_match = value == 1
+        if op == "!=":
+            native_match = not native_match
+        match_target = true_id if native_match else false_id
+        no_match_target = false_id if native_match else true_id
+        return [
+            serialize_special_node(
+                "if-item-class",
+                node_id,
+                ex1=(fields["class"], match_target, -1),
+                ex2=(0, -1, -1),
+                jump=no_match_target,
+            )
+        ]
+
+    if "text_response" in cond:
+        fields = cond["text_response"]
+        op = fields["op"]
+        value = fields["value"]
+        if op == "=":
+            op = "=="
+        if op not in ("==", "!="):
+            raise ValueError(f"unsupported text response comparison: {op}")
+        if strings is None:
+            raise ValueError(
+                "text_response conditions require a scenario string table"
+            )
+        if op == "!=":
+            true_id, false_id = false_id, true_id
+        prompt_id = intern_scenario_string(strings, "")
+        answer_id = intern_scenario_string(strings, value)
+        # A one-character comparison is needed for an empty answer: a zero
+        # length comparison would match every response, including empty ones.
+        compare_length = max(1, len(value))
+        return [
+            serialize_special_node(
+                "if-response",
+                node_id,
+                ex1=(answer_id, true_id, -1),
+                msg=(prompt_id, -1, -1),
+                jump=false_id,
+                pic=(compare_length, 4),
+            )
+        ]
+
     if "event_word" in cond:
         fields = cond["event_word"]
         op = fields["op"]
@@ -212,6 +415,7 @@ def _lower_condition(
                 false_id,
                 alloc_id,
                 node_id,
+                strings,
             )
         return _lower_condition(
             {
@@ -226,6 +430,7 @@ def _lower_condition(
             false_id,
             alloc_id,
             node_id,
+            strings,
         )
 
     if "time" in cond:
@@ -238,6 +443,23 @@ def _lower_condition(
             )
         ]
 
+    if "ter_type" in cond:
+        fields = cond["ter_type"]
+        if fields["mask"] == 64:
+            if fields["want"] == 0:
+                true_id, false_id = false_id, true_id
+            return [
+                serialize_special_node(
+                    "if-spot",
+                    node_id,
+                    ex1=(fields["x"], fields["y"], -1),
+                    ex2=(-1, true_id, -1),
+                    jump=false_id,
+                )
+            ]
+        raise ValueError(
+            "ter_type conditions are not lowered until an engine opcode exists"
+        )
     raise ValueError(f"unsupported condition: {next(iter(cond))}")
 
 
@@ -246,17 +468,29 @@ def lower_condition(
     true_id: int,
     false_id: int,
     alloc_id: Callable[[], int] | int,
+    strings: list[str] | None = None,
 ) -> list[str]:
     """Lower a condition to conditional nodes branching to true_id/false_id.
 
     Event word index N maps to SDF row 342, column N. Equality and
     inequality use the sdf_eq lowering; relational operators use sdf_cmp.
 
+    Skill names map to eSkill ids: strength=0, dexterity=1, intelligence=2,
+    edged_weapons=3, bashing_weapons=4, pole_weapons=5, thrown_missiles=6,
+    archery=7, defense=8, mage_spells=9, priest_spells=10, mage_lore=11,
+    alchemy=12, item_lore=13, disarm_traps=14, lockpicking=15,
+    assassination=16, poison=17, luck=18, max_hp=19, max_sp=20, cur_hp=100,
+    cur_sp=101, cur_xp=102, cur_skill=103, cur_level=104.
+
+    Text response conditions intern their prompt and answer in the scenario
+    string table.
     alloc_id is normally a zero-argument callable returning a fresh node id.
     An integer is treated as the first id in a consecutive sequence.
     """
     allocate = _condition_id_allocator(alloc_id)
-    return _lower_condition(cond, true_id, false_id, allocate, allocate())
+    return _lower_condition(
+        cond, true_id, false_id, allocate, allocate(), strings
+    )
 
 
 def emit_writes(writes: list[dict], start_id: int) -> list[str]:

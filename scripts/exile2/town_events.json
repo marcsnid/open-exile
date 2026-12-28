@@ -27,15 +27,32 @@
         }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:007a | believed: iVar2 == 2 ; iRam1138007a == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 1,
+              "col": 5,
+              "value": 0
+            }
+          }
+        ]
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at handler 1070:022a | believed: iVar2 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "2": {
       "4": {
-        "unverified": "word/state guard not single-bit at handler 1070:0430 | believed: (cRam11403a73 != '\\x01') && (*(int *)(DAT_1140_0000 * 2 + -0x6d7e) < iRam11400ca6)"
+        "unverified": "handler 1070:0430 | town runtime byte and party word comparison have no condition key"
       },
       "11": {
         "sdf_eq": {
@@ -45,18 +62,18 @@
         }
       },
       "15": {
-        "unverified": "word/state guard not single-bit at 1138:0e50 | believed: (cRam114044d7 == '\\x19') && (iVar1 = FUN_1078_27b6(0x16,0x7e9), iVar1 == 2) ; iRam11380e50 == 0"
+        "unverified": "1138:0e50 and 1140:44d7 | raw town-state byte guards the dialog/SDF branch"
       },
       "18": {
-        "unverified": "word/state guard not single-bit at 1138:0e50 | believed: (cRam114049d7 == '\\x19') && (iVar1 = FUN_1078_27b6(0x16,0x7e9), iVar1 == 2) ; iRam11380e50 == 0"
+        "unverified": "1138:0e50 and 1140:49d7 | raw town-state byte guards the dialog/SDF branch"
       }
     },
     "3": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1070:0745 | believed: DAT_1158_67da == '\\0' ; iVar1 == 1 ; ((cStack_163 == 'e') && (cStack_162 == 'n')) && (cStack_161 == 't') ; ((cStack_163 == 'e') && (cStack_162 == 'l')) && (cStack_161 == 'l') ; ((cStack_163 == 'z') && (cStack_162 == 'e')) && (cStack_161 == 'd') ; ((cStack_1..."
+        "unverified": "handler 1070:0745 | multiple text responses plus save-state and dialog branches"
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0e52 | believed: cRam1140469d != '0' ; iRam11380e52 < 1"
+        "unverified": "1138:0e52 and 1140:469d | raw town-state byte and SDF branch"
       },
       "9": {
         "sdf_eq": {
@@ -74,7 +91,21 @@
         "not": true
       },
       "14": {
-        "unverified": "dialog/state branch not expressible at handler 1070:0745 | believed: iVar1 == 2 ; iVar1 < 9"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 9
+            }
+          }
+        ]
       }
     },
     "5": {
@@ -158,7 +189,23 @@
     },
     "10": {
       "11": {
-        "unverified": "word/state guard not single-bit at 1138:0134 | believed: iRam11380134 == 0 ; iVar1 < 7"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 10,
+              "col": 8,
+              "value": 0
+            },
+            "not": true
+          },
+          {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 7
+            }
+          }
+        ]
       }
     },
     "12": {
@@ -171,7 +218,7 @@
         }
       },
       "2": {
-        "unverified": "word/state guard not single-bit at 1138:015e, 1138:0e4e | believed: cVar1 != '\\0' ; iRam1138015e < 1 ; iRam11380e4e < 1"
+        "unverified": "handler 1070:1934 | game-mode helper and two SDF branches"
       },
       "11": {
         "sdf_cmp": {
@@ -182,7 +229,7 @@
         }
       },
       "15": {
-        "unverified": "word/state guard not single-bit at 1138:015e | believed: cVar1 != '\\0' ; iVar2 == 1 ; iRam1138015e < 1"
+        "unverified": "handler 1070:1934 | game-mode helper, dialog result, and SDF branch"
       }
     },
     "15": {
@@ -241,7 +288,23 @@
         ]
       },
       "4": {
-        "unverified": "word/state guard not single-bit at 1138:0198, 1138:0038, 1138:06ce | believed: iRam11380198 < 1 ; DAT_1138_0038 == 0 ; iRam113806ce < 2"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 15,
+              "col": 8,
+              "op": ">=",
+              "value": 1
+            }
+          },
+          {
+            "event_word": {
+              "index": 22,
+              "op": "!=",
+              "value": 0
+            }
+          }
+        ]
       },
       "5": {
         "sdf_eq": {
@@ -324,20 +387,33 @@
         }
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:01c4 | believed: iVar2 == 2 ; iVar2 == 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "22": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:031d | believed: iVar1 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at handler 1060:031d | believed: iVar1 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "23": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:0016 | believed: DAT_1138_0016 < 1"
+        "event_word": {
+          "index": 5,
+          "op": "<",
+          "value": 1
+        }
       }
     },
     "24": {
@@ -352,7 +428,7 @@
     },
     "25": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01'"
+        "unverified": "handler 1060:05ab | item/party helper result is not a supported guard"
       },
       "3": {
         "sdf_eq": {
@@ -369,21 +445,174 @@
         }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:025a | believed: iStack_6 == 2 ; iRam1138025a < 1"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 25,
+              "col": 5,
+              "op": "<",
+              "value": 1
+            }
+          }
+        ]
       },
       "9": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; iVar3 == 1"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01' ; cVar2 == '\\x01'"
+        "or": [
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "==",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "!=",
+                  "value": 1
+                }
+              },
+              {
+                "have_item": {
+                  "class": 103,
+                  "op": "==",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "!=",
+                  "value": 1
+                }
+              },
+              {
+                "have_item": {
+                  "class": 103,
+                  "op": "!=",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at handler 1060:05ab | believed: iStack_6 == 2 ; cVar2 == '\\x01' ; cVar2 == '\\x01'"
+        "or": [
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "==",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "!=",
+                  "value": 1
+                }
+              },
+              {
+                "have_item": {
+                  "class": 103,
+                  "op": "==",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "have_item": {
+                  "class": 102,
+                  "op": "!=",
+                  "value": 1
+                }
+              },
+              {
+                "have_item": {
+                  "class": 103,
+                  "op": "!=",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
       }
     },
     "26": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:0aa0 | believed: iVar1 == 2 ; iVar1 == 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
         "sdf_cmp": {
@@ -414,13 +643,22 @@
     },
     "28": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0292, 1138:029e | believed: iVar1 != 1 ; (iVar1 == 2) || ((iVar1 == 3 && (iRam11380292 != param_2 + -3))) ; (iVar1 == 3) && (param_2 == 3) ; iVar1 == 4 ; iRam1138029e < 1 ; iRam11380292 < 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "6": {
         "sdf_eq": {
@@ -432,7 +670,10 @@
     },
     "29": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:1137 | believed: iVar1 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "3": {
         "sdf_eq": {
@@ -442,18 +683,74 @@
         }
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at 1138:02b0 | believed: iVar1 == 2 ; iRam113802b0 == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 29,
+              "col": 8,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "30": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
+        "all": [
+          {
+            "event_word": {
+              "index": 10,
+              "op": "==",
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          }
+        ]
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
+        "all": [
+          {
+            "event_word": {
+              "index": 11,
+              "op": "==",
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          }
+        ]
       },
       "8": {
-        "unverified": "dialog/state branch not expressible at handler 1060:18e6 | believed: param_2 == 4 ; param_2 == 8 ; *(int *)(iVar1 * 2 + 0x1e) == 0 ; (*(int *)(iVar1 * 2 + 0x1e) == 1) && (iStack_6 = FUN_1078_27b6(0x81,0x8fd), iStack_6 == 2)"
+        "all": [
+          {
+            "event_word": {
+              "index": 12,
+              "op": "==",
+              "value": 1
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          }
+        ]
       }
     },
     "31": {
@@ -473,15 +770,32 @@
         }
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1060:132b | believed: iVar1 == 2 ; iVar1 < 8"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 8
+            }
+          }
+        ]
       },
       "12": {
-        "unverified": "dialog/state branch not expressible at 1138:02ce | believed: iVar1 == 2 ; DAT_1158_67da == '\\0' ; iRam113802ce < 2"
+        "unverified": "1138:02ce and 1158:67da | save-state text branch and SDF counter"
       }
     },
     "33": {
       "3": {
-        "unverified": "handler 1060:1ab8; believed nonzero text length after 1078:3807"
+        "text_response": {
+          "op": "!=",
+          "value": ""
+        }
       }
     },
     "34": {
@@ -525,15 +839,31 @@
         }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar3 == 3 ; iVar3 == 2 ; param_2 == 5 ; 10 < _DAT_1138_0008"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "6": {
-        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar3 == 3 ; iVar3 == 2 ; param_2 == 5 ; 10 < _DAT_1138_0008"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "food": {
+              "op": ">",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "36": {
       "5": {
-        "unverified": "action path not recovered at 1138:0336 | believed: iRam11380336 < 1 ; iVar2 != 6 ; *(int *)(iVar2 * 0x62d + -0x6b1e) < 0x14"
+        "unverified": "1138:0336 and handler 1060:20c4 | PC selection and party-stat guards"
       },
       "9": {
         "all": [
@@ -606,7 +936,7 @@
         }
       },
       "15": {
-        "unverified": "dialog/state branch not expressible at 1138:03b8 | believed: iVar2 == 2 ; cRam11403d3e == '\\x1b' ; iRam113803b8 == 0"
+        "unverified": "1138:03b8 and 1140:3d3e | raw town-state byte and dialog/SDF branch"
       }
     },
     "44": {
@@ -627,7 +957,7 @@
     },
     "45": {
       "1": {
-        "unverified": "dialog/state branch not expressible at 1138:03e0, 1138:03f0, 1138:03f2 | believed: iRam113803e0 == 0 ; (iRam113803f0 < 1) && (iRam113803f2 < 1) ; ((((cStack_157 == 'b') && (cStack_156 == 'e')) && (cStack_155 == 'v')) || (((cStack_157 == 'a' && (cStack_156 == 'b')) && (cStack_155 == 'b')))) || (((cStack_157 == 'm' && (cStack_156 == 'a')) &..."
+        "unverified": "1138:03e0, 1138:03f0, 1138:03f2 and handler 1060:3268 | state machine with multiple text responses"
       },
       "2": {
         "all": [
@@ -648,26 +978,77 @@
         ]
       },
       "3": {
-        "unverified": "word/state guard not single-bit at 1138:00d4, 1138:0008 | believed: (iRam113800d4 == 0) && (0 < _DAT_1138_0008) ; iVar1 == 1"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 6,
+              "col": 0,
+              "value": 0
+            }
+          },
+          {
+            "food": {
+              "op": ">",
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "46": {
       "1": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
+        "ter_type": {
+          "x": 24,
+          "y": 6,
+          "mask": 64,
+          "want": 1
+        }
       },
       "2": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
+        "ter_type": {
+          "x": 24,
+          "y": 33,
+          "mask": 64,
+          "want": 1
+        }
       },
       "3": {
-        "unverified": "word/state guard not single-bit at handler 1060:375b | believed: cVar1 == '\\x01'"
+        "ter_type": {
+          "x": 33,
+          "y": 24,
+          "mask": 64,
+          "want": 1
+        }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at 1138:0008 | believed: iVar2 == 2 ; 8 < _DAT_1138_0008"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "food": {
+              "op": ">",
+              "value": 8
+            }
+          }
+        ]
       }
     },
     "47": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1060:3900 | believed: iVar2 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "8": {
         "sdf_eq": {
@@ -711,7 +1092,21 @@
     },
     "50": {
       "4": {
-        "unverified": "dialog/state branch not expressible at 1138:044c | believed: iVar1 == 2 ; iRam1138044c == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 50,
+              "col": 4,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "52": {
@@ -784,12 +1179,15 @@
         }
       },
       "41": {
-        "unverified": "action path not recovered at 1138:0e9a | believed: (iVar3 != 1) && (iRam11380e9a = FUN_1078_20a0(), iRam11380e9a != 6)"
+        "unverified": "1138:0e9a and handler 1060:5327 | PC selection result and dialog branch"
       }
     },
     "60": {
       "2": {
-        "unverified": "dialog/state branch not expressible at handler 1060:591b | believed: iVar3 == 1"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "4": {
         "sdf_cmp": {
@@ -817,10 +1215,32 @@
     },
     "61": {
       "2": {
-        "unverified": "word/state guard not single-bit at 1138:0524, 1138:001a | believed: iRam11380524 < 1 ; DAT_1138_001a == 0 ; iVar2 == 1"
+        "all": [
+          {
+            "sdf_cmp": {
+              "row": 61,
+              "col": 2,
+              "op": "<",
+              "value": 1
+            }
+          },
+          {
+            "event_word": {
+              "index": 7,
+              "op": "!=",
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          }
+        ]
       },
       "12": {
-        "unverified": "word/state guard not single-bit at 1138:0532 | believed: cRam114041a3 == '\\x13' ; iRam11380532 < 1 ; iVar2 == 2 ; (char)iVar2 != '\\0'"
+        "unverified": "1138:0532 and 1140:41a3 | raw town-state byte and dialog/SDF branch"
       }
     },
     "62": {
@@ -834,13 +1254,33 @@
     },
     "63": {
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:054e | believed: iVar1 == 2 ; iRam1138054e == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 63,
+              "col": 3,
+              "value": 0
+            }
+          }
+        ]
       },
       "4": {
-        "unverified": "dialog/state branch not expressible at handler 1060:60c9 | believed: iVar1 == 1 ; iVar1 == 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "5": {
-        "unverified": "dialog/state branch not expressible at handler 1060:60c9 | believed: iVar1 == 1 ; iVar1 == 3"
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       }
     },
     "64": {
@@ -896,7 +1336,7 @@
     },
     "67": {
       "6": {
-        "unverified": "action path not recovered at handler 1060:6886 | believed: uVar2 == 2 ; (int)uVar2 < 6 ; *(int *)(uVar2 * 0x62d + -0x6af4) < 100 ; *(int *)(uVar2 * 0x62d + -0x6b38) < 0x13"
+        "unverified": "handler 1060:6886 | PC selection and party-stat guards"
       }
     },
     "70": {
@@ -1364,7 +1804,7 @@
     },
     "72": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:02c0 | believed: cRam1140408b != '\\x1c' ; ((cStack_10b == 'g') && (cStack_10a == 'h')) && (cStack_109 == 'a')"
+        "unverified": "handler 1038:02c0 and 1140:408b | raw town-state byte and text response"
       }
     },
     "74": {
@@ -1394,33 +1834,64 @@
         }
       },
       "3": {
-        "unverified": "1138:0016 event word 5 > 1 and 1140:3fc5 byte == 0x2a; text branch remains unverified"
+        "unverified": "1138:0016 and 1140:3fc5 | event word plus raw town-state byte"
       }
     },
     "80": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:06bd | believed: iVar1 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "82": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:06ce | believed: 0 < iRam113806ce ; iVar2 < 0xc"
+        "sdf_cmp": {
+          "row": 82,
+          "col": 5,
+          "op": ">",
+          "value": 0
+        }
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:06ce | believed: iVar2 == 1 ; iRam113806ce == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 82,
+              "col": 5,
+              "value": 0
+            }
+          }
+        ]
       }
     },
     "83": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0909 | believed: iStack_6 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "87": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0b3f | believed: iVar2 != 1"
+        "dialog_result": {
+          "op": "!=",
+          "value": 1
+        }
       },
       "2": {
-        "unverified": "handler 1038:0b3f at 1038:0bd7; believed last dialog button != 1"
+        "dialog_result": {
+          "op": "!=",
+          "value": 1
+        }
       }
     },
     "88": {
@@ -1435,7 +1906,10 @@
     },
     "89": {
       "1": {
-        "unverified": "dialog/state branch not expressible at handler 1038:0e2e | believed: iVar4 == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       },
       "4": {
         "sdf_cmp": {
@@ -1536,12 +2010,41 @@
         }
       },
       "7": {
-        "unverified": "dialog/state branch not expressible at handler 1038:1f7a | believed: iStack_6 == 2 ; iVar1 < 9"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 9
+            }
+          }
+        ]
       }
     },
     "97": {
       "1": {
-        "unverified": "action path not recovered at 1138:07f2 | believed: uVar1 == 2 ; iRam113807f2 == 3"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          {
+            "sdf_cmp": {
+              "row": 97,
+              "col": 1,
+              "op": "<",
+              "value": 3
+            }
+          }
+        ]
       }
     },
     "98": {
@@ -1555,13 +2058,41 @@
     },
     "99": {
       "2": {
-        "unverified": "dialog/state branch not expressible at 1138:082a | believed: (iRam1138082a == 0) && (iVar1 = FUN_1078_27b6(), iVar1 == 2)"
+        "all": [
+          {
+            "sdf_eq": {
+              "row": 99,
+              "col": 9,
+              "value": 0
+            }
+          },
+          {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          }
+        ]
       },
       "3": {
-        "unverified": "dialog/state branch not expressible at 1138:081e | believed: iVar1 == 1 ; iRam1138081e == 0"
+        "all": [
+          {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          {
+            "sdf_eq": {
+              "row": 99,
+              "col": 3,
+              "value": 0
+            }
+          }
+        ]
       },
       "11": {
-        "unverified": "dialog/state branch not expressible at handler 1038:22d1 | believed: iVar1 == 1 ; cRam11403dbc == 'L'"
+        "unverified": "handler 1038:22d1 and 1140:3dbc | raw town-state byte and dialog result"
       }
     },
     "101": {
@@ -1625,7 +2156,7 @@
         ]
       },
       "3": {
-        "unverified": "action path not recovered at 1138:0020, 1138:0022, 1138:0024, 1138:0e9a | believed: iVar1 != 1 ; DAT_1138_0020 + DAT_1138_0022 + DAT_1138_0024 < 4 ; iRam11380e9a != 6"
+        "unverified": "1138:0020, 1138:0022, 1138:0024, 1138:0e9a | event-word sum and PC selection guards"
       }
     },
     "111": {
@@ -1639,7 +2170,7 @@
     },
     "123": {
       "12": {
-        "unverified": "word/state guard not single-bit at handler 1038:374d | believed: cRam11403d7e == '\\r' ; (((cStack_107 == 's') && (cStack_105 == 'c')) && (cStack_103 == 's')) && (cStack_101 == 'c')"
+        "unverified": "handler 1038:374d and 1140:3d7e | raw town-state byte and text response"
       }
     },
     "124": {
@@ -1743,7 +2274,10 @@
         ]
       },
       "16": {
-        "unverified": "handler 1038:3d30 at 1038:3d35; believed last dialog button == 2"
+        "dialog_result": {
+          "op": "==",
+          "value": 2
+        }
       }
     },
     "81": {
@@ -6867,6 +7401,12 @@
     "none": "No conditions entry means no guard was found.",
     "town70": "FUN_1038_001e references town words +2/+4; bits 16..47 are expanded from those word-wide nonzero tests.",
     "sdf_eq_sdf_cmp": "sdf_eq: {\"sdf_eq\": {\"row\": R, \"col\": C, \"value\": N}}; sdf_cmp: {\"sdf_cmp\": {\"row\": R, \"col\": C, \"op\": \"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; sdf_eq uses \"not\": true for !=.",
-    "event_word": "{\"event_word\": {\"index\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; index is zero-based in the 40-word bank at 1138:000c."
+    "event_word": "{\"event_word\": {\"index\": N, \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; index is zero-based in the 40-word bank at 1138:000c.",
+    "dialog_result": "{\"dialog_result\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; result of FUN_1078_27b6.",
+    "skill": "{\"skill\": {\"stat\": \"mage_lore\", \"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; converter support missing: if-statistic.",
+    "food": "{\"food\": {\"op\": \"==\"|\"!=\"|\"<\"|\">\"|\"<=\"|\">=\", \"value\": N}}; converter support missing: if-has-food.",
+    "have_item": "{\"have_item\": {\"class\": N, \"op\": \"==\"|\"!=\", \"value\": 1}}; converter support missing: if-have-item-class.",
+    "ter_type": "{\"ter_type\": {\"x\": N, \"y\": N, \"mask\": 64, \"want\": 1}}; converter support missing: if-ter-type.",
+    "text_response": "{\"text_response\": {\"op\": \"==\"|\"!=\", \"value\": \"text\"}}; converter support missing: if-text-response."
   }
 }

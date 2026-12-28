@@ -1649,24 +1649,32 @@ def _allocate_encounter_sdf() -> tuple[int, int]:
     )
 
 
-def _normalize_event_condition(condition: dict) -> dict:
+def _normalize_event_condition(
+    condition: dict, strings: list[str] | None = None
+) -> dict:
     # The extracted table spells AND as all and keeps not beside sdf_eq.
     if set(condition) == {"all"}:
         return {
             "and": [
-                _normalize_event_condition(part) for part in condition["all"]
+                _normalize_event_condition(part, strings)
+                for part in condition["all"]
             ]
         }
     if set(condition) == {"or"}:
         return {
             "or": [
-                _normalize_event_condition(part) for part in condition["or"]
+                _normalize_event_condition(part, strings)
+                for part in condition["or"]
             ]
         }
     if set(condition) == {"sdf_eq", "not"}:
         fields = dict(condition["sdf_eq"])
         fields["not"] = condition["not"]
         return {"sdf_eq": fields}
+    if set(condition) == {"text_response"} and strings is not None:
+        value = condition["text_response"]["value"]
+        convert_common.intern_scenario_string(strings, "")
+        convert_common.intern_scenario_string(strings, value)
     return condition
 
 
@@ -1675,7 +1683,8 @@ def _supported_event_condition(condition: dict) -> bool:
         return False
     key = next(iter(condition))
     if key in (
-        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time"
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time",
+        "skill", "food", "have_item", "text_response", "ter_type",
     ):
         return True
     if key in ("and", "or"):
@@ -1688,17 +1697,22 @@ def _supported_event_condition(condition: dict) -> bool:
     return False
 
 
-def _event_condition(condition: dict) -> dict | None:
+def _event_condition(
+    condition: dict, strings: list[str] | None = None
+) -> dict | None:
     # Do not invent a BoE guard for state bytes or unrecognized conditions.
     # The event is still emitted, but without that unknown guard for now.
     if not condition or set(condition) in ({"unverified"}, {"state_byte"}):
         return None
-    normalized = _normalize_event_condition(condition)
+    normalized = _normalize_event_condition(condition, strings)
     return normalized if _supported_event_condition(normalized) else None
 
 
 def build_town_event_nodes(
-    town: ex3.TownRecord, node_table: list[dict], strings: list[str]
+    town: ex3.TownRecord,
+    node_table: list[dict],
+    strings: list[str],
+    scenario_strings: list[str] | None = None,
 ) -> dict[int, dict]:
     """Build action chains for the extracted Exile III town event table."""
     events = TOWN_EVENTS.get(str(town.index), {})
@@ -1732,7 +1746,9 @@ def build_town_event_nodes(
         result[sid] = {
             "actions": actions,
             "event_sdf": event_sdf,
-            "event_condition": _event_condition(conditions.get(sid_text, {})),
+            "event_condition": _event_condition(
+                conditions.get(sid_text, {}), scenario_strings
+            ),
             "event_writes": list(writes.get(sid_text, [])),
         }
     return result
@@ -1745,6 +1761,7 @@ def write_town_spec(
     node_messages: dict[int, int] | None = None,
     encounter_codes: dict[int, int] | None = None,
     special_nodes: dict[int, dict] | None = None,
+    scenario_strings: list[str] | None = None,
 ) -> None:
     """Write town special nodes into the town XML document.
 
@@ -1901,7 +1918,11 @@ def write_town_spec(
 
                 text_parts.extend(
                     convert_common.lower_condition(
-                        event_condition, guard_id, end_id, alloc_guard
+                        event_condition,
+                        guard_id,
+                        end_id,
+                        alloc_guard,
+                        strings=scenario_strings,
                     )
                 )
 
@@ -2226,6 +2247,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
     global ENCOUNTER_SDF_SLOT
     ENCOUNTER_SDF_SLOT = 0
     data = ex3.load_exile3(game_dir)
+    scenario_strings: list[str] = []
     outdoor_texts = ex3.read_exe_outdoor_text_blocks(data.exe_bytes)
     town_meta = build_town_meta(data)
     town_exit_links = build_town_exit_links(data, town_meta, outdoor_texts)
@@ -2567,7 +2589,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 town_strings.append(text)
             node["messages"] = indexed
         town_special_nodes.update(
-            build_town_event_nodes(town, data.special_nodes, town_strings)
+            build_town_event_nodes(
+                town, data.special_nodes, town_strings, scenario_strings
+            )
         )
         write_town_xml(
             out_dir / "towns",
@@ -2592,6 +2616,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
             town_node_messages,
             build_town_encounter_codes(town),
             town_special_nodes,
+            scenario_strings,
         )
         write_talk_xml(
             out_dir / "towns",
@@ -2623,6 +2648,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
         )
 
     write_nop_spec(out_dir / "scenario.spec")
+    convert_common.write_scenario_strings(out_dir / "scenario.xml", scenario_strings)
 
     # A short machine-readable conversion report.
     report = {

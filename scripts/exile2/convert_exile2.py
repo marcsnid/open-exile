@@ -393,24 +393,32 @@ def _town_event_table(
     return TOWN_EVENTS.get(str(record.index), {})
 
 
-def _normalize_event_condition(condition: dict) -> dict:
+def _normalize_event_condition(
+    condition: dict, strings: list[str] | None = None
+) -> dict:
     # The extracted table spells AND as all and keeps not beside sdf_eq.
     if set(condition) == {"all"}:
         return {
             "and": [
-                _normalize_event_condition(part) for part in condition["all"]
+                _normalize_event_condition(part, strings)
+                for part in condition["all"]
             ]
         }
     if set(condition) == {"or"}:
         return {
             "or": [
-                _normalize_event_condition(part) for part in condition["or"]
+                _normalize_event_condition(part, strings)
+                for part in condition["or"]
             ]
         }
     if set(condition) == {"sdf_eq", "not"}:
         fields = dict(condition["sdf_eq"])
         fields["not"] = condition["not"]
         return {"sdf_eq": fields}
+    if set(condition) == {"text_response"} and strings is not None:
+        value = condition["text_response"]["value"]
+        convert_common.intern_scenario_string(strings, "")
+        convert_common.intern_scenario_string(strings, value)
     return condition
 
 
@@ -419,7 +427,8 @@ def _supported_event_condition(condition: dict) -> bool:
         return False
     key = next(iter(condition))
     if key in (
-        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time"
+        "sdf_eq", "sdf_cmp", "dialog_result", "event_word", "time",
+        "skill", "food", "have_item", "text_response", "ter_type",
     ):
         return True
     if key in ("and", "or"):
@@ -457,6 +466,7 @@ def build_special_nodes(
     record: ex2.TownRecord | ex2.OutdoorRecord,
     dim: int,
     node_table: list[dict],
+    scenario_strings: list[str] | None = None,
 ) -> tuple[dict[int, dict], list[str]]:
     global ENCOUNTER_SDF_SLOT
 
@@ -494,7 +504,7 @@ def build_special_nodes(
                     ))
             condition = conditions.get(str(sid), {})
             normalized = (
-                _normalize_event_condition(condition)
+                _normalize_event_condition(condition, scenario_strings)
                 if condition and set(condition) != {"unverified"}
                 else {}
             )
@@ -531,6 +541,7 @@ def write_special_xml(
     record: ex2.TownRecord | ex2.OutdoorRecord,
     dim: int,
     special_nodes: dict[int, dict],
+    scenario_strings: list[str] | None = None,
 ) -> None:
     used_ids = _used_special_ids(record, dim)
     next_extra = max(
@@ -597,7 +608,11 @@ def write_special_xml(
             # action and write allocations so existing chain ids stay stable.
             text_parts.extend(
                 convert_common.lower_condition(
-                    event_condition, action_ids[0], end_id, alloc_guard
+                    event_condition,
+                    action_ids[0],
+                    end_id,
+                    alloc_guard,
+                    strings=scenario_strings,
                 )
             )
         elif event_time is not None:
@@ -886,6 +901,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
 
     ENCOUNTER_SDF_SLOT = 0
     data = ex2.load_exile2(game_dir)
+    scenario_strings: list[str] = []
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -989,7 +1005,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             item_id_by_name,
         )
         special_nodes, spec_strings = build_special_nodes(
-            town, town.dim, data.special_nodes
+            town, town.dim, data.special_nodes, scenario_strings
         )
         write_town_xml(
             out_dir / "towns",
@@ -1007,6 +1023,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             town,
             town.dim,
             special_nodes,
+            scenario_strings,
         )
         write_talk_xml(out_dir / "towns", town.index)
 
@@ -1018,7 +1035,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             sector_roads[sector.index],
         )
         special_nodes, spec_strings = build_special_nodes(
-            sector, OUTDOOR_DIM, data.special_nodes
+            sector, OUTDOOR_DIM, data.special_nodes, scenario_strings
         )
         write_outdoor_xml(out_dir / "out", sector, spec_strings)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"
@@ -1027,8 +1044,10 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             sector,
             OUTDOOR_DIM,
             special_nodes,
+            scenario_strings,
         )
 
+    convert_common.write_scenario_strings(out_dir / "scenario.xml", scenario_strings)
     print(
         f"Wrote {len(data.towns)} towns and {len(data.outdoors)} outdoor sectors "
         f"to {out_dir} ({tile_count} terrain tiles)."
