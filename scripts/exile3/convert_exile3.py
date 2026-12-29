@@ -1773,6 +1773,7 @@ def build_town_event_nodes(
     town: ex3.TownRecord,
     node_table: list[dict],
     strings: list[str],
+    rt_string_blocks: dict[int, list[str]],
     scenario_strings: list[str] | None = None,
 ) -> dict[int, dict]:
     """Build action chains for the extracted Exile III town event table."""
@@ -1804,6 +1805,22 @@ def build_town_event_nodes(
                         "disp-msg",
                         {"msg": (msg, -1, -1), "sdf": event_sdf},
                     ))
+            elif event["action"] == "local_message":
+                uid = ex3.town_text_bank(town.index) * 300 + event["slot"]
+                block = uid // 16 + 1
+                slot_in_block = uid % 16
+                block_strings = rt_string_blocks.get(block, [])
+                if slot_in_block >= len(block_strings):
+                    continue
+                text = block_strings[slot_in_block]
+                if not text:
+                    continue
+                msg = len(strings)
+                strings.append(text)
+                actions.append((
+                    "disp-msg",
+                    {"msg": (msg, -1, -1), "sdf": event_sdf},
+                ))
             elif event["action"] == "activate":
                 actions.append((
                     "once-town-encounter",
@@ -2703,7 +2720,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
             node["messages"] = indexed
         town_special_nodes.update(
             build_town_event_nodes(
-                town, data.special_nodes, town_strings, scenario_strings
+                town, data.special_nodes, town_strings, rt_string_blocks,
+                scenario_strings
             )
         )
         write_town_xml(

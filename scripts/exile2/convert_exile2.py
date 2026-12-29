@@ -515,7 +515,17 @@ def build_special_nodes(
             # share one marker to keep the event from running again.
             actions: list[tuple[str, dict]] = []
             for event in event_actions:
-                if event["action"] == "show":
+                if event["action"] == "message":
+                    text = string_resources.get(event["string_id"], "")
+                    if not text:
+                        continue
+                    msg = convert_common.intern_scenario_string(
+                        strings, decode_special_text(text)
+                    )
+                    actions.append((
+                        "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
+                    ))
+                elif event["action"] == "show":
                     node = node_table[event["node"]]
                     for text in node.get("messages", []):
                         msg = len(strings)
