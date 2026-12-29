@@ -1613,6 +1613,58 @@ def build_town_special_nodes(
     return result
 
 
+def build_town_local_special_nodes(
+    town: ex3.TownRecord,
+    exe_data: bytes,
+    blocks: dict[int, list[str]],
+    terrain_names: list[str],
+) -> dict[int, dict]:
+    """Build town-local messages and hidden-passage writes for map specials."""
+    secret_door_targets: dict[str, int] = {}
+    for target_id, name in enumerate(terrain_names):
+        if "Secret Door" not in name:
+            continue
+        for suffix in (" w. Secret Door", " (w. Secret Door)"):
+            if name.endswith(suffix):
+                base_name = name[: -len(suffix)]
+                if base_name in ("Wall", "Basalt Wall", "Adobe Wall"):
+                    secret_door_targets[base_name] = target_id
+                break
+
+    dim = town.layout.dim
+    result: dict[int, dict] = {}
+    for loc, sid in zip(town.special_locs, town.spec_id):
+        if loc == (0, 0) or sid < 100:
+            continue
+        x, y = loc
+        if not (0 <= x < dim and 0 <= y < dim):
+            continue
+        terrain_id = town.terrain[x][y]
+        if 237 <= terrain_id <= 242:
+            continue
+
+        messages = ex3.town_special_messages(
+            exe_data, town.index, sid, blocks
+        )
+        target_id = secret_door_targets.get(terrain_names[terrain_id])
+        write = None
+        if target_id is not None:
+            write = {
+                "change_ter": {"x": x, "y": y, "ter": target_id}
+            }
+        if not messages and write is None:
+            continue
+
+        # A spec id has one local message list; retain its first result while
+        # collecting writes from every placement sharing that id.
+        node = result.setdefault(sid, {"messages": [], "writes": []})
+        if not node["messages"]:
+            node["messages"] = messages
+        if write is not None:
+            node["writes"].append(write)
+    return result
+
+
 def build_outdoor_special_nodes(
     sector: ex3.OutdoorRecord, node_table: list[dict]
 ) -> dict[int, dict]:
@@ -1996,9 +2048,16 @@ def write_town_spec(
         set_sdfs = node.get("set_sdfs", [])
         give_items = node.get("give_items", [])
         messages = node.get("messages", [])
+        writes = node.get("writes", [])
         encounter = encounter_codes.get(sid) if encounter_codes else None
-        if not (set_sdfs or give_items or messages or encounter is not None):
+        if not (set_sdfs or give_items or messages or writes or encounter is not None):
             continue
+        derived = nodes.get(sid)
+        has_transition = derived is not None and derived[0] in (
+            "set-sector",
+            "stair",
+            "button-generic",
+        )
 
         end_id = next_extra
         next_extra += 1
@@ -2018,12 +2077,13 @@ def write_town_spec(
         for msg in messages:
             actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
 
-        if not actions:
+        if not actions and not writes:
             emit("nop", end_id)
             continue
 
         action_ids = [next_extra + i for i in range(len(actions))]
-        next_extra += len(actions)
+        write_start = next_extra + len(actions) if writes else None
+        next_extra += len(actions) + len(writes)
 
         if set_sdfs:
             # One-shot guard: if the marker is already set, skip to the end;
@@ -2035,12 +2095,19 @@ def write_town_spec(
                 ex1=(1, end_id, -1),
                 ex2=(1, action_ids[0], -1),
             )
-        else:
+        elif action_ids:
             # No guard: the first action is the entry point.
             action_ids[0] = sid
+        else:
+            # A writes-only local node still needs an entry point.
+            emit("nop", sid, jump=write_start)
 
         for i, (opcode, fields) in enumerate(actions):
-            jump = action_ids[i + 1] if i + 1 < len(action_ids) else end_id
+            jump = (
+                action_ids[i + 1]
+                if i + 1 < len(action_ids)
+                else write_start if writes else end_id
+            )
             emit(
                 opcode,
                 action_ids[i],
@@ -2051,7 +2118,22 @@ def write_town_spec(
                 jump=jump,
             )
 
-        emit("nop", end_id)
+        if writes:
+            write_parts = convert_common.emit_writes(writes, write_start)
+            lines = write_parts[-1].splitlines()
+            for line_index, line in enumerate(lines):
+                if line.strip().startswith("goto "):
+                    lines[line_index] = f"\tgoto {end_id}"
+            write_parts[-1] = "\n".join(lines) + "\n"
+            text_parts.extend(write_parts)
+
+        if has_transition:
+            # Local messages and writes must not discard an existing portal or
+            # stair transition for the same special id.
+            opcode, ex1, ex2 = derived
+            emit(opcode, end_id, ex1=ex1, ex2=ex2)
+        else:
+            emit("nop", end_id)
 
     # Derived gates/stairs/encounters that are not in the 0x8005 table.
     for sid in sorted(set(nodes) | set(node_messages)):
@@ -2261,6 +2343,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
     global ENCOUNTER_SDF_SLOT
     ENCOUNTER_SDF_SLOT = 0
     data = ex3.load_exile3(game_dir)
+    rt_string_blocks = ex3.read_rt_string_blocks(data.exe_bytes)
     scenario_strings: list[str] = []
     outdoor_texts = ex3.read_exe_outdoor_text_blocks(data.exe_bytes)
     town_meta = build_town_meta(data)
@@ -2596,6 +2679,22 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
         town_special_nodes = build_town_special_nodes(
             town, data.special_nodes, data.terrain_names
         )
+        local_special_nodes = build_town_local_special_nodes(
+            town, data.exe_bytes, rt_string_blocks, data.terrain_names
+        )
+        for sid, local_node in local_special_nodes.items():
+            node = town_special_nodes.get(sid)
+            if node is None:
+                town_special_nodes[sid] = local_node
+                continue
+            # White-spot nodes keep their decoded actions; local placements
+            # only add their messages and any hidden-passage writes.
+            existing_messages = node.setdefault("messages", [])
+            existing_messages.extend(
+                text for text in local_node["messages"]
+                if text not in existing_messages
+            )
+            node.setdefault("writes", []).extend(local_node["writes"])
         for sid, node in town_special_nodes.items():
             indexed = []
             for text in node.get("messages", []):

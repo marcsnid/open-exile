@@ -1112,6 +1112,75 @@ def read_ne_resources(exe_data: bytes) -> dict[int, list[tuple[int, int, int]]]:
     return result
 
 
+RT_STRING_SLOTS_PER_BLOCK = 16
+
+
+def read_rt_string_blocks(exe_data: bytes) -> dict[int, list[str]]:
+    """Read the 0x8006 RT_STRING resources, keyed by their masked id."""
+    blocks: dict[int, list[str]] = {}
+    for off, length, rid in read_ne_resources(exe_data).get(0x8006, []):
+        raw = exe_data[off : off + length]
+        strings: list[str] = []
+        p = 0
+        for _ in range(RT_STRING_SLOTS_PER_BLOCK):
+            if p >= len(raw):
+                strings.extend([""] * (RT_STRING_SLOTS_PER_BLOCK - len(strings)))
+                break
+            string_length = raw[p]
+            p += 1
+            if string_length == 0:
+                strings.append("")
+                continue
+            if p + string_length > len(raw):
+                strings.append("")
+                strings.extend([""] * (RT_STRING_SLOTS_PER_BLOCK - len(strings)))
+                break
+            strings.append(
+                raw[p : p + string_length].decode("latin-1", errors="replace")
+            )
+            p += string_length
+        # Alignment zeroes after the sixteenth string are resource padding.
+        blocks[rid & 0x7FFF] = strings
+    return blocks
+
+
+def town_text_bank(town_index: int) -> int:
+    """Return the executable text-bank index used by a town."""
+    if town_index < 20:
+        return (town_index - town_index % 4) // 5 + 52
+    if town_index < 40:
+        return town_index // 5 + 52
+    return (town_index - 40) // 10 + 60
+
+
+def town_special_messages(
+    exe_data: bytes,
+    town_index: int,
+    spec_id: int,
+    blocks: dict[int, list[str]] | None = None,
+) -> list[str]:
+    """Return the non-empty town-local strings displayed by a special id."""
+    if spec_id < 100:
+        return []
+    if blocks is None:
+        blocks = read_rt_string_blocks(exe_data)
+    if spec_id < 200:
+        slot_requests = [spec_id - 100]
+    else:
+        slot_requests = [spec_id - 200, spec_id - 199]
+
+    messages = []
+    for slot_request in slot_requests:
+        string_id = town_text_bank(town_index) * 300 + slot_request
+        block = blocks.get(string_id // RT_STRING_SLOTS_PER_BLOCK + 1)
+        if block is None:
+            continue
+        slot = string_id % RT_STRING_SLOTS_PER_BLOCK
+        if slot < len(block) and block[slot]:
+            messages.append(block[slot])
+    return messages
+
+
 def read_exe_outdoor_text_blocks(exe_data: bytes) -> list[list[str]]:
     """Read Exile's per-outdoor-sector length-prefixed text blocks.
 
