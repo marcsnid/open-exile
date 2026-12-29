@@ -140,7 +140,11 @@
         }
       },
       "15": {
-        "unverified": "1030:0c84 (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 5
+        }
       }
     },
     "11": {
@@ -171,7 +175,11 @@
         }
       },
       "12": {
-        "unverified": "1030:13d5 (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 8
+        }
       }
     },
     "19": {
@@ -466,7 +474,11 @@
         }
       },
       "11": {
-        "unverified": "1030:28c7 (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 10
+        }
       }
     },
     "35": {
@@ -651,7 +663,11 @@
         }
       },
       "16": {
-        "unverified": "1030:3ad0 (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 12
+        }
       }
     },
     "42": {
@@ -701,7 +717,11 @@
         }
       },
       "15": {
-        "unverified": "1030:3edc (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 14
+        }
       }
     },
     "48": {
@@ -994,10 +1014,18 @@
         ]
       },
       "4": {
-        "unverified": "1030:582e (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 23
+        }
       },
       "5": {
-        "unverified": "1030:587c (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 18
+        }
       },
       "11": {
         "unverified": "1030:5904 (state 0x2358)"
@@ -1249,7 +1277,11 @@
         ]
       },
       "3": {
-        "unverified": "1030:4bbf (helper result)"
+        "skill": {
+          "stat": "mage_lore",
+          "op": "<",
+          "value": 19
+        }
       }
     },
     "57": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lower selected unverified state-word conditions through their SDF mirrors."""
+"""Lower selected unverified conditions to their source semantics."""
 import argparse
 import json
 import re
@@ -20,6 +20,17 @@ RULES = [
     (77, 3, 0x216c, ">", 0),
     (52, 14, 0x1f80, "==", 0),
     (50, 4, 0x1f52, ">", 0),
+]
+
+SKILL_RULES = [
+    (10, 15, "1030:0c84", 5),
+    (18, 12, "1030:13d5", 8),
+    (32, 11, "1030:28c7", 10),
+    (41, 16, "1030:3ad0", 12),
+    (43, 15, "1030:3edc", 14),
+    (55, 3, "1030:4bbf", 19),
+    (66, 4, "1030:582e", 23),
+    (66, 5, "1030:587c", 18),
 ]
 
 
@@ -46,6 +57,20 @@ def lower(data):
         else:
             replacement = {"sdf_cmp": {"row": row, "col": col, "op": op, "value": value}}
         conditions[str(town)][str(special)] = replacement
+        lowered += 1
+    for town, special, citation, value in SKILL_RULES:
+        label = f"{town}/{special} {citation}"
+        condition = conditions.get(str(town), {}).get(str(special))
+        if not isinstance(condition, dict) or "unverified" not in condition:
+            skipped.append(f"{label}: condition is not unverified")
+            continue
+        note = condition["unverified"]
+        if not isinstance(note, str) or citation not in note:
+            skipped.append(f"{label}: unverified text does not reference citation")
+            continue
+        conditions[str(town)][str(special)] = {
+            "skill": {"stat": "mage_lore", "op": "<", "value": value}
+        }
         lowered += 1
     return lowered, skipped
 
