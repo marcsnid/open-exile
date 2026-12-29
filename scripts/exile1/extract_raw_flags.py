@@ -12,7 +12,10 @@ SWITCH_RE = re.compile(r"\bswitch\s*\(\s*param_2\s*\)")
 IF_RE = re.compile(r"\b(?:else\s+)?if\s*\(\s*param_2\s*==\s*(0[xX][0-9a-fA-F]+|\d+)\s*\)\s*\{")
 CASE_RE = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:")
 DEFAULT_RE = re.compile(r"\s*default\s*:")
-ASSIGN_RE = re.compile(r"\b[ui]Ram10b8([0-9a-fA-F]{4})\s*(?<![=<>!])=(?!=)\s*([^;]+);")
+ASSIGN_RE = re.compile(
+    r"\b(?:[ui]Ram10b8|DAT_10b8_)([0-9a-fA-F]{4})\s*"
+    r"(?P<operator>=|\+=|-=)(?!=)\s*(?P<expression>[^;]+);"
+)
 CONSTANT_RE = re.compile(r"(?:0[xX][0-9a-fA-F]+|-?\d+)\Z")
 
 
@@ -64,16 +67,17 @@ def extract_body(body, towns, writer, records):
             branch_stack.append((branch_depth, int(branch.group(1), 0)))
         attribution = [branch_stack[-1][1]] if branch_stack else active
         for match in ASSIGN_RE.finditer(line):
-            expression = match.group(2).strip()
+            expression = match.group("expression").strip()
             if CONSTANT_RE.fullmatch(expression) is None:
                 skipped += 1
                 continue
             found += 1
             address = int(match.group(1), 16)
             value = int(expression, 16 if expression.lower().startswith("0x") else 10)
+            operator = match.group("operator")
             for town in towns:
                 for sid in attribution or [None]:
-                    records.append((town, sid, address, value, writer))
+                    records.append((town, sid, address, value, writer, operator))
         depth += line.count("{") - line.count("}")
         while branch_stack and depth < branch_stack[-1][0]:
             branch_stack.pop()
@@ -147,12 +151,16 @@ def apply_writes(path, records, word_map):
     data["state_word_map"] = word_map
     events, writes = data.setdefault("events", {}), data.setdefault("writes", {})
     changed, added, inactive = set(), 0, 0
-    for town, sid, address, value, _ in records:
+    for town, sid, address, value, _, operator in records:
         if sid is None or sid <= 0:
             inactive += 1
             continue
         entry = word_map[f"0010b8:{address:04x}"]
-        write = {"set_sdf": {"row": entry["row"], "col": entry["col"], "value": value}}
+        if operator == "=":
+            write = {"set_sdf": {"row": entry["row"], "col": entry["col"], "value": value}}
+        else:
+            delta = value if operator == "+=" else -value
+            write = {"inc_sdf": {"row": entry["row"], "col": entry["col"], "delta": delta}}
         town_key, sid_key = str(town), str(sid)
         town_events = events.setdefault(town_key, {})
         town_writes = writes.setdefault(town_key, {})

@@ -133,7 +133,11 @@
         }
       },
       "14": {
-        "unverified": "1030:0c55 (state 0x2526)"
+        "sdf_eq": {
+          "row": 181,
+          "col": 0,
+          "value": 0
+        }
       },
       "15": {
         "unverified": "1030:0c84 (helper result)"
@@ -190,7 +194,11 @@
         }
       },
       "18": {
-        "unverified": "1030:1660 (state 0x2538)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 40,
+          "value": 0
+        }
       }
     },
     "20": {
@@ -204,7 +212,11 @@
         "unverified": "1030:1b10 (state 0x1cf4)"
       },
       "14": {
-        "unverified": "1030:1b6d (state 0x2536)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 39,
+          "value": 0
+        }
       }
     },
     "21": {
@@ -289,7 +301,12 @@
         "unverified": "1030:3006 (state 0x1d98)"
       },
       "14": {
-        "unverified": "1030:3102 (state 0x252e)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 36,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "30": {
@@ -390,10 +407,20 @@
         ]
       },
       "12": {
-        "unverified": "1030:241e (state 0x252a)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 35,
+          "op": ">",
+          "value": 0
+        }
       },
       "14": {
-        "unverified": "1030:2467 (state 0x252a)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 35,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "31": {
@@ -462,16 +489,29 @@
         }
       },
       "2": {
-        "unverified": "1030:2b8f (state 0x1e22)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 18,
+          "value": 0
+        }
       },
       "3": {
         "unverified": "1030:2bd8 (states 0x1b46, 0x1b2a and 0x2562)"
       },
       "4": {
-        "unverified": "1030:2ca6 (state 0x1b2a)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 42,
+          "value": 0
+        }
       },
       "5": {
-        "unverified": "1030:2cd8 (state 0x1e2c)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 19,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "37": {
@@ -634,7 +674,11 @@
         }
       },
       "7": {
-        "unverified": "1030:3caf (state 0x2530)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 37,
+          "value": 0
+        }
       }
     },
     "43": {
@@ -959,7 +1003,11 @@
         "unverified": "1030:5904 (state 0x2358)"
       },
       "12": {
-        "unverified": "1030:594d (state 0x2534)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 38,
+          "value": 0
+        }
       }
     },
     "67": {
@@ -1123,7 +1171,12 @@
         }
       },
       "3": {
-        "unverified": "1030:686c (state 0x216c)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 34,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "29": {
@@ -1358,7 +1411,11 @@
         "unverified": "1030:45e6 (states 0x2532 and 0x1bd6)"
       },
       "14": {
-        "unverified": "1030:4753 (state 0x1f80)"
+        "sdf_eq": {
+          "row": 180,
+          "col": 48,
+          "value": 0
+        }
       }
     },
     "0": {
@@ -1398,7 +1455,12 @@
     },
     "50": {
       "4": {
-        "unverified": "1030:43db (state 0x1f52)"
+        "sdf_cmp": {
+          "row": 180,
+          "col": 23,
+          "op": ">",
+          "value": 0
+        }
       }
     },
     "51": {
@@ -5400,6 +5462,13 @@
             "col": 1,
             "value": 20
           }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 0,
+            "value": 1
+          }
         }
       ]
     },
@@ -5440,6 +5509,13 @@
             "row": 180,
             "col": 3,
             "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 45,
+            "value": 2
           }
         }
       ]
@@ -5590,6 +5666,15 @@
             "value": 1
           }
         }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 2,
+            "value": 0
+          }
+        }
       ]
     },
     "17": {
@@ -5638,6 +5723,13 @@
             "row": 369,
             "col": 38,
             "value": 3
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 2,
+            "value": 0
           }
         }
       ],
@@ -5849,6 +5941,34 @@
             "col": 45,
             "value": 22
           }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 1,
+            "value": 2
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 42,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 1,
+            "value": 4
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 1,
+            "value": 7
+          }
         }
       ],
       "4": [
@@ -5945,6 +6065,15 @@
             "value": 1
           }
         }
+      ],
+      "2": [
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 47,
+            "value": 1
+          }
+        }
       ]
     },
     "49": {
@@ -5994,6 +6123,13 @@
             "col": 7,
             "value": 22
           }
+        },
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 48,
+            "value": 0
+          }
         }
       ],
       "1": [
@@ -6002,6 +6138,13 @@
             "row": 180,
             "col": 24,
             "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 43,
+            "value": 1
           }
         }
       ]
@@ -6749,6 +6892,13 @@
             "col": 26,
             "value": 20
           }
+        },
+        {
+          "set_sdf": {
+            "row": 181,
+            "col": 1,
+            "value": 8
+          }
         }
       ]
     },
@@ -6778,6 +6928,35 @@
           "set_sdf": {
             "row": 180,
             "col": 34,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "37": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 46,
+            "value": 20
+          }
+        }
+      ]
+    },
+    "55": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 44,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 180,
+            "col": 49,
             "value": 1
           }
         }
@@ -7523,6 +7702,83 @@
       "col": 41,
       "width": 2,
       "writer": "1030:5538",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1b2a": {
+      "row": 180,
+      "col": 42,
+      "width": 2,
+      "writer": "1030:2b14",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1b48": {
+      "row": 180,
+      "col": 43,
+      "width": 2,
+      "writer": "1030:4587",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1b4a": {
+      "row": 180,
+      "col": 44,
+      "width": 2,
+      "writer": "1030:4adc",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1bc6": {
+      "row": 180,
+      "col": 45,
+      "width": 2,
+      "writer": "1030:02e8",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1e48": {
+      "row": 180,
+      "col": 46,
+      "width": 2,
+      "writer": "1030:31fb",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1f26": {
+      "row": 180,
+      "col": 47,
+      "width": 2,
+      "writer": "1030:411b",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1f80": {
+      "row": 180,
+      "col": 48,
+      "width": 2,
+      "writer": "1030:4587",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:1fb0": {
+      "row": 180,
+      "col": 49,
+      "width": 2,
+      "writer": "1030:4adc",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:2526": {
+      "row": 181,
+      "col": 0,
+      "width": 2,
+      "writer": "1030:01a9",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:2562": {
+      "row": 181,
+      "col": 1,
+      "width": 2,
+      "writer": "1030:2b14",
+      "note": "raw Exile I state word"
+    },
+    "0010b8:258a": {
+      "row": 181,
+      "col": 2,
+      "width": 2,
+      "writer": "1030:10a0",
       "note": "raw Exile I state word"
     }
   }
