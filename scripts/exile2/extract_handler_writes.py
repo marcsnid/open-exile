@@ -118,14 +118,10 @@ def apply_writes(path, found_writes, candidate_lines):
     writes = data.setdefault("writes", {})
     generated = {}
     skipped_sid = 0
-    skipped_event = 0
 
     for town, sid, x, y, ter in found_writes:
         if sid == "?":
             skipped_sid += 1
-            continue
-        if town not in events or sid not in events[town]:
-            skipped_event += 1
             continue
         generated.setdefault((town, sid), []).append(
             {"change_ter": {"x": x, "y": y, "ter": ter}}
@@ -134,6 +130,8 @@ def apply_writes(path, found_writes, candidate_lines):
     for (town, sid), change_ters in sorted(
         generated.items(), key=lambda item: (int(item[0][0]), int(item[0][1]))
     ):
+        town_events = events.setdefault(town, {})
+        town_events.setdefault(sid, [])
         town_writes = writes.setdefault(town, {})
         preserved = [
             write
@@ -148,9 +146,8 @@ def apply_writes(path, found_writes, candidate_lines):
     print(
         f"summary: towns_updated={len({town for town, _ in generated})} "
         f"events_updated={len(generated)} writes_written={writes_written} "
-        f"writes_skipped={skipped_sid + skipped_event} "
+        f"writes_skipped={skipped_sid} "
         f"skipped_sid=?={skipped_sid} "
-        f"skipped_event_not_in_events={skipped_event} "
         f"computed_loop_0x3b78_candidates={candidate_lines}"
     )
 
