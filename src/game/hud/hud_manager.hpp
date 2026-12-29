@@ -22,6 +22,8 @@
 
 #include "location.hpp"
 
+#include <ui/Graphics/Color.hpp>
+
 namespace ui {
 struct RenderTarget;
 struct Clock;
@@ -101,6 +103,7 @@ struct cHudManager {
 	
 	// Append a message to the log panel.
 	void add_log(std::string msg);
+	void add_log(std::string msg, ui::Color colour);
 
 	// The game sets its current mode before drawing; the HUD uses it to pick
 	// the action-tray button set without linking against game state.
@@ -145,7 +148,11 @@ private:
 	location tray_offset;  // current offset from the default tray slot
 	ui::Clock& press_clock();  // double-press timing (snap home)
 	
-	std::deque<std::string> log_lines;
+	struct LogLine {
+		std::string message;
+		ui::Color colour;
+	};
+	std::deque<LogLine> log_lines;
 };
 
 cHudManager& hud();

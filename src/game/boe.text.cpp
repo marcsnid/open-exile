@@ -51,6 +51,7 @@ struct cLogEntry {
 	std::vector<std::string> lines;   // wrapped, ready to draw
 	unsigned duplicates = 1;
 	unsigned indent = 0;              // hanging indent for wrapped lines
+	ui::Color colour = Colours::BLACK;
 };
 
 std::deque<cLogEntry> text_log;
@@ -1171,14 +1172,18 @@ void add_string_to_buf(std::string str) {
 	// it can be passed as an argument to various other functions
 	size_t starting_indent = str.find_first_not_of(' ');
 	if(starting_indent != std::string::npos)
-		add_string_to_buf(str, starting_indent + 2);
+		add_string_to_buf(str, starting_indent + 2, Colours::BLACK);
 }
 
 void add_string_to_buf(std::string str, unsigned short indent) {
+	add_string_to_buf(str, indent, Colours::BLACK);
+}
+
+void add_string_to_buf(std::string str, unsigned short indent, ui::Color colour) {
 	if(overall_mode == MODE_STARTUP)
 		return;
 	if(str.empty()) return;
-	hud().add_log(str);
+	hud().add_log(str, colour);
 	if(str.find_last_not_of(' ') == std::string::npos)
 		return;
 
@@ -1195,11 +1200,13 @@ void add_string_to_buf(std::string str, unsigned short indent) {
 
 	if(!text_log.empty() && text_log.back().message == str) {
 		text_log.back().duplicates++;
+		text_log.back().colour = colour;
 		rewrap_entry(text_log.back(), width);
 	} else {
 		cLogEntry entry;
 		entry.message = str;
 		entry.indent = indent;
+		entry.colour = colour;
 		text_log.push_back(std::move(entry));
 		rewrap_entry(text_log.back(), width);
 		while(text_log.size() > TEXT_LOG_MAX_ENTRIES) text_log.pop_front();
@@ -1272,6 +1279,7 @@ void print_buf () {
 	size_t line_index = 0;
 	int row = 0;
 	for(const cLogEntry& entry : text_log) {
+		line_style.colour = entry.colour;
 		for(const std::string& line : entry.lines) {
 			if(line_index >= first) {
 				if(row >= LINES_IN_TEXT_WIN) break;

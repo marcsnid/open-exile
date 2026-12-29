@@ -999,7 +999,8 @@ void cHudManager::draw(ui::RenderTarget& targ) {
 	rectangle line_rect = {log_head.bottom + 8 + TEXT_TOP_PAD, logr.left + 6, log_head.bottom + 8 + TEXT_TOP_PAD + line_h, logr.right - 6};
 	auto it = log_lines.end() - show;
 	for(size_t i = 0; i < show; i++, ++it) {
-		win_draw_string(targ, line_rect, *it, eTextMode::ELLIPSIS, log_style);
+		log_style.colour = it->colour;
+		win_draw_string(targ, line_rect, it->message, eTextMode::ELLIPSIS, log_style);
 		line_rect.top += line_h;
 		line_rect.bottom += line_h;
 	}
@@ -1370,13 +1371,17 @@ bool cHudManager::handle_release(location /*p*/) {
 }
 
 void cHudManager::add_log(std::string msg) {
+	add_log(std::move(msg), TEXT_MAIN);
+}
+
+void cHudManager::add_log(std::string msg, ui::Color colour) {
 	// Collapse runs of identical messages is a phase-2 nicety; keep the raw
 	// text for now, trimmed to one line.
 	while(!msg.empty() && (msg.back() == '\n' || msg.back() == '\r'))
 		msg.pop_back();
 	if(msg.empty())
 		return;
-	log_lines.push_back(msg);
+	log_lines.push_back({std::move(msg), colour});
 	while(log_lines.size() > 200)
 		log_lines.pop_front();
 }
