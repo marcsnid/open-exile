@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Extract Exile III town handler text-message actions.
 
-The input is the instruction dump at /tmp/exile3-handler-ins.json.  A call to
-1008:37de displays a message when its nearby pushes supply a literal message
-slot and a bank.  Without --apply this is a deterministic dry run; with
---apply, the extracted messages are written to the JSON event file.
+The input is the instruction dump at /tmp/exile3-handler-ins.json.  Calls to
+1008:37de and 1008:3812 display messages when their nearby pushes supply
+literal message slots and banks.  Without --apply this is a deterministic dry
+run; with --apply, the extracted messages are written to the JSON event file.
 """
 
 from __future__ import annotations
@@ -101,6 +101,34 @@ def extract_handlers(
             call = instruction.get("call")
             if call == OTHER_MESSAGE_CALL:
                 counts["calls_3812"] += 1
+                pushes = nearby_pushes(instructions, index)
+                if len(pushes) != 5:
+                    counts["skipped_dynamic"] += 1
+                    continue
+
+                # The chronological pushes are mode, slot2, bank2, slot1,
+                # bank1.  Emit slot1 first, followed by slot2.
+                slot1 = literal_number(pushes[3])
+                slot2 = literal_number(pushes[1])
+                if (
+                    slot1 is None
+                    or slot2 is None
+                    or not 0 <= slot1 <= 299
+                    or not 0 <= slot2 <= 299
+                ):
+                    counts["skipped_dynamic"] += 1
+                    continue
+
+                sid = target_to_id.get(instruction.get("case_target"))
+                if sid is None:
+                    counts["skipped_unattributed"] += 1
+                    continue
+
+                counts["extracted_3812"] += 1
+                for town in towns:
+                    records.append((town, sid, slot1))
+                    records.append((town, sid, slot2))
+                continue
             if call != MESSAGE_CALL:
                 continue
 
@@ -213,7 +241,8 @@ def main() -> None:
             f"calls={counts['calls']} extracted={counts['extracted']} "
             f"skipped_dynamic={counts['skipped_dynamic']} "
             f"skipped_unattributed={counts['skipped_unattributed']} "
-            f"calls_3812={counts['calls_3812']}"
+            f"calls_3812={counts['calls_3812']} "
+            f"extracted_3812={counts['extracted_3812']}"
         )
         return
 
@@ -224,7 +253,9 @@ def main() -> None:
         f"summary: towns_updated={towns_updated} events_updated={events_updated} "
         f"new_events={new_events} local_message_actions_written={messages_written} "
         f"skipped_dynamic={counts['skipped_dynamic']} "
-        f"skipped_unattributed={counts['skipped_unattributed']}"
+        f"skipped_unattributed={counts['skipped_unattributed']} "
+        f"calls_3812={counts['calls_3812']} "
+        f"extracted_3812={counts['extracted_3812']}"
     )
 
 
