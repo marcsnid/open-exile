@@ -1167,23 +1167,14 @@ short print_terrain(location space) {
 	return (short) which_terrain;
 }
 
-void add_string_to_buf(std::string str) {
-	// This is a separate overload instead of using a defaulted parameter so that
-	// it can be passed as an argument to various other functions
-	size_t starting_indent = str.find_first_not_of(' ');
-	if(starting_indent != std::string::npos)
-		add_string_to_buf(str, starting_indent + 2, Colours::BLACK);
-}
-
-void add_string_to_buf(std::string str, unsigned short indent) {
-	add_string_to_buf(str, indent, Colours::BLACK);
-}
-
-void add_string_to_buf(std::string str, unsigned short indent, ui::Color colour) {
+static void add_string_to_buf_impl(std::string str, unsigned short indent, ui::Color colour, bool hud_use_default_colour) {
 	if(overall_mode == MODE_STARTUP)
 		return;
 	if(str.empty()) return;
-	hud().add_log(str, colour);
+	if(hud_use_default_colour)
+		hud().add_log(str);
+	else
+		hud().add_log(str, colour);
 	if(str.find_last_not_of(' ') == std::string::npos)
 		return;
 
@@ -1217,6 +1208,22 @@ void add_string_to_buf(std::string str, unsigned short indent, ui::Color colour)
 		long bottom = text_sbar->getMaximum() - LINES_IN_TEXT_WIN;
 		text_sbar->setPosition(bottom > 0 ? bottom : 0);
 	}
+}
+
+void add_string_to_buf(std::string str) {
+	// This is a separate overload instead of using a defaulted parameter so that
+	// it can be passed as an argument to various other functions
+	size_t starting_indent = str.find_first_not_of(' ');
+	if(starting_indent != std::string::npos)
+		add_string_to_buf_impl(str, starting_indent + 2, Colours::BLACK, true);
+}
+
+void add_string_to_buf(std::string str, unsigned short indent) {
+	add_string_to_buf_impl(str, indent, Colours::BLACK, true);
+}
+
+void add_string_to_buf(std::string str, unsigned short indent, ui::Color colour) {
+	add_string_to_buf_impl(str, indent, colour, false);
 }
 
 void add_caster_needs_to_buf(std::string needs_what, unsigned short pre_indent, unsigned short indent) {

@@ -20,6 +20,7 @@
 #include "sounds.hpp"
 #include "boe.townspec.hpp"
 #include "boe.graphics.hpp"
+#include "gfx/render_shapes.hpp"
 #include "boe.fileio.hpp"
 #include "boe.specials.hpp"
 #include "boe.town_move_special.hpp"
@@ -2609,8 +2610,14 @@ void oneshot_spec(const runtime_state& ctx) {
 					ctx.next_spec = spec.ex2b;
 			}
 			else {
+				if(spec.ex1a >= 0 && spec.ex1a < univ.scenario.scen_items.size())
+					add_string_to_buf(fmt::format("You get {}.", univ.scenario.scen_items[spec.ex1a].full_name), 2, Colours::GREEN);
 				give_gold(spec.ex1b,true);
+				if(spec.ex1b > 0)
+					add_string_to_buf(fmt::format("You gain {} gold.", spec.ex1b), 2, Colours::GREEN);
 				give_food(spec.ex2a,true);
+				if(spec.ex2a > 0)
+					add_string_to_buf(fmt::format("You gain {} food.", spec.ex2a), 2, Colours::GREEN);
 			}
 			break;
 		case eSpecType::ONCE_GIVE_SPEC_ITEM:
@@ -2668,8 +2675,14 @@ void oneshot_spec(const runtime_state& ctx) {
 					set_sd = false; ctx.next_spec = -1;
 				}
 				else {
+					if(spec.ex1a >= 0 && spec.ex1a < univ.scenario.scen_items.size())
+						add_string_to_buf(fmt::format("You get {}.", store_i.full_name), 2, Colours::GREEN);
 					give_gold(spec.ex1b,true);
+					if(spec.ex1b > 0)
+						add_string_to_buf(fmt::format("You gain {} gold.", spec.ex1b), 2, Colours::GREEN);
 					give_food(spec.ex2a,true);
+					if(spec.ex2a > 0)
+						add_string_to_buf(fmt::format("You gain {} food.", spec.ex2a), 2, Colours::GREEN);
 					if((spec.m3 >= 0) && (spec.m3 < 50)) {
 						if(!univ.party.spec_items.count(spec.m3))
 							ASB("You get a special item.");
@@ -3165,8 +3178,14 @@ void affect_spec(const runtime_state& ctx) {
 				break;
 			}
 			for(size_t i = 0; i < univ.party.size(); i++)
-				if(pc_num == 6 || pc_num == i)
+				if(pc_num == 6 || pc_num == i) {
+					bool had_spell = univ.party[i].mage_spells[spec.ex1a];
 					univ.party[i].mage_spells[spec.ex1a] = !spec.ex1b;
+					if(spec.ex1b == 0 && !had_spell) {
+						eSpell spell = cSpell::fromNum(eSkill::MAGE_SPELLS, spec.ex1a);
+						add_string_to_buf(fmt::format("{} learns {}.", univ.party[i].name, (*spell).name()), 2, Colours::GREEN);
+					}
+				}
 			break;
 		case eSpecType::AFFECT_PRIEST_SPELL:
 			if(pc_num >= 100) break;
@@ -3175,19 +3194,31 @@ void affect_spec(const runtime_state& ctx) {
 				break;
 			}
 			for(size_t i = 0; i < univ.party.size(); i++)
-				if(pc_num == 6 || pc_num == i)
+				if(pc_num == 6 || pc_num == i) {
+					bool had_spell = univ.party[i].priest_spells[spec.ex1a];
 					univ.party[i].priest_spells[spec.ex1a] = !spec.ex1b;
+					if(spec.ex1b == 0 && !had_spell) {
+						eSpell spell = cSpell::fromNum(eSkill::PRIEST_SPELLS, spec.ex1a);
+						add_string_to_buf(fmt::format("{} learns {}.", univ.party[i].name, (*spell).name()), 2, Colours::GREEN);
+					}
+				}
 			break;
 		case eSpecType::AFFECT_GOLD:
-			if(spec.ex1b == 0)
+			if(spec.ex1b == 0) {
 				give_gold(spec.ex1a,true);
+				if(spec.ex1a > 0)
+					add_string_to_buf(fmt::format("You gain {} gold.", spec.ex1a), 2, Colours::GREEN);
+			}
 			else if(univ.party.gold < spec.ex1a)
 				univ.party.gold = 0;
 			else take_gold(spec.ex1a,false);
 			break;
 		case eSpecType::AFFECT_FOOD:
-			if(spec.ex1b == 0)
+			if(spec.ex1b == 0) {
 				give_food(spec.ex1a,true);
+				if(spec.ex1a > 0)
+					add_string_to_buf(fmt::format("You gain {} food.", spec.ex1a), 2, Colours::GREEN);
+			}
 			else if(univ.party.food < spec.ex1a)
 				univ.party.food = 0;
 			else take_food(spec.ex1a,false);
@@ -3337,8 +3368,11 @@ void affect_spec(const runtime_state& ctx) {
 				else if(spec.ex2c >= 2) equip_type = GIVE_EQUIP_FORCE;
 				bool success = true;
 				for(size_t i = 0; i < univ.party.size(); i++)
-					if(pc_num == 6 || pc_num == i)
+					if(pc_num == 6 || pc_num == i) {
 						success = success && univ.party[i].give_item(to_give, equip_type | GIVE_ALLOW_OVERLOAD) == eBuyStatus::OK;
+						if(success)
+							add_string_to_buf(fmt::format("{} gets {}.", univ.party[i].name, to_give.full_name), 2, Colours::GREEN);
+					}
 				if(!success)
 					ctx.next_spec = spec.pic;
 			}
