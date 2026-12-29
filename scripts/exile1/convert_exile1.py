@@ -565,10 +565,12 @@ def prepare_specials(
     dim: int,
     dialogs_by_id: dict[int, dict],
     outdoor: bool,
+    strings: list[str] | None = None,
 ) -> tuple[set[int], dict[int, list[int]], list[str]]:
     used = used_special_ids(record, dim)
     messages: dict[int, list[int]] = {}
-    strings: list[str] = []
+    if strings is None:
+        strings = []
     for sid in sorted(used):
         node = dialog_for(record.index, sid, dialogs_by_id, outdoor)
         ids: list[int] = []
@@ -618,6 +620,7 @@ def write_town_special_xml(
     path: Path,
     town,
     event_nodes: dict[int, dict],
+    messages: dict[int, list[int]],
     strings: list[str],
 ) -> int:
     used = used_special_ids(town, town.dim)
@@ -650,9 +653,21 @@ def write_town_special_xml(
     for sid in sorted(used):
         event = event_nodes.get(sid)
         if event is None:
-            # The extracted table is authoritative for town specials.  Keep
-            # other placed ids addressable without inventing dialog text.
-            emit(sid, "nop")
+            ids = messages.get(sid, [])
+            if not ids:
+                emit(sid, "nop")
+                continue
+            # The map references sid, so sid is the head of a message chain.
+            chain = [sid]
+            if len(ids) > 1:
+                chain.extend(range(next_id, next_id + len(ids) - 1))
+                next_id += len(ids) - 1
+            end_id = next_id
+            next_id += 1
+            for i, msg in enumerate(ids):
+                jump = chain[i + 1] if i + 1 < len(chain) else end_id
+                emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+            emit(end_id, "nop")
             continue
 
         actions = event["actions"]
@@ -1184,9 +1199,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             decode_sign_text(sign)
             for sign in (town_text.signs if town_text else [])
         ]
-        used = used_special_ids(town, town.dim)
         spec_strings: list[str] = []
         event_nodes = build_town_event_nodes(town, data.special_nodes, spec_strings)
+        used, messages, spec_strings = prepare_specials(
+            town, town.dim, dialogs_by_id, outdoor=False, strings=spec_strings
+        )
         stats["special_markers"] += sum(
             1 for loc, sid in zip(town.special_locs, town.special_ids)
             if sid in used and loc != (0, 0) and valid_loc(loc, town.dim)
@@ -1214,6 +1231,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             out_dir / "towns" / f"town{town.index}.xml",
             town,
             event_nodes,
+            messages,
             spec_strings,
         )
         write_talk_xml(out_dir / "towns", town.index)
