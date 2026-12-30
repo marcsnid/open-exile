@@ -49,7 +49,9 @@ ITEM_GRANT_RULES = {
 # Shared calls are expanded to their audited per-sid paths below.
 OUTDOOR_WRITE_RULES = {
     "20/5": [{"food": 50}],  # 11:0cd8, code 150
-    "22/3": [{"food": 50}],  # 11:0e0e, code 150
+    "18/6": [{"gold": 200}, {"food": 50}],  # 11:3638-3647
+    "22/3": [{"food": 50}, {"gold": 100}],  # 11:0e0e, 11:0e28
+    "25/1": [{"gold": 50}],  # 11:1040
     "12/3": [{"gold": 90}],  # 11:2fd1, code 290
     "29/1": [{"gold": 60}],  # 11:1411, code 260
     "37/2": [{"gold": 90}],  # 11:1b5f, code 290
