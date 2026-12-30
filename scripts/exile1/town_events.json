@@ -8213,5 +8213,253 @@
         }
       }
     ]
+  },
+  "outdoor_actions": {
+    "1": {
+      "7": [
+        {
+          "action": "give_item",
+          "name": "Gem Eyes"
+        }
+      ]
+    },
+    "3": {
+      "4": [
+        {
+          "action": "give_item",
+          "name": "Circlet of giants"
+        }
+      ]
+    },
+    "4": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Ember flowers"
+        }
+      ]
+    },
+    "5": {
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Wand: Fireball"
+        }
+      ]
+    },
+    "6": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Sapphire"
+        }
+      ],
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Sapphire"
+        }
+      ],
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Sapphire"
+        }
+      ]
+    },
+    "7": {
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Alien blade"
+        }
+      ]
+    },
+    "8": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Crystal wand"
+        }
+      ]
+    },
+    "9": {
+      "4": [
+        {
+          "action": "give_item",
+          "name": "Asptongue mold"
+        }
+      ],
+      "6": [
+        {
+          "action": "give_item",
+          "name": "Grim greatsword"
+        }
+      ]
+    },
+    "10": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Uncut rubies"
+        }
+      ],
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Graymold"
+        }
+      ]
+    },
+    "11": {
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Scroll: Stealth"
+        }
+      ]
+    },
+    "12": {
+      "6": [
+        {
+          "action": "give_item",
+          "name": "Healing periapt"
+        }
+      ]
+    },
+    "14": {
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Crude sapphires"
+        }
+      ]
+    },
+    "16": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Blessed t. knives"
+        }
+      ]
+    },
+    "17": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Gold ring of prot."
+        }
+      ],
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Orb of Sight"
+        }
+      ]
+    },
+    "19": {
+      "5": [
+        {
+          "action": "give_item",
+          "name": "Toadstools"
+        }
+      ]
+    },
+    "20": {
+      "5": [
+        {
+          "action": "give_item",
+          "name": "Bronze arrows"
+        }
+      ]
+    },
+    "22": {
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Str. curing p."
+        }
+      ]
+    },
+    "27": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Bronze axe"
+        }
+      ],
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Glowing nettle"
+        }
+      ]
+    },
+    "29": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Helm of Spite"
+        }
+      ]
+    },
+    "34": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Comfrey root"
+        }
+      ],
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Weak curing p."
+        }
+      ]
+    },
+    "35": {
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Shielding crystal"
+        }
+      ],
+      "3": [
+        {
+          "action": "give_item",
+          "name": "Med. healing p."
+        }
+      ]
+    },
+    "37": {
+      "2": [
+        {
+          "action": "give_item",
+          "name": "Runed halberd"
+        }
+      ]
+    },
+    "38": {
+      "4": [
+        {
+          "action": "give_item",
+          "name": "Medium energy p."
+        }
+      ]
+    },
+    "40": {
+      "1": [
+        {
+          "action": "give_item",
+          "name": "Crypt shrooms"
+        }
+      ],
+      "5": [
+        {
+          "action": "give_item",
+          "name": "Ruby helm"
+        }
+      ]
+    }
   }
 }

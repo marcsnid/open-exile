@@ -59,6 +59,7 @@ TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
 OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
+OUTDOOR_EVENT_ACTIONS = TOWN_EVENT_DATA.get("outdoor_actions", {})
 
 # Exile I's extracted state and write rows start at 324.  Keep the one-shot
 # markers below that range, using the same sequential allocator as Exile II.
@@ -604,15 +605,31 @@ def write_special_xml(
     used: set[int],
     messages: dict[int, list[int]],
     outdoor_writes: dict[str, list[dict]] | None = None,
+    outdoor_actions: dict[str, list[dict]] | None = None,
+    item_id_by_name: dict[str, int] | None = None,
 ) -> int:
     nodes: list[str] = []
     next_id = max(used | {0}) + 1
     node_count = 0
     outdoor_writes = outdoor_writes or {}
+    outdoor_actions = outdoor_actions or {}
+    item_id_by_name = item_id_by_name or {}
     for sid in sorted(used):
         ids = messages.get(sid, [])
-        event_writes = outdoor_writes.get(str(sid))
-        if event_writes:
+        event_writes = outdoor_writes.get(str(sid), [])
+        event_actions = outdoor_actions.get(str(sid), [])
+        actions: list[tuple[str, dict]] = []
+        for event in event_actions:
+            if event.get("action") != "give_item":
+                continue
+            item_id = item_id_by_name.get(event["name"])
+            if item_id is None:
+                continue
+            actions.append((
+                "give-item",
+                {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
+            ))
+        if actions or event_writes:
             event_sdf = _allocate_encounter_sdf()
             # Messages precede the guard so they still display on later uses.
             # Without a message, sid itself is the guard and map marker head.
@@ -625,12 +642,19 @@ def write_special_xml(
                 next_id += 1
             else:
                 guard_id = sid
+            action_ids = list(range(next_id, next_id + len(actions)))
+            next_id += len(actions)
             write_start = next_id
             next_id += len(event_writes)
             marker_id = next_id
             next_id += 1
             end_id = next_id
             next_id += 1
+            first_target = (
+                action_ids[0]
+                if actions
+                else write_start if event_writes else marker_id
+            )
             for i, msg in enumerate(ids):
                 jump = chain[i + 1] if i + 1 < len(chain) else guard_id
                 nodes.append(
@@ -641,12 +665,29 @@ def write_special_xml(
                 special_node_xml(
                     guard_id,
                     "if-sdf-eq",
-                    jump=write_start,
+                    jump=first_target,
                     sdf=event_sdf,
                     ex1=(250, end_id, -1),
                 )
             )
             node_count += 1
+            for i, (opcode, fields) in enumerate(actions):
+                jump = (
+                    action_ids[i + 1]
+                    if i + 1 < len(action_ids)
+                    else write_start if event_writes else marker_id
+                )
+                nodes.append(
+                    special_node_xml(
+                        action_ids[i],
+                        opcode,
+                        jump=jump,
+                        sdf=event_sdf,
+                        ex1=fields["ex1"],
+                        ex2=fields["ex2"],
+                    )
+                )
+                node_count += 1
             write_parts = common_nodes_xml(
                 convert_common.emit_writes(event_writes, write_start),
                 last_jump=marker_id,
@@ -1204,14 +1245,21 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
     shutil.copyfile(template_dir / "monsters.xml", out_dir / "monsters.xml")
 
     item_names = item_definition_names(data.item_names)
-    event_item_names = sorted({
+    event_item_names = {
         event["name"]
         for town_events in TOWN_EVENTS.values()
         for event_actions in town_events.values()
         for event in event_actions
         if event.get("action") == "give_item" and event.get("name")
-    })
-    for name in event_item_names:
+    }
+    event_item_names.update(
+        event["name"]
+        for sector_actions in OUTDOOR_EVENT_ACTIONS.values()
+        for sid_actions in sector_actions.values()
+        for event in sid_actions
+        if event.get("action") == "give_item" and event.get("name")
+    )
+    for name in sorted(event_item_names):
         if name not in item_names:
             item_names.append(name)
     convert_common.build_item_xml(
@@ -1333,6 +1381,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             sector, sector.dim, dialogs_by_id, outdoor=True
         )
         outdoor_writes = OUTDOOR_EVENT_WRITES.get(str(sector.index), {})
+        outdoor_actions = OUTDOOR_EVENT_ACTIONS.get(str(sector.index), {})
         stats["special_markers"] += sum(
             1 for loc, sid in zip(sector.special_locs, sector.special_ids)
             if sid in used and loc != (0, 0) and valid_loc(loc, sector.dim)
@@ -1346,6 +1395,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             used,
             messages,
             outdoor_writes,
+            outdoor_actions,
+            item_id_by_name,
         )
 
     print(

@@ -58,6 +58,45 @@ OUTDOOR_WRITE_RULES = {
     }],
 }
 
+# Audited fixed-sector FUN_1030_697e item grants in
+# /tmp/exile1-far-rewards.json. Dynamic/shared sid calls are excluded. For
+# short/full name pairs, only the full name after "/" is recorded.
+OUTDOOR_ITEM_GRANT_RULES = {
+    "1/7": "Gem Eyes",             # 11:234a
+    "3/4": "Circlet of giants",    # 11:26e8
+    "4/1": "Ember flowers",        # 11:273e
+    "5/2": "Wand: Fireball",       # 11:2874
+    "6/1": "Sapphire",             # 11:2923
+    "6/2": "Sapphire",             # 11:295f
+    "6/3": "Sapphire",             # 11:299b
+    "7/3": "Alien blade",          # 11:2a5a
+    "8/1": "Crystal wand",         # 11:2ada
+    "9/4": "Asptongue mold",       # 11:2c85
+    "9/6": "Grim greatsword",      # 11:2d18
+    "10/1": "Uncut rubies",        # 11:2d5f
+    "10/2": "Graymold",            # 11:2dc1
+    "11/3": "Scroll: Stealth",     # 11:2eae
+    "12/6": "Healing periapt",     # 11:308f
+    "14/2": "Crude sapphires",     # 11:31e2
+    "16/1": "Blessed t. knives",   # 11:3456
+    "17/1": "Gold ring of prot.",  # 11:34af
+    "17/2": "Orb of Sight",        # 11:34f9
+    "19/5": "Toadstools",          # 11:379e
+    "20/5": "Bronze arrows",       # 11:0cd8
+    "22/3": "Str. curing p.",      # 11:0e0e
+    "27/1": "Bronze axe",          # 11:1227
+    "27/3": "Glowing nettle",      # 11:12ef
+    "29/1": "Helm of Spite",       # 11:1411
+    "34/1": "Comfrey root",        # 11:17be
+    "34/2": "Weak curing p.",      # 11:1866
+    "35/2": "Shielding crystal",   # 11:18d5
+    "35/3": "Med. healing p.",     # 11:1944
+    "37/2": "Runed halberd",       # 11:1b5f
+    "38/4": "Medium energy p.",    # 11:1c10
+    "40/1": "Crypt shrooms",       # 11:1cee
+    "40/5": "Ruby helm",           # 11:1df4
+}
+
 
 def extract_deltas(calls):
     deltas = {}
@@ -209,6 +248,33 @@ def apply_outdoor_writes(data):
     }
 
 
+def apply_outdoor_actions(data):
+    actions = data.setdefault("outdoor_actions", {})
+    keys = list(OUTDOOR_ITEM_GRANT_RULES)
+    keys.extend(
+        f"{sector}/{sid}"
+        for sector, sector_actions in actions.items()
+        for sid in sector_actions
+        if f"{sector}/{sid}" not in OUTDOOR_ITEM_GRANT_RULES
+    )
+    for key in keys:
+        sector, sid = key.split("/")
+        old_actions = actions.get(sector, {}).get(sid)
+        name = OUTDOOR_ITEM_GRANT_RULES.get(key)
+        new_actions = (
+            [{"action": "give_item", "name": name}] if name is not None else None
+        )
+        if old_actions == new_actions:
+            continue
+        sector_actions = actions.setdefault(sector, {})
+        if new_actions is None:
+            sector_actions.pop(sid, None)
+            if not sector_actions:
+                actions.pop(sector, None)
+        else:
+            sector_actions[sid] = new_actions
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path,
@@ -221,6 +287,7 @@ def main():
         data = json.loads(args.json.read_text(encoding="utf-8"))
         apply_deltas(data, deltas, calls)
         apply_outdoor_writes(data)
+        apply_outdoor_actions(data)
         args.json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     gold = sum("gold" in reward for town in deltas.values()
                for reward in town.values())
