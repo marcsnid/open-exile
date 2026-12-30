@@ -68,6 +68,26 @@ ENCOUNTER_SDF_ROW = 310
 ENCOUNTER_SDF_COLUMNS = 50
 ENCOUNTER_SDF_SLOT = 0
 
+# Dialogue A=2 writes raw row B, column C, with ten columns per raw row.
+# Remap the linear cell B * 10 + C across BoE's 50-column SDF space. Rows
+# 150..179 stay below the event rows beginning at 180 and encounter markers.
+DIALOGUE_SDF_ROW = 150
+DIALOGUE_SDF_END_ROW = 180
+DIALOGUE_SDF_COLUMNS = 50
+DIALOGUE_SDF_RAW_COLUMNS = 10
+
+MAPPED_TALK_ACTION_TYPES = {
+    2: "set-sdf",
+    3: "inn",
+    4: "inn",
+    6: "sell-prot",
+    8: "sell-weap",
+    9: "train",
+    10: "buy-info",
+    13: "sell-any",
+    19: "id",
+}
+
 
 def _event_table_sdf_rows() -> set[int]:
     rows: set[int] = set()
@@ -995,6 +1015,43 @@ def write_town_special_xml(
     return node_count
 
 
+def _dialogue_sdf_cell(raw_row: int, raw_col: int) -> tuple[int, int]:
+    if raw_row < 0 or not 0 <= raw_col < DIALOGUE_SDF_RAW_COLUMNS:
+        raise ValueError(f"invalid dialogue SDF coordinate ({raw_row}, {raw_col})")
+    cell = raw_row * DIALOGUE_SDF_RAW_COLUMNS + raw_col
+    row = DIALOGUE_SDF_ROW + cell // DIALOGUE_SDF_COLUMNS
+    if row >= DIALOGUE_SDF_END_ROW:
+        raise ValueError(
+            f"dialogue SDF cell is outside rows {DIALOGUE_SDF_ROW}.."
+            f"{DIALOGUE_SDF_END_ROW - 1}"
+        )
+    return row, cell % DIALOGUE_SDF_COLUMNS
+
+
+def _make_talk_node(record) -> dict:
+    node = {
+        "keyword": record.keyword[:4].ljust(4, "x"),
+        "type": MAPPED_TALK_ACTION_TYPES.get(record.a, "reg"),
+        "params": [],
+        "text1": decode_special_text(record.text1),
+        "text2": decode_special_text(record.text2),
+    }
+    if record.a in (3, 4, 10):
+        node["text1"], node["text2"] = node["text2"], node["text1"]
+    if record.a == 2:
+        row, col = _dialogue_sdf_cell(record.b, record.c)
+        node["params"] = [row, col, 1]
+    elif record.a in (3, 4):
+        # Use one rest step until the original stat side effects are decoded.
+        cost = 15 if record.a == 3 else 5
+        node["params"] = [cost, 1, record.b, record.c]
+    elif record.a == 10:
+        node["params"] = [record.b]
+    elif record.a == 19:
+        node["params"] = [10]
+    return node
+
+
 def _make_talk_personality(dialogue, records: list, name: str) -> dict:
     standard = next(
         (record for record in records if record.keyword == "stnd"), None
@@ -1006,11 +1063,7 @@ def _make_talk_personality(dialogue, records: list, name: str) -> dict:
         "job": decode_special_text(standard.text3) if standard else "",
         "unknown": decode_special_text(dialogue.fallback),
         "nodes": [
-            {
-                "keyword": record.keyword[:4].ljust(4, "x"),
-                "text1": decode_special_text(record.text1),
-                "text2": decode_special_text(record.text2),
-            }
+            _make_talk_node(record)
             for record in records
             if record.keyword and record.keyword != "stnd"
         ],
@@ -1086,11 +1139,7 @@ def build_talk_personalities(
             for p in pairs_by_town.get(town, [])
         )
         nodes = [
-            {
-                "keyword": record.keyword[:4].ljust(4, "x"),
-                "text1": decode_special_text(record.text1),
-                "text2": decode_special_text(record.text2),
-            }
+            _make_talk_node(record)
             for record in records
             if record.keyword and record.keyword != "stnd"
         ]
@@ -1107,7 +1156,7 @@ def build_talk_personalities(
             creature_pids[town][p] = pid_by_pair[(town, p)]
 
     deferred = sum(
-        record.a != 0
+        record.a != 0 and record.a not in MAPPED_TALK_ACTION_TYPES
         for dialogue in data.town_dialogue
         for record in dialogue.records
     )
@@ -1119,21 +1168,26 @@ def write_talk_xml(
     town_index: int,
     personalities: dict[int, dict] | None = None,
     wildcard_nodes: list[dict] | None = None,
-) -> tuple[int, int]:
+) -> tuple[int, int, dict[str, int]]:
     text = xml_header("dialogue", "2.0.0")
     personality_count = 0
     node_count = 0
+    type_counts: dict[str, int] = {}
 
     def emit_node(for_value: int, node: dict) -> None:
         nonlocal text, node_count
         keyword = node["keyword"][:4].ljust(4, "x")
+        type_name = node.get("type", "reg")
         text += f'  <node for="{for_value}">\n'
         text += f"    <keyword>{esc(keyword)}</keyword>\n"
-        text += "    <type>reg</type>\n"
+        text += f"    <type>{type_name}</type>\n"
+        for value in node.get("params", []):
+            text += f"    <param>{value}</param>\n"
         text += f"    <text>{esc(node['text1'])}</text>\n"
         text += f"    <text>{esc(node['text2'])}</text>\n"
         text += "  </node>\n"
         node_count += 1
+        type_counts[type_name] = type_counts.get(type_name, 0) + 1
 
     for pid, person in sorted((personalities or {}).items()):
         text += f'  <personality id="{pid}">\n'
@@ -1150,7 +1204,7 @@ def write_talk_xml(
         emit_node(-2, node)
     text += "</dialogue>\n"
     (out_dir / f"talk{town_index}.xml").write_text(text, encoding="utf-8")
-    return personality_count, node_count
+    return personality_count, node_count, type_counts
 
 
 def item_definition_names(items: list) -> list[str]:
@@ -1596,6 +1650,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         "talk_nodes": 0,
         "talk_personalities": 0,
         "talk_reg_nodes": 0,
+        "talk_node_types": {},
         "talk_towns_with_records": sum(
             bool(dialogue.records) for dialogue in data.town_dialogue
         ),
@@ -1656,7 +1711,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             messages,
             spec_strings,
         )
-        personality_count, node_count = write_talk_xml(
+        personality_count, node_count, type_counts = write_talk_xml(
             out_dir / "towns",
             town.index,
             talk_personalities_by_town.get(town.index),
@@ -1664,8 +1719,12 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         )
         stats["talk_files"] += 1
         stats["talk_personalities"] += personality_count
-        stats["talk_reg_nodes"] += node_count
+        stats["talk_reg_nodes"] += type_counts.get("reg", 0)
         stats["talk_nodes"] += node_count
+        for type_name, count in type_counts.items():
+            stats["talk_node_types"][type_name] = (
+                stats["talk_node_types"].get(type_name, 0) + count
+            )
 
     for sector in data.outdoors:
         sector_text = (
@@ -1709,11 +1768,19 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         f"{stats['special_nodes']}, talk files {stats['talk_files']} "
         f"({stats['talk_nodes']} dialogue nodes)."
     )
+    mapped_counts = ", ".join(
+        f"{type_name}={stats['talk_node_types'].get(type_name, 0)}"
+        for type_name in (
+            "set-sdf", "inn", "sell-prot", "sell-weap", "sell-any",
+            "train", "buy-info", "id",
+        )
+    )
     print(
         f"Talk conversion: {stats['talk_towns_with_records']} towns with records, "
         f"{stats['talk_personalities']} personalities, "
         f"{stats['talk_reg_nodes']} reg nodes, "
-        f"{stats['talk_deferred_actions']} non-zero actions deferred."
+        f"{stats['talk_deferred_actions']} non-zero actions deferred. "
+        f"Mapped nodes: {mapped_counts}."
     )
     if unknown_terrain:
         print(
