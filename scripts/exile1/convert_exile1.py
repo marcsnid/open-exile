@@ -87,6 +87,9 @@ MAPPED_TALK_ACTION_TYPES = {
     10: "buy-info",
     13: "sell-any",
     19: "id",
+    21: "buy-ship",
+    22: "buy-ship",
+    24: "buy-ship",
 }
 
 # Custom dialogue commands with decoded reward behavior.  The extracted A
@@ -1192,6 +1195,13 @@ def _make_talk_node(record, special_id: int | None = None) -> dict:
         node["params"] = [record.b]
     elif record.a == 19:
         node["params"] = [10]
+    elif record.a in (21, 22, 24):
+        cost, boat_count = {
+            21: (350, 5),
+            22: (250, 3),
+            24: (300, 1),
+        }[record.a]
+        node["params"] = [cost, 0, boat_count]
     return node
 
 
@@ -1947,7 +1957,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         f"{type_name}={stats['talk_node_types'].get(type_name, 0)}"
         for type_name in (
             "set-sdf", "inn", "sell-prot", "sell-weap", "sell-any",
-            "train", "buy-info", "id", "call-local",
+            "train", "buy-info", "id", "buy-ship", "call-local",
         )
     )
     print(

@@ -391,6 +391,12 @@ TOWN_NAME_SLOT = 1
 TOWN_SIGN_BASE_SLOT = 2
 TOWN_SIGN_COUNT = 12
 
+# Each town dialogue bank occupies one 400-slot RT_STRING bank. Slots 14..16
+# are a raw prefix; dialogue records start at slot 17 and use six strings.
+TOWN_DIALOGUE_PREFIX_SLOTS = (14, 15, 16)
+TOWN_DIALOGUE_RECORD_START = 17
+TOWN_DIALOGUE_RECORD_STRIDE = 6
+
 # Verified town-prefix offsets from the EXILE2.EXE loaders.
 TOWN_WANDERING_LISTS_OFFSET = 0x460
 TOWN_WANDERING_LOCS_OFFSET = 0x470
@@ -627,6 +633,60 @@ def read_town_texts(exe_data: bytes) -> list[TownText]:
         ]
         town_texts.append(TownText(index=index, name=name, signs=signs))
     return town_texts
+
+
+@dataclass(frozen=True)
+class TownDialogueRecord:
+    link1: int
+    link2: str
+    type: int
+    text1: str
+    text2: str
+    text3: str
+
+
+@dataclass(frozen=True)
+class TownDialogue:
+    index: int
+    # The meanings of slots 14 and 15 are unresolved; slot 16 is text.
+    prefix: tuple[str, str, str]
+    records: list[TownDialogueRecord]
+
+
+def read_town_dialogue(exe_data: bytes) -> list[TownDialogue]:
+    """Read the six-string dialogue records in each 400-slot town bank."""
+    strings = read_ne_string_resources(exe_data)
+    result = []
+    for index in range(TOWN_RECORD_COUNT):
+        bank = TOWN_STRING_BASE + TOWN_STRING_STRIDE * index
+        prefix = tuple(
+            strings.get(bank + slot, "") for slot in TOWN_DIALOGUE_PREFIX_SLOTS
+        )
+        records = []
+        # The final five slots cannot hold a complete six-string record.
+        for slot in range(
+            TOWN_DIALOGUE_RECORD_START,
+            TOWN_STRING_STRIDE - TOWN_DIALOGUE_RECORD_STRIDE + 1,
+            TOWN_DIALOGUE_RECORD_STRIDE,
+        ):
+            values = tuple(
+                strings.get(bank + slot + offset, "")
+                for offset in range(TOWN_DIALOGUE_RECORD_STRIDE)
+            )
+            if not any(values):
+                break
+            records.append(
+                TownDialogueRecord(
+                    link1=int(values[0]),
+                    link2=values[1],
+                    type=int(values[2]),
+                    text1=values[3],
+                    text2=values[4],
+                    text3=values[5],
+                )
+            )
+        result.append(TownDialogue(index=index, prefix=prefix, records=records))
+    return result
 
 
 # ---------------------------------------------------------------------------
