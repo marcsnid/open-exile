@@ -502,7 +502,12 @@ def _event_condition(
     return normalized if _supported_event_condition(normalized) else None
 
 
-def build_town_event_nodes(town, node_table: list[dict], strings: list[str]) -> dict[int, dict]:
+def build_town_event_nodes(
+    town,
+    node_table: list[dict],
+    strings: list[str],
+    item_id_by_name: dict[str, int],
+) -> dict[int, dict]:
     events = TOWN_EVENTS.get(str(town.index), {})
     conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
     writes = TOWN_EVENT_WRITES.get(str(town.index), {})
@@ -528,6 +533,14 @@ def build_town_event_nodes(town, node_table: list[dict], strings: list[str]) -> 
                     actions.append((
                         "disp-msg", {"msg": (msg, -1, -1), "sdf": event_sdf}
                     ))
+            elif event["action"] == "give_item":
+                item_id = item_id_by_name.get(event["name"])
+                if item_id is None:
+                    continue
+                actions.append((
+                    "give-item",
+                    {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
+                ))
             elif event["action"] == "activate":
                 actions.append((
                     "once-town-encounter",
@@ -1137,6 +1150,16 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
     shutil.copyfile(template_dir / "monsters.xml", out_dir / "monsters.xml")
 
     item_names = item_definition_names(data.item_names)
+    event_item_names = sorted({
+        event["name"]
+        for town_events in TOWN_EVENTS.values()
+        for event_actions in town_events.values()
+        for event in event_actions
+        if event.get("action") == "give_item" and event.get("name")
+    })
+    for name in event_item_names:
+        if name not in item_names:
+            item_names.append(name)
     convert_common.build_item_xml(
         template_dir / "items.xml", out_dir / "items.xml", item_names
     )
@@ -1200,7 +1223,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             for sign in (town_text.signs if town_text else [])
         ]
         spec_strings: list[str] = []
-        event_nodes = build_town_event_nodes(town, data.special_nodes, spec_strings)
+        event_nodes = build_town_event_nodes(
+            town, data.special_nodes, spec_strings, item_id_by_name
+        )
         used, messages, spec_strings = prepare_specials(
             town, town.dim, dialogs_by_id, outdoor=False, strings=spec_strings
         )

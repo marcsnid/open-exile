@@ -1713,6 +1713,10 @@
         {
           "action": "activate",
           "code": 61
+        },
+        {
+          "action": "give_item",
+          "name": "Jeweled goblet"
         }
       ],
       "6": [
@@ -1849,6 +1853,10 @@
         {
           "action": "show",
           "node": 108
+        },
+        {
+          "action": "give_item",
+          "name": "Lifesaver amulet"
         }
       ],
       "11": [
@@ -4376,6 +4384,10 @@
         {
           "action": "activate",
           "code": 60
+        },
+        {
+          "action": "give_item",
+          "name": "Heartfinder"
         }
       ],
       "6": [
@@ -4870,12 +4882,20 @@
         {
           "action": "show",
           "node": 545
+        },
+        {
+          "action": "give_item",
+          "name": "Airy chain mail"
         }
       ],
       "2": [
         {
           "action": "show",
           "node": 545
+        },
+        {
+          "action": "give_item",
+          "name": "Holy mace"
         }
       ],
       "3": [
@@ -5304,6 +5324,10 @@
         {
           "action": "show",
           "node": 572
+        },
+        {
+          "action": "give_item",
+          "name": "Silver gauntlets"
         }
       ],
       "11": [
@@ -7991,6 +8015,12 @@
       },
       "6": {
         "gold": 50
+      },
+      "1": {
+        "give_item": "Airy chain mail"
+      },
+      "2": {
+        "give_item": "Holy mace"
       }
     },
     "58": {
@@ -8026,6 +8056,9 @@
     "75": {
       "1": {
         "gold": 80
+      },
+      "2": {
+        "give_item": "Silver gauntlets"
       }
     },
     "29": {
@@ -8060,6 +8093,21 @@
           "col": 32,
           "delta": 1
         }
+      }
+    },
+    "6": {
+      "5": {
+        "give_item": "Jeweled goblet"
+      }
+    },
+    "8": {
+      "8": {
+        "give_item": "Lifesaver amulet"
+      }
+    },
+    "59": {
+      "5": {
+        "give_item": "Heartfinder"
       }
     }
   }

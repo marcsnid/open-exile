@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add Exile I reward-helper gold, food, and counter writes to events."""
+"""Add Exile I reward-helper writes and item grants to events."""
 import argparse
 import json
 from pathlib import Path
@@ -32,6 +32,17 @@ COUNTER_RULES = {
     "20/1": {"code": 312, "row": 181, "col": 32},  # 1030:1b05, 10b8:0x1b3e
 }
 
+# Audited FUN_1030_697e item grants. Names are the decoded full names from
+# /tmp/exile1-item-grants.json; comments record the grant call sites.
+ITEM_GRANT_RULES = {
+    "6/5": "Jeweled goblet",    # 1030:03f4
+    "8/8": "Lifesaver amulet",  # 1030:05bb
+    "59/5": "Heartfinder",      # 1030:5073
+    "71/1": "Airy chain mail",  # 1030:5fb1
+    "71/2": "Holy mace",        # 1030:5fb1
+    "75/2": "Silver gauntlets", # 1030:6689
+}
+
 
 def extract_deltas(calls):
     deltas = {}
@@ -61,6 +72,10 @@ def extract_deltas(calls):
         rewards["inc_sdf"] = {
             "row": rule["row"], "col": rule["col"], "delta": 1
         }
+    for key, name in ITEM_GRANT_RULES.items():
+        town, sid = key.split("/")
+        rewards = deltas.setdefault(town, {}).setdefault(sid, {})
+        rewards["give_item"] = name
     return deltas
 
 
@@ -97,6 +112,22 @@ def reconcile_counter(entries, old_write, new_write):
         entries.append({"inc_sdf": new_write})
 
 
+def reconcile_item(event_actions, old_name, new_name):
+    if old_name == new_name:
+        return
+    matches = [index for index, event in enumerate(event_actions)
+               if event.get("action") == "give_item"]
+    if new_name is None:
+        for index in reversed(matches):
+            del event_actions[index]
+    elif matches:
+        event_actions[matches[0]] = {"action": "give_item", "name": new_name}
+        for index in reversed(matches[1:]):
+            del event_actions[index]
+    else:
+        event_actions.append({"action": "give_item", "name": new_name})
+
+
 def apply_deltas(data, deltas, calls):
     previous = data.get("reward_writes", {})
     writes = data.setdefault("writes", {})
@@ -111,7 +142,16 @@ def apply_deltas(data, deltas, calls):
         events.setdefault(town, {}).setdefault(sid, [])
         old = previous.get(town, {}).get(sid, {})
         new = deltas.get(town, {}).get(sid, {})
-        entries = writes.setdefault(town, {}).setdefault(sid, [])
+        entries = writes.get(town, {}).get(sid)
+        if entries is None:
+            if any(
+                kind in old or kind in new
+                for kind in ("gold", "food", "inc_sdf")
+            ):
+                entries = writes.setdefault(town, {}).setdefault(sid, [])
+            else:
+                # Item grants are event actions, not direct writes.
+                entries = []
         for kind in ("gold", "food"):
             old_delta = old.get(kind, 0)
             new_delta = new.get(kind, 0)
@@ -120,6 +160,9 @@ def apply_deltas(data, deltas, calls):
                 direct_delta = call.get(f"caller_{kind}_delta", 0)
                 reconcile_kind(entries, kind, old_delta, new_delta, direct_delta)
         reconcile_counter(entries, old.get("inc_sdf"), new.get("inc_sdf"))
+        reconcile_item(
+            events[town][sid], old.get("give_item"), new.get("give_item")
+        )
     data["reward_writes"] = deltas
 
 
