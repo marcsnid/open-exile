@@ -55,6 +55,7 @@ CONVERT_WANDERING = False
 TOWN_EVENT_DATA = json.loads(
     Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
 )
+STATE_WORD_MAP = TOWN_EVENT_DATA["state_word_map"]
 TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
@@ -87,6 +88,11 @@ MAPPED_TALK_ACTION_TYPES = {
     13: "sell-any",
     19: "id",
 }
+
+# Custom dialogue commands with decoded reward behavior.  The extracted A
+# values are decimal spellings of these codes (100 is 0x64, through 120 is
+# 0x78).  Other custom commands remain regular-node placeholders.
+DIALOGUE_REWARD_COMMANDS = {0x64, 0x65, 0x66, 0x69, 0x6c}
 
 
 def _event_table_sdf_rows() -> set[int]:
@@ -533,7 +539,9 @@ def build_town_event_nodes(
     node_table: list[dict],
     strings: list[str],
     item_id_by_name: dict[str, int],
+    dialogue_events: dict[str, list[dict]] | None = None,
 ) -> dict[int, dict]:
+    dialogue_events = dialogue_events or {}
     events = TOWN_EVENTS.get(str(town.index), {})
     conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
     writes = TOWN_EVENT_WRITES.get(str(town.index), {})
@@ -543,11 +551,12 @@ def build_town_event_nodes(
     }
     placed = placed_special_ids(town, town.dim)
     result: dict[int, dict] = {}
-    for sid_text in sorted(events, key=int):
+    for sid_text in sorted(set(events) | set(dialogue_events), key=int):
         sid = int(sid_text)
-        if sid not in placed:
+        is_dialogue_event = sid_text in dialogue_events
+        if sid not in placed and not is_dialogue_event:
             continue
-        event_sdf = _allocate_encounter_sdf()
+        event_sdf = (-1, -1) if is_dialogue_event else _allocate_encounter_sdf()
 
         def convert_actions(action_list):
             # A nested else may contain one action instead of a list.
@@ -582,9 +591,9 @@ def build_town_event_nodes(
                         "once-town-encounter",
                         {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
                     ))
-                elif event["action"] == "gold":
+                elif event["action"] in ("gold", "food"):
                     converted.append((
-                        "gold",
+                        event["action"],
                         {
                             "sdf": (-1, -1),
                             "ex1": (event["value"], 0, -1),
@@ -621,15 +630,19 @@ def build_town_event_nodes(
                     ))
             return converted
 
-        actions = convert_actions(events[sid_text])
+        actions = convert_actions(
+            dialogue_events[sid_text] if is_dialogue_event else events[sid_text]
+        )
         result[sid] = {
             "actions": actions,
             "event_sdf": event_sdf,
-            "event_condition": _event_condition(
+            "event_condition": None if is_dialogue_event else _event_condition(
                 conditions.get(sid_text, {}), strings
             ),
-            "event_writes": list(writes.get(sid_text, [])),
-            "repeatable": sid in repeatable_sids,
+            "event_writes": (
+                [] if is_dialogue_event else list(writes.get(sid_text, []))
+            ),
+            "repeatable": is_dialogue_event or sid in repeatable_sids,
         }
     return result
 
@@ -804,9 +817,11 @@ def write_town_special_xml(
     event_nodes: dict[int, dict],
     messages: dict[int, list[int]],
     strings: list[str],
+    dialogue_special_ids: set[int] | None = None,
 ) -> int:
     used = used_special_ids(town, town.dim)
-    next_id = max(used | {0}) + 1
+    dialogue_special_ids = dialogue_special_ids or set()
+    next_id = max(used | dialogue_special_ids | {0}) + 1
     nodes: list[str] = []
     node_count = 0
 
@@ -832,7 +847,7 @@ def write_town_special_xml(
         nodes.extend(parts)
         node_count += len(parts)
 
-    for sid in sorted(used):
+    for sid in sorted(used | dialogue_special_ids):
         event = event_nodes.get(sid)
         if event is None:
             ids = messages.get(sid, [])
@@ -1028,7 +1043,132 @@ def _dialogue_sdf_cell(raw_row: int, raw_col: int) -> tuple[int, int]:
     return row, cell % DIALOGUE_SDF_COLUMNS
 
 
-def _make_talk_node(record) -> dict:
+def _state_word_cell(address: str) -> tuple[int, int]:
+    entry = STATE_WORD_MAP[f"0010b8:{address}"]
+    return entry["row"], entry["col"]
+
+
+def _state_word_eq(address: str, value: int, negate: bool = False) -> dict:
+    row, col = _state_word_cell(address)
+    fields = {"row": row, "col": col, "value": value}
+    if negate:
+        fields["not"] = True
+    return {"sdf_eq": fields}
+
+
+def _state_word_cmp(address: str, op: str, value: int) -> dict:
+    row, col = _state_word_cell(address)
+    return {
+        "sdf_cmp": {"row": row, "col": col, "op": op, "value": value}
+    }
+
+
+def _state_word_set(address: str, value: int) -> dict:
+    row, col = _state_word_cell(address)
+    return {"action": "set_sdf", "row": row, "col": col, "value": value}
+
+
+def _state_word_inc(address: str, delta: int) -> dict:
+    row, col = _state_word_cell(address)
+    return {"action": "inc_sdf", "row": row, "col": col, "delta": delta}
+
+
+def _dialogue_reward_actions(command: int) -> list[dict]:
+    if command == 0x64:
+        return [{
+            "action": "branch",
+            "condition": _state_word_eq("1b62", 1, negate=True),
+            "then": [
+                {"action": "gold", "value": 100},
+                {"action": "food", "value": 60},
+                _state_word_set("1b62", 1),
+            ],
+            "else": [],
+        }]
+    if command == 0x65:
+        return [{
+            "action": "branch",
+            "condition": _state_word_eq("1bc6", 2),
+            "then": [
+                {"action": "gold", "value": 700},
+                _state_word_set("1bc6", 3),
+            ],
+            "else": [],
+        }]
+    if command == 0x66:
+        return [{
+            "action": "branch",
+            "condition": {
+                "and": [
+                    _state_word_cmp("1c02", "<", 1),
+                    _state_word_cmp("1b28", ">", 0),
+                ]
+            },
+            "then": [
+                {"action": "gold", "value": 2000},
+                _state_word_set("1b28", 0),
+                _state_word_set("1b2a", 1),
+                _state_word_set("1c02", 1),
+            ],
+            "else": [],
+        }]
+    if command == 0x69:
+        return [{
+            "action": "branch",
+            "condition": _state_word_eq("1b42", 0, negate=True),
+            "then": [
+                _state_word_set("1b42", 0),
+                {"action": "gold", "value": 500},
+            ],
+            "else": [],
+        }]
+    if command == 0x6c:
+        return [{
+            "action": "branch",
+            "condition": _state_word_eq("2562", 2),
+            "then": [
+                _state_word_set("1b46", 0),
+                _state_word_inc("2562", 1),
+                {"action": "gold", "value": 2500},
+            ],
+            "else": [{
+                "action": "branch",
+                "condition": _state_word_eq("2562", 8),
+                "then": [
+                    {"action": "gold", "value": 500},
+                    _state_word_set("2562", 5),
+                ],
+                "else": [],
+            }],
+        }]
+    raise ValueError(f"unknown dialogue reward command: {command:#x}")
+
+
+def build_dialogue_reward_events(
+    data: Exile1Data,
+) -> tuple[
+    dict[int, dict[str, list[dict]]], dict[tuple[int, int], int]
+]:
+    """Allocate one repeatable town special for each decoded reward record."""
+    dialogues = {dialogue.index: dialogue for dialogue in data.town_dialogue}
+    events_by_town: dict[int, dict[str, list[dict]]] = {}
+    special_ids: dict[tuple[int, int], int] = {}
+    for town in data.towns:
+        next_id = max(used_special_ids(town, town.dim) | {0}) + 1
+        for record in dialogues[town.index].records:
+            command = record.a
+            if command not in DIALOGUE_REWARD_COMMANDS:
+                continue
+            sid = next_id
+            next_id += 1
+            special_ids[(town.index, id(record))] = sid
+            events_by_town.setdefault(town.index, {})[str(sid)] = (
+                _dialogue_reward_actions(command)
+            )
+    return events_by_town, special_ids
+
+
+def _make_talk_node(record, special_id: int | None = None) -> dict:
     node = {
         "keyword": record.keyword[:4].ljust(4, "x"),
         "type": MAPPED_TALK_ACTION_TYPES.get(record.a, "reg"),
@@ -1036,6 +1176,9 @@ def _make_talk_node(record) -> dict:
         "text1": decode_special_text(record.text1),
         "text2": decode_special_text(record.text2),
     }
+    if special_id is not None:
+        node["type"] = "call-local"
+        node["params"] = [special_id]
     if record.a in (3, 4, 10):
         node["text1"], node["text2"] = node["text2"], node["text1"]
     if record.a == 2:
@@ -1052,7 +1195,13 @@ def _make_talk_node(record) -> dict:
     return node
 
 
-def _make_talk_personality(dialogue, records: list, name: str) -> dict:
+def _make_talk_personality(
+    dialogue,
+    records: list,
+    name: str,
+    dialogue_special_ids: dict[tuple[int, int], int] | None = None,
+) -> dict:
+    dialogue_special_ids = dialogue_special_ids or {}
     standard = next(
         (record for record in records if record.keyword == "stnd"), None
     )
@@ -1063,7 +1212,10 @@ def _make_talk_personality(dialogue, records: list, name: str) -> dict:
         "job": decode_special_text(standard.text3) if standard else "",
         "unknown": decode_special_text(dialogue.fallback),
         "nodes": [
-            _make_talk_node(record)
+            _make_talk_node(
+                record,
+                dialogue_special_ids.get((dialogue.index, id(record))),
+            )
             for record in records
             if record.keyword and record.keyword != "stnd"
         ],
@@ -1072,6 +1224,7 @@ def _make_talk_personality(dialogue, records: list, name: str) -> dict:
 
 def build_talk_personalities(
     data: Exile1Data,
+    dialogue_special_ids: dict[tuple[int, int], int] | None = None,
 ) -> tuple[
     dict[int, dict[int, dict]],
     dict[int, dict[int, int]],
@@ -1079,6 +1232,7 @@ def build_talk_personalities(
     int,
 ]:
     """Allocate global pids and group talk data by BoE storage town."""
+    dialogue_special_ids = dialogue_special_ids or {}
     dialogues = {dialogue.index: dialogue for dialogue in data.town_dialogue}
     records_by_pair: dict[tuple[int, int], list] = {}
     wildcard_records: dict[int, list] = {}
@@ -1117,7 +1271,10 @@ def build_talk_personalities(
         dialogue = dialogues[town]
         name = clean_name(dialogue.name, f"Town {town}")
         person = _make_talk_personality(
-            dialogue, records_by_pair[(town, p)], name
+            dialogue,
+            records_by_pair[(town, p)],
+            name,
+            dialogue_special_ids,
         )
         personalities_by_town.setdefault(pid // 10, {})[pid] = person
 
@@ -1127,7 +1284,9 @@ def build_talk_personalities(
         name = clean_name(dialogue.name, f"Town {town}")
         records = wildcard_records.get(town, [])
         pid = fallback_pid[town]
-        person = _make_talk_personality(dialogue, records, name)
+        person = _make_talk_personality(
+            dialogue, records, name, dialogue_special_ids
+        )
         # Wildcard nodes are written separately with for=-2.  The fallback
         # personality itself has no specific node list.
         person["nodes"] = []
@@ -1139,7 +1298,10 @@ def build_talk_personalities(
             for p in pairs_by_town.get(town, [])
         )
         nodes = [
-            _make_talk_node(record)
+            _make_talk_node(
+                record,
+                dialogue_special_ids.get((dialogue.index, id(record))),
+            )
             for record in records
             if record.keyword and record.keyword != "stnd"
         ]
@@ -1156,7 +1318,9 @@ def build_talk_personalities(
             creature_pids[town][p] = pid_by_pair[(town, p)]
 
     deferred = sum(
-        record.a != 0 and record.a not in MAPPED_TALK_ACTION_TYPES
+        record.a != 0
+        and record.a not in MAPPED_TALK_ACTION_TYPES
+        and record.a not in DIALOGUE_REWARD_COMMANDS
         for dialogue in data.town_dialogue
         for record in dialogue.records
     )
@@ -1639,6 +1803,10 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         if "resource_id" in node
     }
 
+    dialogue_events_by_town, dialogue_special_ids = build_dialogue_reward_events(
+        data
+    )
+
     stats = {
         "towns": len(data.towns),
         "sectors": len(data.outdoors),
@@ -1655,6 +1823,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             bool(dialogue.records) for dialogue in data.town_dialogue
         ),
         "talk_deferred_actions": 0,
+        "dialogue_reward_specials": len(dialogue_special_ids),
         "item_definitions": len(item_names),
         "unknown_terrain": unknown_terrain,
         "unknown_terrain_names": unknown_names,
@@ -1664,7 +1833,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         creature_pids_by_town,
         wildcard_nodes_by_town,
         stats["talk_deferred_actions"],
-    ) = build_talk_personalities(data)
+    ) = build_talk_personalities(data, dialogue_special_ids)
 
     for town in data.towns:
         town_text = data.town_texts[town.index] if town.index < len(data.town_texts) else None
@@ -1674,8 +1843,13 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             for sign in (town_text.signs if town_text else [])
         ]
         spec_strings: list[str] = []
+        town_dialogue_events = dialogue_events_by_town.get(town.index, {})
         event_nodes = build_town_event_nodes(
-            town, data.special_nodes, spec_strings, item_id_by_name
+            town,
+            data.special_nodes,
+            spec_strings,
+            item_id_by_name,
+            dialogue_events=town_dialogue_events,
         )
         used, messages, spec_strings = prepare_specials(
             town, town.dim, dialogs_by_id, outdoor=False, strings=spec_strings
@@ -1710,6 +1884,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             event_nodes,
             messages,
             spec_strings,
+            dialogue_special_ids={int(sid) for sid in town_dialogue_events},
         )
         personality_count, node_count, type_counts = write_talk_xml(
             out_dir / "towns",
@@ -1772,7 +1947,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         f"{type_name}={stats['talk_node_types'].get(type_name, 0)}"
         for type_name in (
             "set-sdf", "inn", "sell-prot", "sell-weap", "sell-any",
-            "train", "buy-info", "id",
+            "train", "buy-info", "id", "call-local",
         )
     )
     print(
@@ -1781,6 +1956,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         f"{stats['talk_reg_nodes']} reg nodes, "
         f"{stats['talk_deferred_actions']} non-zero actions deferred. "
         f"Mapped nodes: {mapped_counts}."
+    )
+    print(
+        f"Dialogue rewards: {stats['dialogue_reward_specials']} generated "
+        f"specials, {stats['talk_node_types'].get('call-local', 0)} "
+        "call-local nodes."
     )
     if unknown_terrain:
         print(

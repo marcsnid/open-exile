@@ -8673,6 +8673,41 @@
       "width": 2,
       "writer": "1030:4790",
       "note": "reward index word"
+    },
+    "0010b8:1b62": {
+      "row": 182,
+      "col": 0,
+      "width": 2,
+      "writer": "1080:0084",
+      "note": "dialogue custom command 0x64 reward state"
+    },
+    "0010b8:1c02": {
+      "row": 182,
+      "col": 1,
+      "width": 2,
+      "writer": "1080:0302",
+      "note": "dialogue custom command 0x66 reward state"
+    },
+    "0010b8:1b28": {
+      "row": 182,
+      "col": 2,
+      "width": 2,
+      "writer": "1080:0302",
+      "note": "dialogue custom command 0x66 reward state"
+    },
+    "0010b8:1b42": {
+      "row": 182,
+      "col": 3,
+      "width": 2,
+      "writer": "1080:048c",
+      "note": "dialogue custom command 0x69 reward state"
+    },
+    "0010b8:1b46": {
+      "row": 182,
+      "col": 4,
+      "width": 2,
+      "writer": "1080:0568",
+      "note": "dialogue custom command 0x6c reward state"
     }
   },
   "reward_writes": {
