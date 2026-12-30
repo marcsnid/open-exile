@@ -12,6 +12,56 @@ from typing import Any
 
 INPUT_PATH = Path("/tmp/exile3-reward-calls.json")
 
+# Audited rewards omitted by handler extraction. Town 90 event 1 is the direct
+# write at decompilation 163096-163101 (lRam11500004 += 100). Town 35 events
+# 4-6 share event 7's target, and town 21 event 14 shares event 15's target.
+# Town 91 events 14-17 share event 17's target and messages; its loop uses raw
+# priest ids 130..134, 138..142, 146..150, and 154..158. Raw id R maps to R-100.
+AUDITED_REWARDS: dict[str, list[dict[str, Any]]] = {
+    "90/1": [{"gold": 100}],
+    "35/4": [{"action": "xp", "value": 5}],
+    "35/5": [{"action": "xp", "value": 5}],
+    "35/6": [{"action": "xp", "value": 5}],
+    "21/14": [{"action": "local_message", "slot": 10}],
+    "91/14": [
+        {"action": "local_message", "slot": 12},
+        {"action": "local_message", "slot": 13},
+        {"action": "local_message", "slot": 14},
+        {"action": "spell", "school": "priest", "spell": 30},
+        {"action": "spell", "school": "priest", "spell": 31},
+        {"action": "spell", "school": "priest", "spell": 32},
+        {"action": "spell", "school": "priest", "spell": 33},
+        {"action": "spell", "school": "priest", "spell": 34},
+    ],
+    "91/15": [
+        {"action": "local_message", "slot": 12},
+        {"action": "local_message", "slot": 13},
+        {"action": "local_message", "slot": 14},
+        {"action": "spell", "school": "priest", "spell": 38},
+        {"action": "spell", "school": "priest", "spell": 39},
+        {"action": "spell", "school": "priest", "spell": 40},
+        {"action": "spell", "school": "priest", "spell": 41},
+        {"action": "spell", "school": "priest", "spell": 42},
+    ],
+    "91/16": [
+        {"action": "local_message", "slot": 12},
+        {"action": "local_message", "slot": 13},
+        {"action": "local_message", "slot": 14},
+        {"action": "spell", "school": "priest", "spell": 46},
+        {"action": "spell", "school": "priest", "spell": 47},
+        {"action": "spell", "school": "priest", "spell": 48},
+        {"action": "spell", "school": "priest", "spell": 49},
+        {"action": "spell", "school": "priest", "spell": 50},
+    ],
+    "91/17": [
+        {"action": "spell", "school": "priest", "spell": 54},
+        {"action": "spell", "school": "priest", "spell": 55},
+        {"action": "spell", "school": "priest", "spell": 56},
+        {"action": "spell", "school": "priest", "spell": 57},
+        {"action": "spell", "school": "priest", "spell": 58},
+    ],
+}
+
 
 def call_key(key: str) -> tuple[int, int]:
     town, sid = key.split("/")
@@ -64,11 +114,29 @@ def reward_action(call: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def record_reward(
+    data: dict[str, Any],
+    reward_calls: dict[str, Any],
+    town: str,
+    sid: str,
+    reward: dict[str, Any],
+) -> bool:
+    """Record a reward unless an equal action is already recorded."""
+    recorded = reward_calls.get(town, {}).get(sid, [])
+    if reward in recorded:
+        return False
+    if "action" in reward:
+        section = data.setdefault("events", {})
+    else:
+        section = data.setdefault("writes", {})
+    section.setdefault(town, {}).setdefault(sid, []).append(reward)
+    reward_calls.setdefault(town, {}).setdefault(sid, []).append(reward)
+    return True
+
+
 def apply_rewards(
     data: dict[str, Any], calls: dict[str, Any]
 ) -> tuple[int, int, int, Counter[str], dict[str, dict[str, list[str]]]]:
-    events = data["events"]
-    writes = data.setdefault("writes", {})
     reward_calls = data.setdefault("reward_calls", {})
     sections = ("events", "writes", "reward_calls")
     original = {
@@ -92,17 +160,22 @@ def apply_rewards(
             if reward is None:
                 skipped += 1
                 continue
-            recorded = reward_calls.get(town, {}).get(sid, [])
-            if reward in recorded:
+            if not record_reward(data, reward_calls, town, sid, reward):
                 already_applied += 1
                 continue
-
-            if "action" in reward:
-                events.setdefault(town, {}).setdefault(sid, []).append(reward)
-            else:
-                writes.setdefault(town, {}).setdefault(sid, []).append(reward)
-            reward_calls.setdefault(town, {}).setdefault(sid, []).append(reward)
             counts[call["action"]["kind"]] += 1
+            added += 1
+
+    for key in sorted(AUDITED_REWARDS, key=call_key):
+        town, sid = key.split("/")
+        for reward in AUDITED_REWARDS[key]:
+            if not record_reward(data, reward_calls, town, sid, reward):
+                already_applied += 1
+                continue
+            if reward.get("action") == "spell":
+                counts[f'{reward["school"]}_spell'] += 1
+            elif "gold" in reward:
+                counts["gold"] += 1
             added += 1
 
     return added, skipped, already_applied, counts, original

@@ -7971,6 +7971,10 @@
         {
           "action": "show",
           "node": 90
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "15": [
@@ -9882,18 +9886,30 @@
         {
           "action": "show",
           "node": 219
+        },
+        {
+          "action": "xp",
+          "value": 5
         }
       ],
       "5": [
         {
           "action": "show",
           "node": 219
+        },
+        {
+          "action": "xp",
+          "value": 5
         }
       ],
       "6": [
         {
           "action": "show",
           "node": 219
+        },
+        {
+          "action": "xp",
+          "value": 5
         }
       ],
       "7": [
@@ -13273,18 +13289,129 @@
         {
           "action": "show",
           "node": 346
+        },
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 30
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 31
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 32
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 33
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 34
         }
       ],
       "15": [
         {
           "action": "show",
           "node": 346
+        },
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 38
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 39
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 40
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 41
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 42
         }
       ],
       "16": [
         {
           "action": "show",
           "node": 346
+        },
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 46
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 47
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 48
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 49
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 50
         }
       ],
       "17": [
@@ -13303,6 +13430,31 @@
         {
           "action": "local_message",
           "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 54
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 55
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 56
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 57
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 58
         }
       ]
     },
@@ -17919,6 +18071,13 @@
           }
         }
       ]
+    },
+    "90": {
+      "1": [
+        {
+          "gold": 100
+        }
+      ]
     }
   },
   "condition_notes": {
@@ -18620,6 +18779,12 @@
           "action": "sp",
           "value": 100
         }
+      ],
+      "14": [
+        {
+          "action": "local_message",
+          "slot": 10
+        }
       ]
     },
     "23": {
@@ -18645,6 +18810,24 @@
         {
           "action": "sp",
           "value": 30
+        }
+      ],
+      "4": [
+        {
+          "action": "xp",
+          "value": 5
+        }
+      ],
+      "5": [
+        {
+          "action": "xp",
+          "value": 5
+        }
+      ],
+      "6": [
+        {
+          "action": "xp",
+          "value": 5
         }
       ]
     },
@@ -18678,6 +18861,150 @@
           "action": "sp",
           "value": 100
         }
+      ],
+      "14": [
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 30
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 31
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 32
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 33
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 34
+        }
+      ],
+      "15": [
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 38
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 39
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 40
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 41
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 42
+        }
+      ],
+      "16": [
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 46
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 47
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 48
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 49
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 50
+        }
+      ],
+      "17": [
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 54
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 55
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 56
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 57
+        },
+        {
+          "action": "spell",
+          "school": "priest",
+          "spell": 58
+        }
       ]
     },
     "102": {
@@ -18709,6 +19036,13 @@
         {
           "action": "sp",
           "value": 40
+        }
+      ]
+    },
+    "90": {
+      "1": [
+        {
+          "gold": 100
         }
       ]
     }
