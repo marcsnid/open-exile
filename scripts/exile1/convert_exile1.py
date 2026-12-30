@@ -58,6 +58,7 @@ TOWN_EVENT_DATA = json.loads(
 TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
+TOWN_EVENT_REPEATABLE = TOWN_EVENT_DATA.get("repeatable", {})
 OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
 OUTDOOR_EVENT_ACTIONS = TOWN_EVENT_DATA.get("outdoor_actions", {})
 
@@ -514,6 +515,10 @@ def build_town_event_nodes(
     events = TOWN_EVENTS.get(str(town.index), {})
     conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
     writes = TOWN_EVENT_WRITES.get(str(town.index), {})
+    repeatable_sids = {
+        int(sid)
+        for sid in TOWN_EVENT_REPEATABLE.get(str(town.index), [])
+    }
     placed = placed_special_ids(town, town.dim)
     result: dict[int, dict] = {}
     for sid_text in sorted(events, key=int):
@@ -521,34 +526,80 @@ def build_town_event_nodes(
         if sid not in placed:
             continue
         event_sdf = _allocate_encounter_sdf()
-        actions: list[tuple[str, dict]] = []
-        for event in events[sid_text]:
-            if event["action"] == "show":
-                node_id = event["node"]
-                if not 0 <= node_id < len(node_table):
-                    continue
-                for text in node_table[node_id].get("messages", []):
-                    if not text:
+
+        def convert_actions(action_list):
+            # A nested else may contain one action instead of a list.
+            if isinstance(action_list, dict):
+                action_list = [action_list]
+            converted = []
+            for event in action_list:
+                if event["action"] == "show":
+                    node_id = event["node"]
+                    if not 0 <= node_id < len(node_table):
                         continue
-                    msg = convert_common.intern_scenario_string(
-                        strings, decode_special_text(text)
-                    )
-                    actions.append((
-                        "disp-msg", {"msg": (msg, -1, -1), "sdf": event_sdf}
+                    for text in node_table[node_id].get("messages", []):
+                        if not text:
+                            continue
+                        msg = convert_common.intern_scenario_string(
+                            strings, decode_special_text(text)
+                        )
+                        converted.append((
+                            "disp-msg",
+                            {"msg": (msg, -1, -1), "sdf": event_sdf},
+                        ))
+                elif event["action"] == "give_item":
+                    item_id = item_id_by_name.get(event["name"])
+                    if item_id is None:
+                        continue
+                    converted.append((
+                        "give-item",
+                        {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
                     ))
-            elif event["action"] == "give_item":
-                item_id = item_id_by_name.get(event["name"])
-                if item_id is None:
-                    continue
-                actions.append((
-                    "give-item",
-                    {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
-                ))
-            elif event["action"] == "activate":
-                actions.append((
-                    "once-town-encounter",
-                    {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
-                ))
+                elif event["action"] == "activate":
+                    converted.append((
+                        "once-town-encounter",
+                        {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
+                    ))
+                elif event["action"] == "gold":
+                    converted.append((
+                        "gold",
+                        {
+                            "sdf": (-1, -1),
+                            "ex1": (event["value"], 0, -1),
+                            "ex2": (-1, -1, -1),
+                        },
+                    ))
+                elif event["action"] == "set_sdf":
+                    converted.append((
+                        "set-sdf",
+                        {
+                            "sdf": (event["row"], event["col"]),
+                            "ex1": (event["value"], -1, -1),
+                            "ex2": (-1, -1, -1),
+                        },
+                    ))
+                elif event["action"] == "inc_sdf":
+                    delta = event["delta"]
+                    converted.append((
+                        "inc-sdf",
+                        {
+                            "sdf": (event["row"], event["col"]),
+                            "ex1": (abs(delta), int(delta < 0), -1),
+                            "ex2": (-1, -1, -1),
+                        },
+                    ))
+                elif event["action"] == "branch":
+                    converted.append((
+                        "branch",
+                        {
+                            "condition": event["condition"],
+                            "then": convert_actions(event.get("then", [])),
+                            "else": convert_actions(event.get("else", [])),
+                        },
+                    ))
+            return converted
+
+        actions = convert_actions(events[sid_text])
         result[sid] = {
             "actions": actions,
             "event_sdf": event_sdf,
@@ -556,6 +607,7 @@ def build_town_event_nodes(
                 conditions.get(sid_text, {}), strings
             ),
             "event_writes": list(writes.get(sid_text, [])),
+            "repeatable": sid in repeatable_sids,
         }
     return result
 
@@ -782,6 +834,7 @@ def write_town_special_xml(
         event_sdf = event["event_sdf"]
         event_condition = event["event_condition"]
         event_writes = event["event_writes"]
+        repeatable = event.get("repeatable", False)
         end_id = next_id
         next_id += 1
         marker_id = next_id
@@ -792,16 +845,47 @@ def write_town_special_xml(
             one_shot_guard_id = next_id
             next_id += 1
 
-        action_ids = list(range(next_id, next_id + len(actions)))
-        next_id += len(actions)
+        def allocate_action_sequence(action_list, first_node_id=None):
+            nonlocal next_id
+            planned = []
+            for action_index, (opcode, fields) in enumerate(action_list):
+                if action_index == 0 and first_node_id is not None:
+                    node_id = first_node_id
+                else:
+                    node_id = next_id
+                    next_id += 1
+                if opcode == "branch":
+                    planned.append((
+                        opcode,
+                        fields,
+                        node_id,
+                        allocate_action_sequence(fields["then"]),
+                        allocate_action_sequence(fields["else"]),
+                    ))
+                else:
+                    planned.append((opcode, fields, node_id, None, None))
+            return planned
+
+        action_plan = allocate_action_sequence(
+            actions,
+            sid if repeatable and event_condition is None else None,
+        )
         write_start = next_id if event_writes else None
         if event_writes:
             next_id += len(event_writes)
+        chain_end = end_id if repeatable else marker_id
         first_target = (
-            action_ids[0]
-            if action_ids
-            else write_start if event_writes else marker_id
+            action_plan[0][2]
+            if action_plan
+            else write_start if event_writes else chain_end
         )
+
+        if repeatable and event_condition is None and not action_plan:
+            emit(
+                sid,
+                "nop",
+                jump=write_start if event_writes else chain_end,
+            )
 
         if event_condition is not None:
             first_guard = True
@@ -819,7 +903,7 @@ def write_town_special_xml(
                 common_nodes_xml(
                     convert_common.lower_condition(
                         event_condition,
-                        one_shot_guard_id,
+                        first_target if repeatable else one_shot_guard_id,
                         end_id,
                         alloc_guard,
                         strings=strings,
@@ -828,39 +912,79 @@ def write_town_special_xml(
                 )
             )
 
-        # IF_SDF_EQ sends an already completed chain to the end.  Otherwise
-        # it enters the action/write chain, whose nodes share event_sdf.
-        emit(
-            one_shot_guard_id,
-            "if-sdf-eq",
-            jump=first_target,
-            sdf=event_sdf,
-            ex1=(250, end_id, -1),
-        )
-
-        for i, (opcode, fields) in enumerate(actions):
-            jump = (
-                action_ids[i + 1]
-                if i + 1 < len(action_ids)
-                else write_start if event_writes else marker_id
-            )
+        # IF_SDF_EQ sends an already completed one-shot chain to the end.
+        # Repeatable events enter the action/write chain directly.
+        if not repeatable:
             emit(
-                action_ids[i],
-                opcode,
-                msg=fields.get("msg", (-1, -1, -1)),
-                jump=jump,
-                sdf=fields.get("sdf", event_sdf),
-                ex1=fields.get("ex1", (-1, -1, -1)),
-                ex2=fields.get("ex2", (-1, -1, -1)),
+                one_shot_guard_id,
+                "if-sdf-eq",
+                jump=first_target,
+                sdf=event_sdf,
+                ex1=(250, end_id, -1),
             )
+
+        def emit_action_sequence(planned, continuation):
+            nonlocal next_id
+            for i, (opcode, fields, node_id, then_plan, else_plan) in enumerate(planned):
+                jump = (
+                    planned[i + 1][2]
+                    if i + 1 < len(planned)
+                    else continuation
+                )
+                if opcode != "branch":
+                    part = convert_common.serialize_special_node(
+                        opcode,
+                        node_id,
+                        sdf=fields.get("sdf", event_sdf),
+                        msg=fields.get("msg", (-1, -1, -1)),
+                        ex1=fields.get("ex1", (-1, -1, -1)),
+                        ex2=fields.get("ex2", (-1, -1, -1)),
+                        jump=jump,
+                    )
+                    extend([common_node_xml(part)])
+                    continue
+
+                # Both paths continue at the following action or writes.
+                first_branch_guard = True
+
+                def alloc_branch_guard() -> int:
+                    nonlocal first_branch_guard, next_id
+                    if first_branch_guard:
+                        first_branch_guard = False
+                        return node_id
+                    branch_guard_id = next_id
+                    next_id += 1
+                    return branch_guard_id
+
+                then_target = then_plan[0][2] if then_plan else jump
+                else_target = else_plan[0][2] if else_plan else jump
+                extend(
+                    common_nodes_xml(
+                        convert_common.lower_condition(
+                            fields["condition"],
+                            then_target,
+                            else_target,
+                            alloc_branch_guard,
+                            strings=strings,
+                            town=town.index,
+                        )
+                    )
+                )
+                emit_action_sequence(then_plan, jump)
+                emit_action_sequence(else_plan, jump)
+
+        emit_action_sequence(
+            action_plan, write_start if event_writes else chain_end
+        )
         if event_writes:
             write_parts = convert_common.emit_writes(event_writes, write_start)
-            # Continue through the shared marker after the final write.
-            extend(common_nodes_xml(write_parts, last_jump=marker_id))
+            # Continue through the shared marker or directly to the end.
+            extend(common_nodes_xml(write_parts, last_jump=chain_end))
 
-        # A show-only chain has no once-* action to set its marker.  The
-        # marker node also completes chains containing writes.
-        emit(marker_id, "once", sdf=event_sdf, jump=end_id)
+        # A show-only one-shot chain has no once-* action to set its marker.
+        # The marker node also completes chains containing writes.
+        if not repeatable:
+            emit(marker_id, "once", sdf=event_sdf, jump=end_id)
         emit(end_id, "nop")
 
     if not nodes:

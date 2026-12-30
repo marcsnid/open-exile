@@ -33,6 +33,83 @@ COUNTER_RULES = {
     "20/1": {"code": 312, "row": 181, "col": 32},  # 1030:1b05, 10b8:0x1b3e
 }
 
+TOWN_EVENT_REPEATABLE = {"52": ["14"]}
+
+# Town 52/special 14 selects gold from [10, 20, 50, 500] using the raw
+# word 10b8:1f72. The guard word 10b8:1f80 is mirrored at SDF 180,48;
+# the index word is mirrored at SDF 181,35. Keep the branch in the event
+# actions so the zero guard skips both dialogs and all reward writes.
+TOWN_EVENT_BRANCH_RULES = {
+    "52/14": {
+        "word": "0010b8:1f72",
+        "state": {
+            "row": 181,
+            "col": 35,
+            "width": 2,
+            "writer": "1030:4790",
+            "note": "reward index word",
+        },
+        "events": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 180, "col": 48, "value": 0}
+                },
+                "then": [{"action": "show", "node": 411}],
+                "else": [
+                    {"action": "show", "node": 410},
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {
+                                "row": 181, "col": 35, "value": 0
+                            }
+                        },
+                        "then": [{"action": "gold", "value": 10}],
+                        "else": {
+                            "action": "branch",
+                            "condition": {
+                                "sdf_eq": {
+                                    "row": 181, "col": 35, "value": 1
+                                }
+                            },
+                            "then": [{"action": "gold", "value": 20}],
+                            "else": {
+                                "action": "branch",
+                                "condition": {
+                                    "sdf_eq": {
+                                        "row": 181,
+                                        "col": 35,
+                                        "value": 2,
+                                    }
+                                },
+                                "then": [{"action": "gold", "value": 50}],
+                                "else": {
+                                    "action": "branch",
+                                    "condition": {
+                                        "sdf_eq": {
+                                            "row": 181,
+                                            "col": 35,
+                                            "value": 3,
+                                        }
+                                    },
+                                    "then": [
+                                        {"action": "gold", "value": 500}
+                                    ],
+                                    "else": [],
+                                },
+                            },
+                        },
+                    },
+                    {"action": "set_sdf", "row": 361, "col": 7, "value": 22},
+                    {"action": "set_sdf", "row": 180, "col": 48, "value": 0},
+                    {"action": "inc_sdf", "row": 181, "col": 35, "delta": 1},
+                ],
+            }
+        ],
+    }
+}
+
 # Audited FUN_1030_697e item grants. Names are the decoded full names from
 # /tmp/exile1-item-grants.json; comments record the grant call sites.
 ITEM_GRANT_RULES = {
@@ -243,6 +320,28 @@ def apply_deltas(data, deltas, calls):
     data["reward_writes"] = deltas
 
 
+def apply_town_event_repeatable(data):
+    repeatable = data.setdefault("repeatable", {})
+    for town, sids in TOWN_EVENT_REPEATABLE.items():
+        town_sids = repeatable.setdefault(town, [])
+        for sid in sids:
+            if sid not in town_sids:
+                town_sids.append(sid)
+
+
+def apply_town_event_branch_rules(data):
+    for key, rule in TOWN_EVENT_BRANCH_RULES.items():
+        town, sid = key.split("/")
+        data.setdefault("events", {}).setdefault(town, {})[sid] = copy.deepcopy(
+            rule["events"]
+        )
+        data.setdefault("conditions", {}).setdefault(town, {}).pop(sid, None)
+        data.setdefault("writes", {}).setdefault(town, {})[sid] = []
+        data.setdefault("state_word_map", {})[rule["word"]] = copy.deepcopy(
+            rule["state"]
+        )
+
+
 def apply_outdoor_writes(data):
     previous = data.get("outdoor_reward_writes", {})
     writes = data.setdefault("outdoor_writes", {})
@@ -316,6 +415,8 @@ def main():
     if args.apply:
         data = json.loads(args.json.read_text(encoding="utf-8"))
         apply_deltas(data, deltas, calls)
+        apply_town_event_repeatable(data)
+        apply_town_event_branch_rules(data)
         apply_outdoor_writes(data)
         apply_outdoor_actions(data)
         args.json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

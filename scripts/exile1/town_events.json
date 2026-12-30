@@ -1441,13 +1441,6 @@
       },
       "1": {
         "unverified": "1030:45e6 (states 0x2532 and 0x1bd6)"
-      },
-      "14": {
-        "sdf_eq": {
-          "row": 180,
-          "col": 48,
-          "value": 0
-        }
       }
     },
     "0": {
@@ -4036,12 +4029,109 @@
       ],
       "14": [
         {
-          "action": "show",
-          "node": 411
-        },
-        {
-          "action": "show",
-          "node": 410
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 180,
+              "col": 48,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 411
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 410
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 181,
+                  "col": 35,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "gold",
+                  "value": 10
+                }
+              ],
+              "else": {
+                "action": "branch",
+                "condition": {
+                  "sdf_eq": {
+                    "row": 181,
+                    "col": 35,
+                    "value": 1
+                  }
+                },
+                "then": [
+                  {
+                    "action": "gold",
+                    "value": 20
+                  }
+                ],
+                "else": {
+                  "action": "branch",
+                  "condition": {
+                    "sdf_eq": {
+                      "row": 181,
+                      "col": 35,
+                      "value": 2
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "gold",
+                      "value": 50
+                    }
+                  ],
+                  "else": {
+                    "action": "branch",
+                    "condition": {
+                      "sdf_eq": {
+                        "row": 181,
+                        "col": 35,
+                        "value": 3
+                      }
+                    },
+                    "then": [
+                      {
+                        "action": "gold",
+                        "value": 500
+                      }
+                    ],
+                    "else": []
+                  }
+                }
+              }
+            },
+            {
+              "action": "set_sdf",
+              "row": 361,
+              "col": 7,
+              "value": 22
+            },
+            {
+              "action": "set_sdf",
+              "row": 180,
+              "col": 48,
+              "value": 0
+            },
+            {
+              "action": "inc_sdf",
+              "row": 181,
+              "col": 35,
+              "delta": 1
+            }
+          ]
         }
       ],
       "15": [
@@ -6230,22 +6320,7 @@
           }
         }
       ],
-      "14": [
-        {
-          "set_sdf": {
-            "row": 361,
-            "col": 7,
-            "value": 22
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 48,
-            "value": 0
-          }
-        }
-      ],
+      "14": [],
       "1": [
         {
           "set_sdf": {
@@ -7963,6 +8038,13 @@
       "width": 2,
       "writer": "1030:697e",
       "note": "outdoor reward helper counter code 320"
+    },
+    "0010b8:1f72": {
+      "row": 181,
+      "col": 35,
+      "width": 2,
+      "writer": "1030:4790",
+      "note": "reward index word"
     }
   },
   "reward_writes": {
@@ -8728,5 +8810,10 @@
         }
       ]
     }
+  },
+  "repeatable": {
+    "52": [
+      "14"
+    ]
   }
 }
