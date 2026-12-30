@@ -16095,6 +16095,10 @@
             {
               "action": "sp",
               "value": 40
+            },
+            {
+              "action": "gold",
+              "value": 500
             }
           ]
         }

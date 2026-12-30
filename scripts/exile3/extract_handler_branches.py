@@ -922,6 +922,7 @@ BRANCH_RULES: dict[str, dict[str, Any]] = {
                     {"action": "local_message", "slot": 23},
                     {"action": "hp", "value": 80},
                     {"action": "sp", "value": 40},
+                    {"action": "gold", "value": 500},
                 ],
             },
         ],

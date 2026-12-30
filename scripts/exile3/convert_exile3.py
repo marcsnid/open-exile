@@ -1868,7 +1868,7 @@ def build_town_event_nodes(
                             "ex2": (-1, -1, -1),
                         },
                     ))
-                elif event["action"] in ("hp", "sp", "xp"):
+                elif event["action"] in ("hp", "sp", "xp", "gold", "food"):
                     converted.append((
                         event["action"],
                         {
