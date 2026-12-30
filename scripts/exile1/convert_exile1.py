@@ -58,6 +58,7 @@ TOWN_EVENT_DATA = json.loads(
 TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
+OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
 
 # Exile I's extracted state and write rows start at 324.  Keep the one-shot
 # markers below that range, using the same sequential allocator as Exile II.
@@ -82,6 +83,7 @@ def _event_table_sdf_rows() -> set[int]:
     for table in (
         TOWN_EVENT_CONDITIONS,
         TOWN_EVENT_WRITES,
+        OUTDOOR_EVENT_WRITES,
         TOWN_EVENT_DATA.get("state_byte_map", {}),
     ):
         visit(table)
@@ -598,13 +600,65 @@ def prepare_specials(
 
 
 def write_special_xml(
-    path: Path, used: set[int], messages: dict[int, list[int]]
+    path: Path,
+    used: set[int],
+    messages: dict[int, list[int]],
+    outdoor_writes: dict[str, list[dict]] | None = None,
 ) -> int:
     nodes: list[str] = []
     next_id = max(used | {0}) + 1
     node_count = 0
+    outdoor_writes = outdoor_writes or {}
     for sid in sorted(used):
         ids = messages.get(sid, [])
+        event_writes = outdoor_writes.get(str(sid))
+        if event_writes:
+            event_sdf = _allocate_encounter_sdf()
+            # Messages precede the guard so they still display on later uses.
+            # Without a message, sid itself is the guard and map marker head.
+            chain = [sid]
+            if len(ids) > 1:
+                chain.extend(range(next_id, next_id + len(ids) - 1))
+                next_id += len(ids) - 1
+            if ids:
+                guard_id = next_id
+                next_id += 1
+            else:
+                guard_id = sid
+            write_start = next_id
+            next_id += len(event_writes)
+            marker_id = next_id
+            next_id += 1
+            end_id = next_id
+            next_id += 1
+            for i, msg in enumerate(ids):
+                jump = chain[i + 1] if i + 1 < len(chain) else guard_id
+                nodes.append(
+                    special_node_xml(chain[i], "disp-msg", (msg, -1, -1), jump)
+                )
+                node_count += 1
+            nodes.append(
+                special_node_xml(
+                    guard_id,
+                    "if-sdf-eq",
+                    jump=write_start,
+                    sdf=event_sdf,
+                    ex1=(250, end_id, -1),
+                )
+            )
+            node_count += 1
+            write_parts = common_nodes_xml(
+                convert_common.emit_writes(event_writes, write_start),
+                last_jump=marker_id,
+            )
+            nodes.extend(write_parts)
+            node_count += len(write_parts)
+            nodes.append(
+                special_node_xml(marker_id, "once", sdf=event_sdf, jump=end_id)
+            )
+            nodes.append(special_node_xml(end_id, "nop"))
+            node_count += 2
+            continue
         if not ids:
             nodes.append(special_node_xml(sid, "nop"))
             node_count += 1
@@ -1278,6 +1332,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         used, messages, spec_strings = prepare_specials(
             sector, sector.dim, dialogs_by_id, outdoor=True
         )
+        outdoor_writes = OUTDOOR_EVENT_WRITES.get(str(sector.index), {})
         stats["special_markers"] += sum(
             1 for loc, sid in zip(sector.special_locs, sector.special_ids)
             if sid in used and loc != (0, 0) and valid_loc(loc, sector.dim)
@@ -1287,7 +1342,10 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         )
         write_outdoor_xml(out_dir / "out", sector, name, signs, spec_strings)
         stats["special_nodes"] += write_special_xml(
-            out_dir / "out" / f"{outdoor_basename(sector.index)}.xml", used, messages
+            out_dir / "out" / f"{outdoor_basename(sector.index)}.xml",
+            used,
+            messages,
+            outdoor_writes,
         )
 
     print(

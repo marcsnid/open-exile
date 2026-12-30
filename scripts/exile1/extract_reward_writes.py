@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add Exile I reward-helper writes and item grants to events."""
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -41,6 +42,20 @@ ITEM_GRANT_RULES = {
     "71/1": "Airy chain mail",  # 1030:5fb1
     "71/2": "Holy mace",        # 1030:5fb1
     "75/2": "Silver gauntlets", # 1030:6689
+}
+
+# Audited fixed-sector FUN_1030_697e calls in /tmp/exile1-far-rewards.json.
+# Item grants attempted by these callers are intentionally excluded here.
+OUTDOOR_WRITE_RULES = {
+    "20/5": [{"food": 50}],  # 11:0cd8, code 150
+    "22/3": [{"food": 50}],  # 11:0e0e, code 150
+    "12/3": [{"gold": 90}],  # 11:2fd1, code 290
+    "29/1": [{"gold": 60}],  # 11:1411, code 260
+    "37/2": [{"gold": 90}],  # 11:1b5f, code 290
+    "38/4": [{"gold": 30}],  # 11:1c10, code 230
+    "26/3": [{  # 11:11d3, code 313, raw word 10b8:0x23b0
+        "inc_sdf": {"row": 181, "col": 33, "delta": 1}
+    }],
 }
 
 
@@ -166,6 +181,34 @@ def apply_deltas(data, deltas, calls):
     data["reward_writes"] = deltas
 
 
+def apply_outdoor_writes(data):
+    previous = data.get("outdoor_reward_writes", {})
+    writes = data.setdefault("outdoor_writes", {})
+    keys = list(OUTDOOR_WRITE_RULES)
+    keys.extend(key for key in previous if key not in OUTDOOR_WRITE_RULES)
+    for key in keys:
+        sector, sid = key.split("/")
+        old_writes = previous.get(key, [])
+        new_writes = OUTDOOR_WRITE_RULES.get(key)
+        if new_writes is not None and old_writes == new_writes:
+            continue
+        sector_writes = writes.setdefault(sector, {})
+        if new_writes is None:
+            sector_writes.pop(sid, None)
+            if not sector_writes:
+                writes.pop(sector, None)
+        else:
+            sector_writes[sid] = copy.deepcopy(new_writes)
+    data["outdoor_reward_writes"] = copy.deepcopy(OUTDOOR_WRITE_RULES)
+    data.setdefault("state_word_map", {})["0010b8:23b0"] = {
+        "row": 181,
+        "col": 33,
+        "width": 2,
+        "writer": "1030:697e",
+        "note": "outdoor reward helper counter code 313",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path,
@@ -177,6 +220,7 @@ def main():
     if args.apply:
         data = json.loads(args.json.read_text(encoding="utf-8"))
         apply_deltas(data, deltas, calls)
+        apply_outdoor_writes(data)
         args.json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     gold = sum("gold" in reward for town in deltas.values()
                for reward in town.values())
