@@ -9,6 +9,12 @@ from pathlib import Path
 CALLS_PATH = Path("/tmp/exile2-reward-calls.json")
 ITEM_RECORDS_PATH = Path("/tmp/exile2-param2-records.json")
 
+# Audited direct writes omitted by handler extraction. Town 63 case 1 adds
+# 100 gold at 1138:0004 (/tmp/exile2-handler-63.c.txt:17-22).
+DIRECT_GOLD_REWARDS = {
+    "63/1": {"gold": 100},
+}
+
 
 def call_key(key):
     town, sid = key.split("/")
@@ -137,6 +143,17 @@ def apply_rewards(data, calls):
             record.update(delta)
         record["dialog"] = call["string_id"]
         reward_calls.setdefault(town, {})[sid] = record
+        added += 1
+
+    for key, delta in sorted(
+        DIRECT_GOLD_REWARDS.items(), key=lambda pair: call_key(pair[0])
+    ):
+        town, sid = key.split("/")
+        if sid in reward_calls.get(town, {}):
+            continue
+        events.setdefault(town, {}).setdefault(sid, [])
+        writes.setdefault(town, {}).setdefault(sid, []).append(delta)
+        reward_calls.setdefault(town, {})[sid] = dict(delta)
         added += 1
 
     return added, skipped, original, reward_calls
