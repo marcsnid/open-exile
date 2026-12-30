@@ -1769,6 +1769,16 @@ def _event_condition(
     return normalized if _supported_event_condition(normalized) else None
 
 
+def _condition_has_dialog_result(value) -> bool:
+    if isinstance(value, dict):
+        return "dialog_result" in value or any(
+            _condition_has_dialog_result(item) for item in value.values()
+        )
+    if isinstance(value, list):
+        return any(_condition_has_dialog_result(item) for item in value)
+    return False
+
+
 def build_town_event_nodes(
     town: ex3.TownRecord,
     node_table: list[dict],
@@ -1785,7 +1795,25 @@ def build_town_event_nodes(
         sid = int(sid_text)
         event_sdf = _allocate_encounter_sdf()
         actions: list[tuple[str, dict]] = []
-        for event in events[sid_text]:
+        event_condition = conditions.get(sid_text, {})
+        dialog_prompt = None
+        dialog_show_index = None
+        if _condition_has_dialog_result(event_condition):
+            for event_index, event in enumerate(events[sid_text]):
+                if event["action"] != "show":
+                    continue
+                node_id = event["node"]
+                if not 0 <= node_id < len(node_table):
+                    continue
+                messages = node_table[node_id].get("messages", [])
+                if not messages:
+                    continue
+                dialog_prompt = len(strings)
+                strings.append(messages[0])
+                strings.extend([""] * 5)
+                dialog_show_index = event_index
+                break
+        for event_index, event in enumerate(events[sid_text]):
             if event["action"] == "show":
                 node_id = event["node"]
                 if not 0 <= node_id < len(node_table):
@@ -1794,11 +1822,15 @@ def build_town_event_nodes(
                 # marker node completes a show-only chain without preventing
                 # later messages or writes from running.
                 node = node_table[node_id]
-                for item in node.get("give_items", []):
-                    actions.append(("give-item", {"ex1": (item, -1, -1), "ex2": (1, 0, 0)}))
-                for sdf in node.get("set_sdfs", []):
-                    actions.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
-                for text in node.get("messages", []):
+                if sid >= 100:
+                    for item in node.get("give_items", []):
+                        actions.append(("give-item", {"ex1": (item, -1, -1), "ex2": (1, 0, 0)}))
+                    for sdf in node.get("set_sdfs", []):
+                        actions.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
+                messages = node.get("messages", [])
+                if event_index == dialog_show_index:
+                    messages = messages[1:]
+                for text in messages:
                     msg = len(strings)
                     strings.append(text)
                     actions.append((
@@ -1821,6 +1853,30 @@ def build_town_event_nodes(
                     "disp-msg",
                     {"msg": (msg, -1, -1), "sdf": event_sdf},
                 ))
+            elif event["action"] == "spell":
+                school = event["school"]
+                if school not in ("mage", "priest"):
+                    continue
+                actions.append((
+                    f"spell-{school}",
+                    {
+                        "ex1": (event["spell"], 0, -1),
+                        "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif event["action"] in ("hp", "sp", "xp"):
+                actions.append((
+                    event["action"],
+                    {
+                        "ex1": (event["value"], 0, -1),
+                        "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif event["action"] == "give_item":
+                actions.append((
+                    "give-item",
+                    {"ex1": (event["item"], -1, -1), "ex2": (1, 0, 0)},
+                ))
             elif event["action"] == "activate":
                 actions.append((
                     "once-town-encounter",
@@ -1830,10 +1886,12 @@ def build_town_event_nodes(
             "actions": actions,
             "event_sdf": event_sdf,
             "event_condition": _event_condition(
-                conditions.get(sid_text, {}), scenario_strings
+                event_condition, scenario_strings
             ),
             "event_writes": list(writes.get(sid_text, [])),
         }
+        if dialog_prompt is not None:
+            result[sid]["dialog_prompt"] = dialog_prompt
     return result
 
 
@@ -1955,6 +2013,7 @@ def write_town_spec(
             event_sdf = node["event_sdf"]
             event_condition = node.get("event_condition")
             event_writes = node.get("event_writes", [])
+            dialog_prompt = node.get("dialog_prompt")
             derived = nodes.get(sid)
             has_transition = derived is not None and derived[0] in (
                 "set-sector",
@@ -1974,9 +2033,12 @@ def write_town_spec(
             marker_id = next_extra
             next_extra += 1
             guard_id = sid
-            if event_condition is not None:
+            condition_head_id = sid
+            if event_condition is not None or dialog_prompt is not None:
                 guard_id = next_extra
                 next_extra += 1
+            if dialog_prompt is not None and event_condition is None:
+                condition_head_id = guard_id
             action_ids = [next_extra + i for i in range(len(actions))]
             next_extra += len(actions)
             write_start = next_extra if event_writes else None
@@ -1986,6 +2048,19 @@ def write_town_spec(
                 if action_ids
                 else write_start if event_writes else marker_id
             )
+            if dialog_prompt is not None and event_condition is not None:
+                condition_head_id = next_extra
+                next_extra += 1
+
+            if dialog_prompt is not None:
+                emit(
+                    "once-dlog",
+                    sid,
+                    msg=(dialog_prompt, -1, -1),
+                    ex1=(2, condition_head_id, -1),
+                    ex2=(3, end_id, -1),
+                    jump=end_id,
+                )
 
             if event_condition is not None:
                 first_guard = True
@@ -1994,7 +2069,7 @@ def write_town_spec(
                     nonlocal first_guard, next_extra
                     if first_guard:
                         first_guard = False
-                        return sid
+                        return condition_head_id
                     node_id = next_extra
                     next_extra += 1
                     return node_id
