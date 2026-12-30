@@ -33,11 +33,12 @@
           "value": 1
         }
       },
-      "1": {
-        "unverified": "1030:06a1 (state 0x1bf0)"
-      },
       "8": {
-        "unverified": "1030:06c6 (state 0x1bee)"
+        "sdf_eq": {
+          "row": 181,
+          "col": 4,
+          "value": 0
+        }
       }
     },
     "8": {
@@ -46,9 +47,6 @@
           "op": "==",
           "value": 2
         }
-      },
-      "8": {
-        "unverified": "1030:05c6 (state 0x1c12)"
       }
     },
     "9": {
@@ -216,9 +214,6 @@
           "value": 1
         }
       },
-      "1": {
-        "unverified": "1030:1b10 (state 0x1cf4)"
-      },
       "14": {
         "sdf_eq": {
           "row": 180,
@@ -304,9 +299,6 @@
           "op": "==",
           "value": 2
         }
-      },
-      "3": {
-        "unverified": "1030:3006 (state 0x1d98)"
       },
       "14": {
         "sdf_cmp": {
@@ -461,9 +453,6 @@
           "op": "==",
           "value": 2
         }
-      },
-      "8": {
-        "unverified": "1030:26d5 (states 0x1de0 and 0x1dce)"
       }
     },
     "32": {
@@ -855,9 +844,6 @@
           "op": "!=",
           "value": 1
         }
-      },
-      "5": {
-        "unverified": "1030:507e (state 0x2008)"
       }
     },
     "61": {
@@ -904,15 +890,6 @@
           "op": "!=",
           "value": 1
         }
-      },
-      "1": {
-        "unverified": "1030:52ab (state 0x203a)"
-      },
-      "2": {
-        "unverified": "1030:52ab (state 0x203a)"
-      },
-      "3": {
-        "unverified": "1030:52ab (state 0x203a)"
       }
     },
     "63": {
@@ -1103,9 +1080,6 @@
       },
       "2": {
         "unverified": "1030:5bf9 (state 0x21a4)"
-      },
-      "3": {
-        "unverified": "1030:5c6c (state 0x20c6)"
       }
     },
     "72": {
@@ -1316,9 +1290,6 @@
             }
           }
         ]
-      },
-      "4": {
-        "unverified": "1030:4ec4 (state 0x1fde)"
       }
     },
     "6": {
@@ -1379,9 +1350,6 @@
             ]
           }
         ]
-      },
-      "5": {
-        "unverified": "1030:03ff (state 0x1be4)"
       }
     },
     "52": {
@@ -1448,36 +1416,20 @@
         "unverified": "1080:394e (startup dialog and town-state loop)"
       }
     },
-    "17": {
-      "1": {
-        "unverified": "1030:1759 (state 0x1cb8)"
-      }
-    },
-    "33": {
-      "3": {
-        "unverified": "1030:29cd (state 0x1dfc)"
-      }
-    },
+    "17": {},
+    "33": {},
     "34": {
       "15": {
         "unverified": "1030:2aaf (state 0x252c)"
       }
     },
-    "36": {
-      "1": {
-        "unverified": "1030:31c1 (state 0x1e34)"
-      }
-    },
+    "36": {},
     "46": {
       "12": {
         "unverified": "1030:4052 (states 0x1efe and 0x1dba)"
       }
     },
-    "49": {
-      "5": {
-        "unverified": "1030:4314 (state 0x1f40)"
-      }
-    },
+    "49": {},
     "50": {
       "4": {
         "sdf_cmp": {
@@ -1493,36 +1445,9 @@
         "unverified": "1030:44a3 (state 0x1f66)"
       }
     },
-    "70": {
-      "3": {
-        "unverified": "1030:5e79 (state 0x20da)"
-      }
-    },
-    "71": {
-      "1": {
-        "unverified": "1030:5fc6 (state 0x20ee)"
-      },
-      "2": {
-        "unverified": "1030:5fc6 (state 0x20ee)"
-      },
-      "3": {
-        "unverified": "1030:600e (state 0x20ee)"
-      },
-      "4": {
-        "unverified": "1030:600e (state 0x20ee)"
-      },
-      "5": {
-        "unverified": "1030:600e (state 0x20ee)"
-      },
-      "6": {
-        "unverified": "1030:600e (state 0x20ee)"
-      }
-    },
-    "75": {
-      "2": {
-        "unverified": "1030:669e (state 0x213e)"
-      }
-    },
+    "70": {},
+    "71": {},
+    "75": {},
     "24": {
       "1": {
         "unverified": "1080:3aac (custom dialog-result branches)"
@@ -1530,7 +1455,11 @@
     },
     "58": {
       "1": {
-        "unverified": "1080:3c48 (state 0x1fec)"
+        "sdf_eq": {
+          "row": 181,
+          "col": 29,
+          "value": 0
+        }
       }
     }
   },
@@ -1696,20 +1625,46 @@
       ],
       "5": [
         {
-          "action": "show",
-          "node": 86
+          "action": "set_sdf",
+          "row": 181,
+          "col": 16,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 80
-        },
-        {
-          "action": "activate",
-          "code": 61
-        },
-        {
-          "action": "give_item",
-          "name": "Jeweled goblet"
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 16,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 86
+            },
+            {
+              "action": "give_item",
+              "name": "Jeweled goblet"
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 16,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 80
+            },
+            {
+              "action": "activate",
+              "code": 61
+            }
+          ],
+          "else": []
         }
       ],
       "6": [
@@ -1740,8 +1695,38 @@
     "7": {
       "1": [
         {
-          "action": "show",
-          "node": 91
+          "action": "set_sdf",
+          "row": 181,
+          "col": 3,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 3,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 91
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 3,
+              "value": 20
+            },
+            {
+              "action": "gold",
+              "value": 120
+            }
+          ],
+          "else": []
         }
       ],
       "2": [
@@ -1786,8 +1771,38 @@
       ],
       "8": [
         {
-          "action": "show",
-          "node": 94
+          "action": "set_sdf",
+          "row": 181,
+          "col": 4,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 4,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 94
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 4,
+              "value": 20
+            },
+            {
+              "action": "gold",
+              "value": 950
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -1840,16 +1855,42 @@
       ],
       "8": [
         {
-          "action": "show",
-          "node": 107
+          "action": "set_sdf",
+          "row": 181,
+          "col": 5,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 108
-        },
-        {
-          "action": "give_item",
-          "name": "Lifesaver amulet"
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 5,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 107
+            },
+            {
+              "action": "give_item",
+              "name": "Lifesaver amulet"
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 5,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 108
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -2308,8 +2349,34 @@
     "17": {
       "1": [
         {
-          "action": "show",
-          "node": 167
+          "action": "set_sdf",
+          "row": 181,
+          "col": 17,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 17,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 167
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 17,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "2": [
@@ -2570,16 +2637,42 @@
     "20": {
       "1": [
         {
-          "action": "show",
-          "node": 194
+          "action": "set_sdf",
+          "row": 181,
+          "col": 6,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 195
-        },
-        {
-          "action": "activate",
-          "code": 61
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 6,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 194
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 6,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 195
+            },
+            {
+              "action": "activate",
+              "code": 61
+            }
+          ],
+          "else": []
         }
       ],
       "2": [
@@ -2902,12 +2995,38 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 256
+          "action": "set_sdf",
+          "row": 181,
+          "col": 7,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 257
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 7,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 256
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 7,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 257
+            }
+          ],
+          "else": []
         }
       ],
       "4": [
@@ -3090,12 +3209,37 @@
       ],
       "8": [
         {
-          "action": "show",
-          "node": 278
-        },
-        {
-          "action": "show",
-          "node": 277
+          "action": "branch",
+          "condition": {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 181,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 181,
+                  "col": 9,
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 278
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 277
+            }
+          ]
         }
       ],
       "9": [
@@ -3229,8 +3373,34 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 289
+          "action": "set_sdf",
+          "row": 181,
+          "col": 18,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 18,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 289
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 18,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -3929,8 +4099,34 @@
       ],
       "5": [
         {
-          "action": "show",
-          "node": 395
+          "action": "set_sdf",
+          "row": 181,
+          "col": 20,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 20,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 395
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 20,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -4430,12 +4626,44 @@
           "node": 457
         },
         {
-          "action": "show",
-          "node": 458
-        },
-        {
-          "action": "show",
-          "node": 459
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "==",
+              "value": 2
+            }
+          },
+          "then": [
+            {
+              "action": "inc_sdf",
+              "row": 181,
+              "col": 15,
+              "delta": 1
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 181,
+                  "col": 15,
+                  "value": 3
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 458
+                }
+              ],
+              "else": [
+                {
+                  "action": "show",
+                  "node": 459
+                }
+              ]
+            }
+          ],
+          "else": []
         }
       ]
     },
@@ -4464,20 +4692,52 @@
           "node": 463
         },
         {
-          "action": "show",
-          "node": 464
-        },
-        {
-          "action": "show",
-          "node": 467
-        },
-        {
-          "action": "activate",
-          "code": 60
-        },
-        {
-          "action": "give_item",
-          "name": "Heartfinder"
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "==",
+              "value": 1
+            }
+          },
+          "then": [],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_cmp": {
+                  "row": 181,
+                  "col": 13,
+                  "op": ">=",
+                  "value": 20
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 464
+                },
+                {
+                  "action": "give_item",
+                  "name": "Heartfinder"
+                },
+                {
+                  "action": "set_sdf",
+                  "row": 181,
+                  "col": 13,
+                  "value": 20
+                },
+                {
+                  "action": "show",
+                  "node": 467
+                },
+                {
+                  "action": "activate",
+                  "code": 60
+                }
+              ],
+              "else": []
+            }
+          ]
         }
       ],
       "6": [
@@ -4578,20 +4838,98 @@
     "62": {
       "1": [
         {
-          "action": "show",
-          "node": 476
+          "action": "set_sdf",
+          "row": 181,
+          "col": 10,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 10,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 476
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 10,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "2": [
         {
-          "action": "show",
-          "node": 476
+          "action": "set_sdf",
+          "row": 181,
+          "col": 11,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 11,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 476
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 11,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "3": [
         {
-          "action": "show",
-          "node": 476
+          "action": "set_sdf",
+          "row": 181,
+          "col": 12,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 12,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 476
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 12,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "4": [
@@ -4888,12 +5226,38 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 531
+          "action": "set_sdf",
+          "row": 181,
+          "col": 14,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 532
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 14,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 531
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 14,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 532
+            }
+          ],
+          "else": []
         }
       ],
       "4": [
@@ -4946,8 +5310,34 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 537
+          "action": "set_sdf",
+          "row": 181,
+          "col": 21,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 21,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 537
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 21,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "4": [
@@ -4970,62 +5360,222 @@
     "71": {
       "1": [
         {
-          "action": "show",
-          "node": 545
+          "action": "set_sdf",
+          "row": 181,
+          "col": 22,
+          "value": 20
         },
         {
-          "action": "give_item",
-          "name": "Airy chain mail"
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 22,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 542
+            },
+            {
+              "action": "give_item",
+              "name": "Airy chain mail"
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 22,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 545
+            }
+          ],
+          "else": []
         }
       ],
       "2": [
         {
-          "action": "show",
-          "node": 545
+          "action": "set_sdf",
+          "row": 181,
+          "col": 23,
+          "value": 20
         },
         {
-          "action": "give_item",
-          "name": "Holy mace"
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 23,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 543
+            },
+            {
+              "action": "give_item",
+              "name": "Holy mace"
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 23,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 545
+            }
+          ],
+          "else": []
         }
       ],
       "3": [
         {
-          "action": "show",
-          "node": 544
+          "action": "set_sdf",
+          "row": 181,
+          "col": 24,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 545
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 24,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 544
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 24,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 545
+            }
+          ],
+          "else": []
         }
       ],
       "4": [
         {
-          "action": "show",
-          "node": 544
+          "action": "set_sdf",
+          "row": 181,
+          "col": 25,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 545
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 25,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 544
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 25,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 545
+            }
+          ],
+          "else": []
         }
       ],
       "5": [
         {
-          "action": "show",
-          "node": 544
+          "action": "set_sdf",
+          "row": 181,
+          "col": 26,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 545
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 26,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 544
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 26,
+              "value": 20
+            },
+            {
+              "action": "show",
+              "node": 545
+            }
+          ],
+          "else": []
         }
       ],
       "6": [
         {
-          "action": "show",
-          "node": 544
+          "action": "set_sdf",
+          "row": 181,
+          "col": 27,
+          "value": 20
         },
         {
-          "action": "show",
-          "node": 545
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 27,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 544
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 27,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "7": [
@@ -5258,8 +5808,34 @@
     "36": {
       "1": [
         {
-          "action": "show",
-          "node": 312
+          "action": "set_sdf",
+          "row": 181,
+          "col": 19,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 19,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 312
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 19,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -5412,12 +5988,38 @@
       ],
       "2": [
         {
-          "action": "show",
-          "node": 572
+          "action": "set_sdf",
+          "row": 181,
+          "col": 28,
+          "value": 20
         },
         {
-          "action": "give_item",
-          "name": "Silver gauntlets"
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 28,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 572
+            },
+            {
+              "action": "give_item",
+              "name": "Silver gauntlets"
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 28,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ],
       "11": [
@@ -5566,8 +6168,34 @@
     "58": {
       "1": [
         {
-          "action": "show",
-          "node": 460
+          "action": "set_sdf",
+          "row": 181,
+          "col": 29,
+          "value": 20
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 181,
+              "col": 29,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 460
+            },
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 29,
+              "value": 20
+            }
+          ],
+          "else": []
         }
       ]
     },
