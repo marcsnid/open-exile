@@ -533,6 +533,11 @@ def build_special_nodes(
                         actions.append((
                             "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
                         ))
+                elif event["action"] == "give_item":
+                    actions.append((
+                        "give-item",
+                        {"ex1": (event["item"], -1, -1), "ex2": (1, 0, 0)},
+                    ))
                 elif event["action"] == "activate":
                     actions.append((
                         "once-town-encounter",
