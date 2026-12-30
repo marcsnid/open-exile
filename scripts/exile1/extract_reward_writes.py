@@ -44,8 +44,9 @@ ITEM_GRANT_RULES = {
     "75/2": "Silver gauntlets", # 1030:6689
 }
 
-# Audited fixed-sector FUN_1030_697e calls in /tmp/exile1-far-rewards.json.
+# Audited FUN_1030_697e calls in /tmp/exile1-far-rewards.json.
 # Item grants attempted by these callers are intentionally excluded here.
+# Shared calls are expanded to their audited per-sid paths below.
 OUTDOOR_WRITE_RULES = {
     "20/5": [{"food": 50}],  # 11:0cd8, code 150
     "22/3": [{"food": 50}],  # 11:0e0e, code 150
@@ -56,12 +57,25 @@ OUTDOOR_WRITE_RULES = {
     "26/3": [{  # 11:11d3, code 313, raw word 10b8:0x23b0
         "inc_sdf": {"row": 181, "col": 33, "delta": 1}
     }],
+    "21/1": [{  # 11:0db6, code 320, raw word 10b8:0x1b4e
+        "inc_sdf": {"row": 181, "col": 34, "delta": 1}
+    }],
+    "21/2": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/3": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/4": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/5": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/168": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/188": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/140": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
+    "21/44": [{"inc_sdf": {"row": 181, "col": 34, "delta": 1}}],
 }
 
-# Audited fixed-sector FUN_1030_697e item grants in
-# /tmp/exile1-far-rewards.json. Dynamic/shared sid calls are excluded. For
+# Audited FUN_1030_697e item grants in /tmp/exile1-far-rewards.json.
+# Shared calls are expanded to their audited per-sid paths below. For
 # short/full name pairs, only the full name after "/" is recorded.
 OUTDOOR_ITEM_GRANT_RULES = {
+    "0/6": "Mace of Augvah",       # 11:226e
+    "0/7": "Wand of Ravaging",     # 11:226e
     "1/7": "Gem Eyes",             # 11:234a
     "3/4": "Circlet of giants",    # 11:26e8
     "4/1": "Ember flowers",        # 11:273e
@@ -78,12 +92,19 @@ OUTDOOR_ITEM_GRANT_RULES = {
     "11/3": "Scroll: Stealth",     # 11:2eae
     "12/6": "Healing periapt",     # 11:308f
     "14/2": "Crude sapphires",     # 11:31e2
+    "14/3": "Glowing nettle",      # 11:3231
+    "14/7": "Glowing nettle",      # 11:3231
+    "14/8": "Glowing nettle",      # 11:3231
     "16/1": "Blessed t. knives",   # 11:3456
     "17/1": "Gold ring of prot.",  # 11:34af
     "17/2": "Orb of Sight",        # 11:34f9
     "19/5": "Toadstools",          # 11:379e
     "20/5": "Bronze arrows",       # 11:0cd8
     "22/3": "Str. curing p.",      # 11:0e0e
+    "23/2": "Blessing blade",      # 11:0ed2
+    "23/3": "Cryos armor",         # 11:0ed2
+    "24/1": "Steel slith spear",   # 11:0f7e
+    "24/2": "Blessed circlet",     # 11:0f7e
     "27/1": "Bronze axe",          # 11:1227
     "27/3": "Glowing nettle",      # 11:12ef
     "29/1": "Helm of Spite",       # 11:1411
@@ -245,6 +266,13 @@ def apply_outdoor_writes(data):
         "width": 2,
         "writer": "1030:697e",
         "note": "outdoor reward helper counter code 313",
+    }
+    data.setdefault("state_word_map", {})["0010b8:1b4e"] = {
+        "row": 181,
+        "col": 34,
+        "width": 2,
+        "writer": "1030:697e",
+        "note": "outdoor reward helper counter code 320",
     }
 
 
