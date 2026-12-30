@@ -492,6 +492,7 @@ def build_special_nodes(
     node_table: list[dict],
     string_resources: dict[int, str],
     terrain_names: list[str],
+    item_id_by_name: dict[str, int],
     scenario_strings: list[str] | None = None,
 ) -> tuple[dict[int, dict], list[str]]:
     global ENCOUNTER_SDF_SLOT
@@ -534,9 +535,15 @@ def build_special_nodes(
                             "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
                         ))
                 elif event["action"] == "give_item":
+                    if "name" in event:
+                        item_id = item_id_by_name.get(event["name"])
+                        if item_id is None:
+                            continue
+                    else:
+                        item_id = event["item"]
                     actions.append((
                         "give-item",
-                        {"ex1": (event["item"], -1, -1), "ex2": (1, 0, 0)},
+                        {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
                     ))
                 elif event["action"] == "activate":
                     actions.append((
@@ -1019,6 +1026,13 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             for item in town.items
             if item.full_name
         }
+        | {
+            event["name"]
+            for town_events in TOWN_EVENTS.values()
+            for event_actions in town_events.values()
+            for event in event_actions
+            if event.get("action") == "give_item" and event.get("name")
+        }
     )
     convert_common.build_item_xml(
         template_dir / "items.xml", out_dir / "items.xml", item_names
@@ -1094,7 +1108,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         )
         special_nodes, spec_strings = build_special_nodes(
             town, town.dim, data.special_nodes, string_resources,
-            data.terrain_names, scenario_strings
+            data.terrain_names, item_id_by_name, scenario_strings
         )
         write_town_xml(
             out_dir / "towns",
@@ -1125,7 +1139,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         )
         special_nodes, spec_strings = build_special_nodes(
             sector, OUTDOOR_DIM, data.special_nodes, string_resources,
-            data.terrain_names, scenario_strings
+            data.terrain_names, item_id_by_name, scenario_strings
         )
         write_outdoor_xml(out_dir / "out", sector, spec_strings)
         basename = f"out{sector.index % OUT_WIDTH}~{sector.index // OUT_WIDTH}"

@@ -4,17 +4,10 @@
 import argparse
 import json
 from pathlib import Path
-from xml.etree import ElementTree as ET
 
 
 CALLS_PATH = Path("/tmp/exile2-reward-calls.json")
 ITEM_RECORDS_PATH = Path("/tmp/exile2-param2-records.json")
-ITEMS_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "build"
-    / "exile2-scenario"
-    / "items.xml"
-)
 
 
 def call_key(key):
@@ -53,33 +46,14 @@ def decode_item_names(record_hex):
     return names[-2], names[-1]
 
 
-def load_item_ids(path):
-    root = ET.parse(path).getroot()
-    ids = {}
-    for item in root.findall("item"):
-        item_id = int(item.get("id"))
-        for tag in ("full-name", "name"):
-            name = item.findtext(tag)
-            if name:
-                ids.setdefault(name, item_id)
-    return ids
-
-
-def decode_item_rewards(records, item_ids):
+def decode_item_rewards(records):
     actions = {}
-    unmatched = []
     for record in records:
         if not record["nested_item_branch"]:
             continue
-        full_name, short_name = decode_item_names(record["record_hex"])
-        item_id = item_ids.get(full_name)
-        if item_id is None:
-            item_id = item_ids.get(short_name)
-        if item_id is None:
-            unmatched.append((record["key"], full_name, short_name))
-            continue
-        actions[record["key"]] = {"action": "give_item", "item": item_id}
-    return actions, unmatched
+        full_name, _ = decode_item_names(record["record_hex"])
+        actions[record["key"]] = {"action": "give_item", "name": full_name}
+    return actions
 
 
 def apply_item_rewards(data, actions, reward_calls):
@@ -90,14 +64,29 @@ def apply_item_rewards(data, actions, reward_calls):
         event_actions = events.get(town, {}).get(sid)
         if event_actions is None:
             continue
-        if any(event.get("action") == "give_item" for event in event_actions):
-            continue
+        give_item_index = next(
+            (
+                i
+                for i, event in enumerate(event_actions)
+                if event.get("action") == "give_item"
+            ),
+            None,
+        )
         record = reward_calls.get(town, {}).get(sid, {})
-        if record.get("item") == action["item"]:
+        if (
+            give_item_index is not None
+            and event_actions[give_item_index] == action
+            and record.get("name") == action["name"]
+            and "item" not in record
+        ):
             continue
-        event_actions.insert(0, action)
+        if give_item_index is None:
+            event_actions.insert(0, action)
+        else:
+            event_actions[give_item_index] = action
         if sid in reward_calls.get(town, {}):
-            reward_calls[town][sid]["item"] = action["item"]
+            record.pop("item", None)
+            record["name"] = action["name"]
         added += 1
     return added
 
@@ -162,8 +151,7 @@ def main():
     args = parser.parse_args()
     calls = json.loads(CALLS_PATH.read_text(encoding="utf-8"))
     item_records = json.loads(ITEM_RECORDS_PATH.read_text(encoding="utf-8"))
-    item_ids = load_item_ids(ITEMS_PATH)
-    item_actions, unmatched = decode_item_rewards(item_records, item_ids)
+    item_actions = decode_item_rewards(item_records)
     data = json.loads(args.json.read_text(encoding="utf-8"))
     reward_added, skipped, original, reward_calls = apply_rewards(data, calls)
     item_added = apply_item_rewards(data, item_actions, reward_calls)
@@ -177,13 +165,8 @@ def main():
         )
     print(
         f"summary: added={added} skipped={skipped} "
-        f"give_item_added={item_added} matched={len(item_actions)} "
-        f"unmatched={len(unmatched)} applied={str(args.apply).lower()}"
+        f"give_item_added={item_added} applied={str(args.apply).lower()}"
     )
-    for key, full_name, short_name in sorted(
-        unmatched, key=lambda entry: call_key(entry[0])
-    ):
-        print(f"unmatched: {key}: {full_name} / {short_name}")
 
 
 if __name__ == "__main__":
