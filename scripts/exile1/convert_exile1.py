@@ -105,6 +105,7 @@ class Exile1Data:
     outdoors: list
     special_nodes: list[dict]
     town_texts: list
+    town_dialogue: list
     outdoor_texts: list
     terrain_names: list[str]
     monster_names: list[str]
@@ -173,6 +174,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         outdoors=ex1.read_all_outdoors((game_dir / "OUTDOOR.DAT").read_bytes()),
         special_nodes=ex1.read_exe_special_nodes(exe_data),
         town_texts=ex1.read_town_texts(exe_data),
+        town_dialogue=ex1.read_town_dialogue(exe_data),
         outdoor_texts=ex1.read_outdoor_texts(exe_data),
         terrain_names=ex1.read_terrain_names(exe_data),
         monster_names=ex1.read_monster_names(exe_data),
@@ -993,9 +995,162 @@ def write_town_special_xml(
     return node_count
 
 
-def write_talk_xml(out_dir: Path, town_index: int) -> None:
-    text = xml_header("dialogue", "2.0.0") + "</dialogue>\n"
+def _make_talk_personality(dialogue, records: list, name: str) -> dict:
+    standard = next(
+        (record for record in records if record.keyword == "stnd"), None
+    )
+    return {
+        "title": name,
+        "look": decode_special_text(standard.text1) if standard else "",
+        "name": decode_special_text(standard.text2) if standard else "",
+        "job": decode_special_text(standard.text3) if standard else "",
+        "unknown": decode_special_text(dialogue.fallback),
+        "nodes": [
+            {
+                "keyword": record.keyword[:4].ljust(4, "x"),
+                "text1": decode_special_text(record.text1),
+                "text2": decode_special_text(record.text2),
+            }
+            for record in records
+            if record.keyword and record.keyword != "stnd"
+        ],
+    }
+
+
+def build_talk_personalities(
+    data: Exile1Data,
+) -> tuple[
+    dict[int, dict[int, dict]],
+    dict[int, dict[int, int]],
+    dict[int, list[dict]],
+    int,
+]:
+    """Allocate global pids and group talk data by BoE storage town."""
+    dialogues = {dialogue.index: dialogue for dialogue in data.town_dialogue}
+    records_by_pair: dict[tuple[int, int], list] = {}
+    wildcard_records: dict[int, list] = {}
+    pairs_by_town: dict[int, list[int]] = {}
+    for dialogue in data.town_dialogue:
+        for record in dialogue.records:
+            if record.p == ex1.TOWN_DIALOGUE_WILDCARD_SLOT:
+                wildcard_records.setdefault(dialogue.index, []).append(record)
+            elif 0 <= record.p < 24:
+                pair = (dialogue.index, record.p)
+                if pair not in records_by_pair:
+                    pairs_by_town.setdefault(dialogue.index, []).append(record.p)
+                records_by_pair.setdefault(pair, []).append(record)
+
+    next_pid = 0
+
+    def allocate_pid() -> int:
+        nonlocal next_pid
+        if next_pid >= NUM_TOWNS * 10:
+            raise ValueError("Not enough BoE personality slots")
+        pid = next_pid
+        next_pid += 1
+        return pid
+
+    pid_by_pair: dict[tuple[int, int], int] = {}
+    fallback_pid: dict[int, int] = {}
+    for town in range(NUM_TOWNS):
+        for p in sorted(pairs_by_town.get(town, [])):
+            pid_by_pair[(town, p)] = allocate_pid()
+        # Every town gets a fallback so every converted creature has a valid
+        # personality, including towns without any dialogue records.
+        fallback_pid[town] = allocate_pid()
+
+    personalities_by_town: dict[int, dict[int, dict]] = {}
+    for (town, p), pid in pid_by_pair.items():
+        dialogue = dialogues[town]
+        name = clean_name(dialogue.name, f"Town {town}")
+        person = _make_talk_personality(
+            dialogue, records_by_pair[(town, p)], name
+        )
+        personalities_by_town.setdefault(pid // 10, {})[pid] = person
+
+    wildcard_nodes_by_town: dict[int, list[dict]] = {}
+    for town in range(NUM_TOWNS):
+        dialogue = dialogues[town]
+        name = clean_name(dialogue.name, f"Town {town}")
+        records = wildcard_records.get(town, [])
+        pid = fallback_pid[town]
+        person = _make_talk_personality(dialogue, records, name)
+        # Wildcard nodes are written separately with for=-2.  The fallback
+        # personality itself has no specific node list.
+        person["nodes"] = []
+        personalities_by_town.setdefault(pid // 10, {})[pid] = person
+
+        storage_towns = {pid // 10}
+        storage_towns.update(
+            pid_by_pair[(town, p)] // 10
+            for p in pairs_by_town.get(town, [])
+        )
+        nodes = [
+            {
+                "keyword": record.keyword[:4].ljust(4, "x"),
+                "text1": decode_special_text(record.text1),
+                "text2": decode_special_text(record.text2),
+            }
+            for record in records
+            if record.keyword and record.keyword != "stnd"
+        ]
+        for storage_town in sorted(storage_towns):
+            if nodes:
+                wildcard_nodes_by_town.setdefault(storage_town, []).extend(nodes)
+
+    creature_pids: dict[int, dict[int, int]] = {}
+    for town in range(NUM_TOWNS):
+        creature_pids[town] = {
+            slot: fallback_pid[town] for slot in range(24)
+        }
+        for p in pairs_by_town.get(town, []):
+            creature_pids[town][p] = pid_by_pair[(town, p)]
+
+    deferred = sum(
+        record.a != 0
+        for dialogue in data.town_dialogue
+        for record in dialogue.records
+    )
+    return personalities_by_town, creature_pids, wildcard_nodes_by_town, deferred
+
+
+def write_talk_xml(
+    out_dir: Path,
+    town_index: int,
+    personalities: dict[int, dict] | None = None,
+    wildcard_nodes: list[dict] | None = None,
+) -> tuple[int, int]:
+    text = xml_header("dialogue", "2.0.0")
+    personality_count = 0
+    node_count = 0
+
+    def emit_node(for_value: int, node: dict) -> None:
+        nonlocal text, node_count
+        keyword = node["keyword"][:4].ljust(4, "x")
+        text += f'  <node for="{for_value}">\n'
+        text += f"    <keyword>{esc(keyword)}</keyword>\n"
+        text += "    <type>reg</type>\n"
+        text += f"    <text>{esc(node['text1'])}</text>\n"
+        text += f"    <text>{esc(node['text2'])}</text>\n"
+        text += "  </node>\n"
+        node_count += 1
+
+    for pid, person in sorted((personalities or {}).items()):
+        text += f'  <personality id="{pid}">\n'
+        text += f"    <title>{esc(person['title'])}</title>\n"
+        text += f"    <look>{esc(person['look'])}</look>\n"
+        text += f"    <name>{esc(person['name'])}</name>\n"
+        text += f"    <job>{esc(person['job'])}</job>\n"
+        text += f"    <unknown>{esc(person['unknown'])}</unknown>\n"
+        text += "  </personality>\n"
+        personality_count += 1
+        for node in person.get("nodes", []):
+            emit_node(pid % 10, node)
+    for node in wildcard_nodes or []:
+        emit_node(-2, node)
+    text += "</dialogue>\n"
     (out_dir / f"talk{town_index}.xml").write_text(text, encoding="utf-8")
+    return personality_count, node_count
 
 
 def item_definition_names(items: list) -> list[str]:
@@ -1176,6 +1331,7 @@ def write_town_xml(
     item_count: int,
     monster_map: list[int],
     spec_strings: list[str],
+    creature_pids: dict[int, int] | None = None,
 ) -> int:
     dim = town.dim
     top, left, bottom, right = town_bounds(town)
@@ -1265,6 +1421,8 @@ def write_town_xml(
             text += f"    <type>{boe_id}</type>\n"
             text += f"    <attitude>{attitude}</attitude>\n"
             text += f"    <mobility>{int(creature.mobile != 0)}</mobility>\n"
+            if creature_pids is not None and i in creature_pids:
+                text += f"    <personality>{creature_pids[i]}</personality>\n"
             text += "  </creature>\n"
             creatures += 1
     text += "</town>\n"
@@ -1436,10 +1594,22 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         "special_nodes": 1,
         "talk_files": 0,
         "talk_nodes": 0,
+        "talk_personalities": 0,
+        "talk_reg_nodes": 0,
+        "talk_towns_with_records": sum(
+            bool(dialogue.records) for dialogue in data.town_dialogue
+        ),
+        "talk_deferred_actions": 0,
         "item_definitions": len(item_names),
         "unknown_terrain": unknown_terrain,
         "unknown_terrain_names": unknown_names,
     }
+    (
+        talk_personalities_by_town,
+        creature_pids_by_town,
+        wildcard_nodes_by_town,
+        stats["talk_deferred_actions"],
+    ) = build_talk_personalities(data)
 
     for town in data.towns:
         town_text = data.town_texts[town.index] if town.index < len(data.town_texts) else None
@@ -1466,6 +1636,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         write_town_xml(
             out_dir / "towns", town, name, signs, item_id_by_name,
             len(item_names), monster_map, spec_strings,
+            creature_pids_by_town[town.index],
         )
         # Count directly to keep the report independent of optional item APIs.
         stats["creatures"] += sum(
@@ -1485,8 +1656,16 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             messages,
             spec_strings,
         )
-        write_talk_xml(out_dir / "towns", town.index)
+        personality_count, node_count = write_talk_xml(
+            out_dir / "towns",
+            town.index,
+            talk_personalities_by_town.get(town.index),
+            wildcard_nodes_by_town.get(town.index),
+        )
         stats["talk_files"] += 1
+        stats["talk_personalities"] += personality_count
+        stats["talk_reg_nodes"] += node_count
+        stats["talk_nodes"] += node_count
 
     for sector in data.outdoors:
         sector_text = (
@@ -1529,6 +1708,12 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         f"special markers {stats['special_markers']}, special nodes "
         f"{stats['special_nodes']}, talk files {stats['talk_files']} "
         f"({stats['talk_nodes']} dialogue nodes)."
+    )
+    print(
+        f"Talk conversion: {stats['talk_towns_with_records']} towns with records, "
+        f"{stats['talk_personalities']} personalities, "
+        f"{stats['talk_reg_nodes']} reg nodes, "
+        f"{stats['talk_deferred_actions']} non-zero actions deferred."
     )
     if unknown_terrain:
         print(

@@ -487,6 +487,12 @@ TOWN_STRING_NAME_BASE = 0x3E9
 TOWN_STRING_SIGN_BASE = 0x3EA
 TOWN_STRING_STRIDE = 0x190
 TOWN_SIGN_TEXT_COUNT = 8
+TOWN_DIALOGUE_FALLBACK_BASE = 0x3F4
+TOWN_DIALOGUE_RECORD_BASE = 0x3F5
+TOWN_DIALOGUE_RECORD_COUNT = 70
+TOWN_DIALOGUE_RECORD_SIZE = 5
+TOWN_DIALOGUE_WILDCARD_SLOT = 25
+TOWN_DIALOGUE_UNUSED_SLOT = 26
 OUTDOOR_STRING_SIGN_BASE = 2
 OUTDOOR_STRING_STRIDE = 10
 OUTDOOR_SIGN_TEXT_COUNT = 7
@@ -573,6 +579,70 @@ class OutdoorText:
     signs: list[str]
     # No non-empty sector name was verified in the shipped EXE.
     name: str | None = None
+
+
+@dataclass(frozen=True)
+class TownDialogueRecord:
+    p: int
+    a: int
+    b: int
+    c: int
+    keyword: str
+    text1: str
+    text2: str
+    text3: str
+
+
+@dataclass(frozen=True)
+class TownDialogue:
+    index: int
+    name: str
+    fallback: str
+    records: list[TownDialogueRecord]
+
+
+def read_town_dialogue(exe_data: bytes) -> list[TownDialogue]:
+    """Read the 70 five-string dialogue records owned by each town.
+
+    P=26 is unused in the shipped data and its records have no response text;
+    omit it along with missing, empty, and malformed record slots.
+    """
+    strings = read_ne_string_resources(exe_data)
+    result = []
+    for index in range(TOWN_RECORD_COUNT):
+        town_base = TOWN_STRING_STRIDE * index
+        records = []
+        for entry in range(TOWN_DIALOGUE_RECORD_COUNT):
+            base = TOWN_DIALOGUE_RECORD_BASE + town_base + entry * TOWN_DIALOGUE_RECORD_SIZE
+            format_text = strings.get(base, "")
+            if not format_text.strip():
+                continue
+            match = re.fullmatch(
+                r"(\d+)\D+(\d+)\D+(\d+)\D+(\d+)", format_text.strip()
+            )
+            if match is None:
+                continue
+            p, a, b, c = (int(value) for value in match.groups())
+            if p == TOWN_DIALOGUE_UNUSED_SLOT:
+                continue
+            keyword = strings.get(base + 1, "")
+            text1, text2, text3 = (
+                strings.get(base + offset, "") for offset in (2, 3, 4)
+            )
+            if not keyword and not any((text1, text2, text3)):
+                continue
+            records.append(
+                TownDialogueRecord(p, a, b, c, keyword, text1, text2, text3)
+            )
+        result.append(
+            TownDialogue(
+                index=index,
+                name=strings.get(TOWN_STRING_NAME_BASE + town_base, ""),
+                fallback=strings.get(TOWN_DIALOGUE_FALLBACK_BASE + town_base, ""),
+                records=records,
+            )
+        )
+    return result
 
 
 def read_town_texts(exe_data: bytes) -> list[TownText]:
