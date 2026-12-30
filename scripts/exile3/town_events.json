@@ -523,6 +523,10 @@
       "col": 41,
       "width": 1,
       "note": "computed event-word helper stores 0x14; pointer is 0x84 + 10*town + special-id"
+    },
+    "1150:0182": {
+      "row": 342,
+      "col": 19
     }
   },
   "conditions": {
@@ -1678,21 +1682,10 @@
     },
     "22": {
       "2": {
-        "and": [
-          {
-            "dialog_result": {
-              "op": ">",
-              "value": 1
-            }
-          },
-          {
-            "sdf_eq": {
-              "row": 342,
-              "col": 2,
-              "value": 0
-            }
-          }
-        ]
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "4": {
         "dialog_result": {
@@ -1780,21 +1773,10 @@
         }
       },
       "9": {
-        "and": [
-          {
-            "dialog_result": {
-              "op": ">",
-              "value": 1
-            }
-          },
-          {
-            "sdf_eq": {
-              "row": 342,
-              "col": 3,
-              "value": 0
-            }
-          }
-        ]
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
         "dialog_result": {
@@ -1912,13 +1894,6 @@
             }
           }
         ]
-      },
-      "3": {
-        "sdf_eq": {
-          "row": 342,
-          "col": 5,
-          "value": 0
-        }
       },
       "12": {
         "dialog_result": {
@@ -8809,24 +8784,76 @@
           "node": 134
         },
         {
-          "action": "local_message",
-          "slot": 31
-        },
-        {
-          "action": "local_message",
-          "slot": 33
-        },
-        {
-          "action": "local_message",
-          "slot": 32
-        },
-        {
-          "action": "local_message",
-          "slot": 31
-        },
-        {
-          "action": "hp",
-          "value": 20
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 342,
+              "col": 2,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 31
+            },
+            {
+              "action": "hp",
+              "value": 20
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_cmp": {
+                  "row": 342,
+                  "col": 2,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              "then": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "random": {
+                      "percent": 50
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "local_message",
+                      "slot": 32
+                    },
+                    {
+                      "action": "damage",
+                      "dice": 1,
+                      "sides": 1,
+                      "bonus": 19,
+                      "type": 4
+                    }
+                  ],
+                  "else": [
+                    {
+                      "action": "local_message",
+                      "slot": 31
+                    },
+                    {
+                      "action": "hp",
+                      "value": 20
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "action": "local_message",
+                  "slot": 33
+                }
+              ]
+            }
+          ]
         }
       ],
       "3": [
@@ -9035,24 +9062,76 @@
           "node": 147
         },
         {
-          "action": "local_message",
-          "slot": 61
-        },
-        {
-          "action": "local_message",
-          "slot": 63
-        },
-        {
-          "action": "local_message",
-          "slot": 62
-        },
-        {
-          "action": "local_message",
-          "slot": 61
-        },
-        {
-          "action": "sp",
-          "value": 20
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 342,
+              "col": 3,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 61
+            },
+            {
+              "action": "sp",
+              "value": 20
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_cmp": {
+                  "row": 342,
+                  "col": 3,
+                  "op": "<",
+                  "value": 10
+                }
+              },
+              "then": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "random": {
+                      "percent": 50
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "local_message",
+                      "slot": 62
+                    },
+                    {
+                      "action": "damage",
+                      "dice": 1,
+                      "sides": 1,
+                      "bonus": 19,
+                      "type": 4
+                    }
+                  ],
+                  "else": [
+                    {
+                      "action": "local_message",
+                      "slot": 61
+                    },
+                    {
+                      "action": "sp",
+                      "value": 20
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "action": "local_message",
+                  "slot": 63
+                }
+              ]
+            }
+          ]
         }
       ],
       "11": [
@@ -9144,41 +9223,86 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 162
-        },
-        {
-          "action": "activate",
-          "code": 201,
-          "attitude": 1
-        },
-        {
-          "action": "show",
-          "node": 163
-        },
-        {
-          "action": "local_message",
-          "slot": 22
-        },
-        {
-          "action": "local_message",
-          "slot": 18
-        },
-        {
-          "action": "local_message",
-          "slot": 17
-        },
-        {
-          "action": "give_item",
-          "item": 335
-        },
-        {
-          "action": "hp",
-          "value": 60
-        },
-        {
-          "action": "sp",
-          "value": 40
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 342,
+              "col": 5,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 162
+            },
+            {
+              "action": "give_item",
+              "item": 335
+            },
+            {
+              "action": "local_message",
+              "slot": 22
+            },
+            {
+              "action": "activate",
+              "code": 201
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 163
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "dialog_result": {
+                  "op": ">",
+                  "value": 1
+                }
+              },
+              "then": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "sdf_eq": {
+                      "row": 342,
+                      "col": 19,
+                      "value": 0
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "local_message",
+                      "slot": 17
+                    },
+                    {
+                      "action": "set_sdf",
+                      "row": 342,
+                      "col": 19,
+                      "value": 1
+                    },
+                    {
+                      "action": "sp",
+                      "value": 40
+                    },
+                    {
+                      "action": "hp",
+                      "value": 60
+                    }
+                  ],
+                  "else": [
+                    {
+                      "action": "local_message",
+                      "slot": 18
+                    }
+                  ]
+                }
+              ],
+              "else": []
+            }
+          ]
         }
       ],
       "6": [

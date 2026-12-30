@@ -1868,6 +1868,22 @@ def build_town_event_nodes(
                             "ex2": (-1, -1, -1),
                         },
                     ))
+                elif event["action"] == "damage":
+                    converted.append((
+                        "damage",
+                        {
+                            "ex1": (event["dice"], event["sides"], -1),
+                            "ex2": (event["bonus"], event["type"], -1),
+                        },
+                    ))
+                elif event["action"] == "set_sdf":
+                    converted.append((
+                        "set-sdf",
+                        {
+                            "sdf": (event["row"], event["col"]),
+                            "ex1": (event["value"], -1, -1),
+                        },
+                    ))
                 elif event["action"] in ("hp", "sp", "xp", "gold", "food"):
                     converted.append((
                         event["action"],

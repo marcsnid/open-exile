@@ -7,6 +7,7 @@ loaded directly from extracted JSON tables. Conditions use one of these forms:
     {"sdf_cmp": {"row": R, "col": C, "op": "<", "value": N}}
     {"sdf_compare": {"a": {"row": R, "col": C}, "b": {"row": R, "col": C}, "op": "<"}}
     {"dialog_result": {"op": "==", "value": N}}
+    {"random": {"percent": N}}
     {"item_give_result": {"op": "=="|"!=", "value": 0|1}}
     {"event_word": {"index": N, "op": "==", "value": N}}
     {"event_word_sum": {"indices": [N, ...], "op": "<", "value": N}}
@@ -314,6 +315,17 @@ def _lower_condition(
         return [
             serialize_special_node(
                 "if-sdf", node_id, ex1=ex1, ex2=ex2, sdf=sdf
+            )
+        ]
+
+    if "random" in cond:
+        fields = cond["random"]
+        return [
+            serialize_special_node(
+                "if-rand",
+                node_id,
+                ex1=(fields["percent"], true_id, -1),
+                jump=false_id,
             )
         ]
 

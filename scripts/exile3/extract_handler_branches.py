@@ -15,6 +15,151 @@ from typing import Any
 # Branch audit rules; evidence and handler case instruction addresses are in
 # /tmp/exile3-branch-rules.md. Decoded rules: /tmp/exile3-branch-rules.json.
 BRANCH_RULES: dict[str, dict[str, Any]] = {
+    "22/2": {
+        "condition": {"dialog_result": {"op": ">", "value": 1}},
+        "actions": [
+            {"action": "show", "node": 134},
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 342, "col": 2, "value": 0},
+                },
+                "then": [
+                    {"action": "local_message", "slot": 31},
+                    {"action": "hp", "value": 20},
+                ],
+                "else": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_cmp": {
+                                "row": 342, "col": 2, "op": "<", "value": 10,
+                            },
+                        },
+                        "then": [
+                            {
+                                "action": "branch",
+                                "condition": {"random": {"percent": 50}},
+                                "then": [
+                                    {"action": "local_message", "slot": 32},
+                                    {
+                                        "action": "damage",
+                                        "dice": 1,
+                                        "sides": 1,
+                                        "bonus": 19,
+                                        "type": 4,
+                                    },
+                                ],
+                                "else": [
+                                    {"action": "local_message", "slot": 31},
+                                    {"action": "hp", "value": 20},
+                                ],
+                            },
+                        ],
+                        "else": [
+                            {"action": "local_message", "slot": 33},
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+    "23/9": {
+        "condition": {"dialog_result": {"op": ">", "value": 1}},
+        "actions": [
+            {"action": "show", "node": 147},
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 342, "col": 3, "value": 0},
+                },
+                "then": [
+                    {"action": "local_message", "slot": 61},
+                    {"action": "sp", "value": 20},
+                ],
+                "else": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_cmp": {
+                                "row": 342, "col": 3, "op": "<", "value": 10,
+                            },
+                        },
+                        "then": [
+                            {
+                                "action": "branch",
+                                "condition": {"random": {"percent": 50}},
+                                "then": [
+                                    {"action": "local_message", "slot": 62},
+                                    {
+                                        "action": "damage",
+                                        "dice": 1,
+                                        "sides": 1,
+                                        "bonus": 19,
+                                        "type": 4,
+                                    },
+                                ],
+                                "else": [
+                                    {"action": "local_message", "slot": 61},
+                                    {"action": "sp", "value": 20},
+                                ],
+                            },
+                        ],
+                        "else": [
+                            {"action": "local_message", "slot": 63},
+                        ],
+                    },
+                ],
+            },
+        ],
+    },
+    "25/3": {
+        "condition": None,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 342, "col": 5, "value": 0},
+                },
+                "then": [
+                    {"action": "show", "node": 162},
+                    {"action": "give_item", "item": 335},
+                    {"action": "local_message", "slot": 22},
+                    {"action": "activate", "code": 201},
+                ],
+                "else": [
+                    {"action": "show", "node": 163},
+                    {
+                        "action": "branch",
+                        "condition": {"dialog_result": {"op": ">", "value": 1}},
+                        "then": [
+                            {
+                                "action": "branch",
+                                "condition": {
+                                    "sdf_eq": {
+                                        "row": 342, "col": 19, "value": 0,
+                                    },
+                                },
+                                "then": [
+                                    {"action": "local_message", "slot": 17},
+                                    {
+                                        "action": "set_sdf",
+                                        "row": 342, "col": 19, "value": 1,
+                                    },
+                                    {"action": "sp", "value": 40},
+                                    {"action": "hp", "value": 60},
+                                ],
+                                "else": [
+                                    {"action": "local_message", "slot": 18},
+                                ],
+                            },
+                        ],
+                        "else": [],
+                    },
+                ],
+            },
+        ],
+    },
     "22/14": {
         "condition": {"dialog_result": {"op": ">", "value": 1}},
         "actions": [
@@ -1007,8 +1152,13 @@ BRANCH_RULES: dict[str, dict[str, Any]] = {
 
 
 def apply_branches(data: dict[str, Any]) -> int:
-    """Apply each rule only when its extracted condition or actions differ."""
+    """Apply each rule only when its extracted data differs."""
     changed = 0
+    state_byte_map = data.setdefault("state_byte_map", {})
+    state_mapping = {"row": 342, "col": 19}
+    if state_byte_map.get("1150:0182") != state_mapping:
+        state_byte_map["1150:0182"] = state_mapping
+        changed += 1
     for key, rule in BRANCH_RULES.items():
         town, sid = key.split("/")
         condition = data.setdefault("conditions", {}).setdefault(town, {})
