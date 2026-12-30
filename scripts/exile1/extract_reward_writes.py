@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add Exile I reward-helper gold and food writes to extracted events."""
+"""Add Exile I reward-helper gold, food, and counter writes to events."""
 import argparse
 import json
 from pathlib import Path
@@ -23,6 +23,15 @@ ADDITIONAL_REWARD_WRITES = {
     "53/8": {"food": 15},   # 1030:48bd, code 271
 }
 
+# Audited FUN_1030_697e counter calls. Codes 300..399 increment the word at
+# 10b8:(0x18ce + 2*code) by 1 (1030:6a27-6a41). Each rule mirrors that raw
+# word into the SDF cell used by the converter.
+COUNTER_RULES = {
+    "7/1": {"code": 303, "row": 181, "col": 30},   # 1030:0696, 10b8:0x1b2c
+    "28/3": {"code": 308, "row": 181, "col": 31},  # 1030:2ff5, 10b8:0x1b36
+    "20/1": {"code": 312, "row": 181, "col": 32},  # 1030:1b05, 10b8:0x1b3e
+}
+
 
 def extract_deltas(calls):
     deltas = {}
@@ -43,6 +52,15 @@ def extract_deltas(calls):
     for key, rewards in ADDITIONAL_REWARD_WRITES.items():
         town, sid = key.split("/")
         deltas.setdefault(town, {}).setdefault(sid, {}).update(rewards)
+    for key, rule in COUNTER_RULES.items():
+        call = calls.get(key, {})
+        if call.get("reward_code") != rule["code"]:
+            continue
+        town, sid = key.split("/")
+        rewards = deltas.setdefault(town, {}).setdefault(sid, {})
+        rewards["inc_sdf"] = {
+            "row": rule["row"], "col": rule["col"], "delta": 1
+        }
     return deltas
 
 
@@ -63,17 +81,34 @@ def reconcile_kind(entries, kind, old_delta, new_delta, direct_delta):
         entries.append({kind: total})
 
 
+def reconcile_counter(entries, old_write, new_write):
+    if old_write == new_write:
+        return
+    matches = [index for index, entry in enumerate(entries)
+               if isinstance(entry, dict) and "inc_sdf" in entry]
+    if new_write is None:
+        for index in reversed(matches):
+            del entries[index]
+    elif matches:
+        entries[matches[0]] = {"inc_sdf": new_write}
+        for index in reversed(matches[1:]):
+            del entries[index]
+    else:
+        entries.append({"inc_sdf": new_write})
+
+
 def apply_deltas(data, deltas, calls):
     previous = data.get("reward_writes", {})
     writes = data.setdefault("writes", {})
-    # This reward-only path needs an event entry for conversion to emit it.
-    data.setdefault("events", {}).setdefault("31", {}).setdefault("2", [])
+    events = data.setdefault("events", {})
     keys = [(town, sid) for town, town_deltas in previous.items()
             for sid in town_deltas]
     known = set(keys)
     keys.extend((town, sid) for town, town_deltas in deltas.items()
                 for sid in town_deltas if (town, sid) not in known)
     for town, sid in keys:
+        # Reward-only paths need an event entry for conversion to emit them.
+        events.setdefault(town, {}).setdefault(sid, [])
         old = previous.get(town, {}).get(sid, {})
         new = deltas.get(town, {}).get(sid, {})
         entries = writes.setdefault(town, {}).setdefault(sid, [])
@@ -84,6 +119,7 @@ def apply_deltas(data, deltas, calls):
                 call = calls.get(f"{town}/{sid}", {})
                 direct_delta = call.get(f"caller_{kind}_delta", 0)
                 reconcile_kind(entries, kind, old_delta, new_delta, direct_delta)
+        reconcile_counter(entries, old.get("inc_sdf"), new.get("inc_sdf"))
     data["reward_writes"] = deltas
 
 

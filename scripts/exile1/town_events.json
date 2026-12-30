@@ -5567,6 +5567,15 @@
         {
           "gold": 50
         }
+      ],
+      "1": [
+        {
+          "inc_sdf": {
+            "row": 181,
+            "col": 30,
+            "delta": 1
+          }
+        }
       ]
     },
     "8": {
@@ -5804,6 +5813,15 @@
             "value": 80
           }
         }
+      ],
+      "1": [
+        {
+          "inc_sdf": {
+            "row": 181,
+            "col": 32,
+            "delta": 1
+          }
+        }
       ]
     },
     "21": {
@@ -5872,6 +5890,15 @@
       "1": [
         {
           "gold": 90
+        }
+      ],
+      "3": [
+        {
+          "inc_sdf": {
+            "row": 181,
+            "col": 31,
+            "delta": 1
+          }
         }
       ]
     },
@@ -7877,12 +7904,40 @@
       "width": 2,
       "writer": "1030:10a0",
       "note": "raw Exile I state word"
+    },
+    "0010b8:1b2c": {
+      "row": 181,
+      "col": 30,
+      "width": 2,
+      "writer": "1030:697e",
+      "note": "reward helper counter code 303"
+    },
+    "0010b8:1b36": {
+      "row": 181,
+      "col": 31,
+      "width": 2,
+      "writer": "1030:697e",
+      "note": "reward helper counter code 308"
+    },
+    "0010b8:1b3e": {
+      "row": 181,
+      "col": 32,
+      "width": 2,
+      "writer": "1030:697e",
+      "note": "reward helper counter code 312"
     }
   },
   "reward_writes": {
     "7": {
       "8": {
         "gold": 50
+      },
+      "1": {
+        "inc_sdf": {
+          "row": 181,
+          "col": 30,
+          "delta": 1
+        }
       }
     },
     "62": {
@@ -7959,6 +8014,13 @@
     "28": {
       "1": {
         "gold": 90
+      },
+      "3": {
+        "inc_sdf": {
+          "row": 181,
+          "col": 31,
+          "delta": 1
+        }
       }
     },
     "75": {
@@ -7989,6 +8051,15 @@
     "53": {
       "8": {
         "food": 15
+      }
+    },
+    "20": {
+      "1": {
+        "inc_sdf": {
+          "row": 181,
+          "col": 32,
+          "delta": 1
+        }
       }
     }
   }
