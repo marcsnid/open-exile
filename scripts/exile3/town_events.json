@@ -1796,21 +1796,10 @@
         ]
       },
       "14": {
-        "and": [
-          {
-            "dialog_result": {
-              "op": ">",
-              "value": 1
-            }
-          },
-          {
-            "skill": {
-              "stat": "mage_lore",
-              "op": ">=",
-              "value": 8
-            }
-          }
-        ]
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
       },
       "21": {
         "dialog_result": {
@@ -8882,22 +8871,36 @@
           "node": 140
         },
         {
-          "action": "local_message",
-          "slot": 51
-        },
-        {
-          "action": "local_message",
-          "slot": 50
-        },
-        {
-          "action": "spell",
-          "school": "mage",
-          "spell": 25
-        },
-        {
-          "action": "spell",
-          "school": "mage",
-          "spell": 27
+          "action": "branch",
+          "condition": {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 8
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 50
+            },
+            {
+              "action": "spell",
+              "school": "mage",
+              "spell": 25
+            },
+            {
+              "action": "spell",
+              "school": "mage",
+              "spell": 27
+            }
+          ],
+          "else": [
+            {
+              "action": "local_message",
+              "slot": 51
+            }
+          ]
         }
       ],
       "21": [

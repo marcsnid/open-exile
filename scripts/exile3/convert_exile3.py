@@ -1794,7 +1794,6 @@ def build_town_event_nodes(
     for sid_text in sorted(events, key=int):
         sid = int(sid_text)
         event_sdf = _allocate_encounter_sdf()
-        actions: list[tuple[str, dict]] = []
         event_condition = conditions.get(sid_text, {})
         dialog_prompt = None
         dialog_show_index = None
@@ -1813,75 +1812,92 @@ def build_town_event_nodes(
                 strings.extend([""] * 5)
                 dialog_show_index = event_index
                 break
-        for event_index, event in enumerate(events[sid_text]):
-            if event["action"] == "show":
-                node_id = event["node"]
-                if not 0 <= node_id < len(node_table):
-                    continue
-                # Show actions share the chain's one-shot marker.  The final
-                # marker node completes a show-only chain without preventing
-                # later messages or writes from running.
-                node = node_table[node_id]
-                if sid >= 100:
-                    for item in node.get("give_items", []):
-                        actions.append(("give-item", {"ex1": (item, -1, -1), "ex2": (1, 0, 0)}))
-                    for sdf in node.get("set_sdfs", []):
-                        actions.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
-                messages = node.get("messages", [])
-                if event_index == dialog_show_index:
-                    messages = messages[1:]
-                for text in messages:
+
+        def convert_actions(
+            action_list: list[dict], top_level: bool = False
+        ) -> list[tuple[str, dict]]:
+            converted = []
+            for event_index, event in enumerate(action_list):
+                if event["action"] == "show":
+                    node_id = event["node"]
+                    if not 0 <= node_id < len(node_table):
+                        continue
+                    # Show actions share the chain's one-shot marker.  The final
+                    # marker node completes a show-only chain without preventing
+                    # later messages or writes from running.
+                    node = node_table[node_id]
+                    if sid >= 100:
+                        for item in node.get("give_items", []):
+                            converted.append(("give-item", {"ex1": (item, -1, -1), "ex2": (1, 0, 0)}))
+                        for sdf in node.get("set_sdfs", []):
+                            converted.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
+                    messages = node.get("messages", [])
+                    if top_level and event_index == dialog_show_index:
+                        messages = messages[1:]
+                    for text in messages:
+                        msg = len(strings)
+                        strings.append(text)
+                        converted.append((
+                            "disp-msg",
+                            {"msg": (msg, -1, -1), "sdf": event_sdf},
+                        ))
+                elif event["action"] == "local_message":
+                    uid = ex3.town_text_bank(town.index) * 300 + event["slot"]
+                    block = uid // 16 + 1
+                    slot_in_block = uid % 16
+                    block_strings = rt_string_blocks.get(block, [])
+                    if slot_in_block >= len(block_strings):
+                        continue
+                    text = block_strings[slot_in_block]
+                    if not text:
+                        continue
                     msg = len(strings)
                     strings.append(text)
-                    actions.append((
+                    converted.append((
                         "disp-msg",
                         {"msg": (msg, -1, -1), "sdf": event_sdf},
                     ))
-            elif event["action"] == "local_message":
-                uid = ex3.town_text_bank(town.index) * 300 + event["slot"]
-                block = uid // 16 + 1
-                slot_in_block = uid % 16
-                block_strings = rt_string_blocks.get(block, [])
-                if slot_in_block >= len(block_strings):
-                    continue
-                text = block_strings[slot_in_block]
-                if not text:
-                    continue
-                msg = len(strings)
-                strings.append(text)
-                actions.append((
-                    "disp-msg",
-                    {"msg": (msg, -1, -1), "sdf": event_sdf},
-                ))
-            elif event["action"] == "spell":
-                school = event["school"]
-                if school not in ("mage", "priest"):
-                    continue
-                actions.append((
-                    f"spell-{school}",
-                    {
-                        "ex1": (event["spell"], 0, -1),
-                        "ex2": (-1, -1, -1),
-                    },
-                ))
-            elif event["action"] in ("hp", "sp", "xp"):
-                actions.append((
-                    event["action"],
-                    {
-                        "ex1": (event["value"], 0, -1),
-                        "ex2": (-1, -1, -1),
-                    },
-                ))
-            elif event["action"] == "give_item":
-                actions.append((
-                    "give-item",
-                    {"ex1": (event["item"], -1, -1), "ex2": (1, 0, 0)},
-                ))
-            elif event["action"] == "activate":
-                actions.append((
-                    "once-town-encounter",
-                    {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
-                ))
+                elif event["action"] == "spell":
+                    school = event["school"]
+                    if school not in ("mage", "priest"):
+                        continue
+                    converted.append((
+                        f"spell-{school}",
+                        {
+                            "ex1": (event["spell"], 0, -1),
+                            "ex2": (-1, -1, -1),
+                        },
+                    ))
+                elif event["action"] in ("hp", "sp", "xp"):
+                    converted.append((
+                        event["action"],
+                        {
+                            "ex1": (event["value"], 0, -1),
+                            "ex2": (-1, -1, -1),
+                        },
+                    ))
+                elif event["action"] == "give_item":
+                    converted.append((
+                        "give-item",
+                        {"ex1": (event["item"], -1, -1), "ex2": (1, 0, 0)},
+                    ))
+                elif event["action"] == "activate":
+                    converted.append((
+                        "once-town-encounter",
+                        {"sdf": event_sdf, "ex1": (event["code"], -1, -1)},
+                    ))
+                elif event["action"] == "branch":
+                    converted.append((
+                        "branch",
+                        {
+                            "condition": event["condition"],
+                            "then": convert_actions(event.get("then", [])),
+                            "else": convert_actions(event.get("else", [])),
+                        },
+                    ))
+            return converted
+
+        actions = convert_actions(events[sid_text], top_level=True)
         result[sid] = {
             "actions": actions,
             "event_sdf": event_sdf,
@@ -2039,13 +2055,30 @@ def write_town_spec(
                 next_extra += 1
             if dialog_prompt is not None and event_condition is None:
                 condition_head_id = guard_id
-            action_ids = [next_extra + i for i in range(len(actions))]
-            next_extra += len(actions)
+            def allocate_action_sequence(action_list):
+                nonlocal next_extra
+                planned = []
+                for opcode, fields in action_list:
+                    node_id = next_extra
+                    next_extra += 1
+                    if opcode == "branch":
+                        planned.append((
+                            opcode,
+                            fields,
+                            node_id,
+                            allocate_action_sequence(fields["then"]),
+                            allocate_action_sequence(fields["else"]),
+                        ))
+                    else:
+                        planned.append((opcode, fields, node_id, None, None))
+                return planned
+
+            action_plan = allocate_action_sequence(actions)
             write_start = next_extra if event_writes else None
             next_extra += len(event_writes)
             first_target = (
-                action_ids[0]
-                if action_ids
+                action_plan[0][2]
+                if action_plan
                 else write_start if event_writes else marker_id
             )
             if dialog_prompt is not None and event_condition is not None:
@@ -2094,21 +2127,58 @@ def write_town_spec(
                 ex1=(250, end_id, -1),
                 jump=first_target,
             )
-            for i, (opcode, fields) in enumerate(actions):
-                jump = (
-                    action_ids[i + 1]
-                    if i + 1 < len(action_ids)
-                    else write_start if event_writes else marker_id
-                )
-                emit(
-                    opcode,
-                    action_ids[i],
-                    sdf=fields.get("sdf", (-1, -1)),
-                    msg=fields.get("msg", (-1, -1, -1)),
-                    ex1=fields.get("ex1", (-1, -1, -1)),
-                    ex2=fields.get("ex2", (-1, -1, -1)),
-                    jump=jump,
-                )
+
+            def emit_action_sequence(planned, continuation):
+                nonlocal next_extra
+                for i, (opcode, fields, node_id, then_plan, else_plan) in enumerate(planned):
+                    jump = (
+                        planned[i + 1][2]
+                        if i + 1 < len(planned)
+                        else continuation
+                    )
+                    if opcode != "branch":
+                        emit(
+                            opcode,
+                            node_id,
+                            sdf=fields.get("sdf", (-1, -1)),
+                            msg=fields.get("msg", (-1, -1, -1)),
+                            ex1=fields.get("ex1", (-1, -1, -1)),
+                            ex2=fields.get("ex2", (-1, -1, -1)),
+                            jump=jump,
+                        )
+                        continue
+
+                    # The branch entry is the first condition node.  Any
+                    # additional condition nodes come from fresh allocations;
+                    # both paths continue at the following action or writes.
+                    first_branch_guard = True
+
+                    def alloc_branch_guard() -> int:
+                        nonlocal first_branch_guard, next_extra
+                        if first_branch_guard:
+                            first_branch_guard = False
+                            return node_id
+                        branch_guard_id = next_extra
+                        next_extra += 1
+                        return branch_guard_id
+
+                    then_target = then_plan[0][2] if then_plan else jump
+                    else_target = else_plan[0][2] if else_plan else jump
+                    text_parts.extend(
+                        convert_common.lower_condition(
+                            fields["condition"],
+                            then_target,
+                            else_target,
+                            alloc_branch_guard,
+                            strings=scenario_strings,
+                        )
+                    )
+                    emit_action_sequence(then_plan, jump)
+                    emit_action_sequence(else_plan, jump)
+
+            emit_action_sequence(
+                action_plan, write_start if event_writes else marker_id
+            )
             if event_writes:
                 write_parts = convert_common.emit_writes(event_writes, write_start)
                 # emit_writes terminates its last node with goto -1.  Continue
