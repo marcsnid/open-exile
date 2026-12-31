@@ -64,6 +64,14 @@ OUTDOOR_EVENT_ACTIONS = TOWN_EVENT_DATA.get("outdoor_actions", {})
 OUTDOOR_REPEATABLE = TOWN_EVENT_DATA.get("outdoor_repeatable", {})
 CREATURE_ONKILL = TOWN_EVENT_DATA.get("creature_onkill", {})
 
+OUTDOOR_DIALOG_DATA = json.loads(
+    Path(__file__).with_name("outdoor_dialogs.json").read_text(encoding="utf-8")
+)
+OUTDOOR_DIALOGS = {
+    int(sector): {int(sid): resource_id for sid, resource_id in sids.items()}
+    for sector, sids in OUTDOOR_DIALOG_DATA["dialogs"].items()
+}
+
 # Exile I's extracted state and write rows start at 324.  Keep the one-shot
 # markers below that range, using the same sequential allocator as Exile II.
 ENCOUNTER_SDF_ROW = 310
@@ -687,13 +695,15 @@ def dialog_for(
     dialogs_by_id: dict[int, dict],
     outdoor: bool,
 ) -> dict | None:
-    # Each town/sector owns ten dialog resource ids.  Specials above 10 do
-    # not have a safe direct pairing in this first converter; leaving them as
-    # nop is preferable to attaching the next sector's dialog.
+    if outdoor:
+        resource_id = OUTDOOR_DIALOGS.get(record_index, {}).get(sid)
+        return None if resource_id is None else dialogs_by_id.get(resource_id)
+    # Each town owns ten dialog resource ids.  Specials above 10 do not have
+    # a safe direct pairing in this converter; leaving them as nop is
+    # preferable to attaching the next town's dialog.
     if not 1 <= sid <= 10:
         return None
-    base = 3000 if outdoor else 2000
-    resource_id = base + record_index * 10 + sid - 1
+    resource_id = 2000 + record_index * 10 + sid - 1
     return dialogs_by_id.get(resource_id)
 
 
