@@ -9409,6 +9409,13 @@
       "width": 2,
       "writer": "quest-writers",
       "note": "quest state 0x2352"
+    },
+    "0010b8:208c": {
+      "row": 196,
+      "col": 17,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x208c"
     }
   },
   "reward_writes": {
@@ -10408,12 +10415,64 @@
           {
             "action": "show",
             "node": 569
+          },
+          {
+            "action": "branch",
+            "condition": {
+              "and": [
+                {
+                  "sdf_eq": {
+                    "row": 181,
+                    "col": 1,
+                    "value": 7
+                  }
+                },
+                {
+                  "or": [
+                    {
+                      "sdf_eq": {
+                        "row": 180,
+                        "col": 31,
+                        "value": 1
+                      }
+                    },
+                    {
+                      "sdf_eq": {
+                        "row": 180,
+                        "col": 31,
+                        "value": 10
+                      }
+                    }
+                  ]
+                },
+                {
+                  "sdf_eq": {
+                    "row": 196,
+                    "col": 17,
+                    "value": 3
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "action": "show",
+                "node": 45
+              }
+            ],
+            "else": []
+          },
+          {
+            "action": "end_scenario"
           }
         ],
         "else": [
           {
             "action": "show",
             "node": 568
+          },
+          {
+            "action": "party_wipe"
           }
         ]
       }
@@ -10440,6 +10499,10 @@
     ],
     "106": [
       {
+        "action": "party_xp",
+        "value": 20
+      },
+      {
         "action": "show",
         "node": 28
       },
@@ -10452,6 +10515,10 @@
     ],
     "107": [
       {
+        "action": "party_xp",
+        "value": 20
+      },
+      {
         "action": "show",
         "node": 28
       },
@@ -10463,6 +10530,10 @@
       }
     ],
     "108": [
+      {
+        "action": "party_xp",
+        "value": 20
+      },
       {
         "action": "show",
         "node": 28
@@ -10486,6 +10557,10 @@
     ],
     "109": [
       {
+        "action": "party_xp",
+        "value": 20
+      },
+      {
         "action": "show",
         "node": 28
       },
@@ -10497,6 +10572,10 @@
       }
     ],
     "110": [
+      {
+        "action": "party_xp",
+        "value": 20
+      },
       {
         "action": "show",
         "node": 28
@@ -10515,6 +10594,10 @@
       }
     ],
     "111": [
+      {
+        "action": "party_xp",
+        "value": 30
+      },
       {
         "action": "show",
         "node": 271
@@ -10544,6 +10627,9 @@
       {
         "action": "show",
         "node": 490
+      },
+      {
+        "action": "party_wipe"
       }
     ],
     "114": [
@@ -10556,12 +10642,22 @@
         "row": 181,
         "col": 1,
         "value": 6
+      },
+      {
+        "action": "clear_monsters"
+      },
+      {
+        "action": "party_xp",
+        "value": 100
       }
     ],
     "116": [
       {
         "action": "show",
         "node": 600
+      },
+      {
+        "action": "party_wipe"
       }
     ],
     "118": [

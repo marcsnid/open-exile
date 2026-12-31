@@ -707,6 +707,29 @@ def build_town_event_nodes(
                             "ex2": (-1, -1, -1),
                         },
                     ))
+                elif event["action"] == "party_xp":
+                    converted.append((
+                        "xp",
+                        {
+                            "ex1": (event["value"], 0, -1),
+                            "ex2": (0, 0, 1),
+                        },
+                    ))
+                elif event["action"] == "party_wipe":
+                    converted.append((
+                        "death",
+                        {
+                            "ex1": (1, 1, 1),
+                            "ex2": (0, 0, 1),
+                        },
+                    ))
+                elif event["action"] == "clear_monsters":
+                    converted.append((
+                        "nuke-monsts",
+                        {"ex1": (0, -1, -1)},
+                    ))
+                elif event["action"] == "end_scenario":
+                    converted.append(("end-scen", {}))
                 elif event["action"] == "branch":
                     converted.append((
                         "branch",
@@ -862,6 +885,29 @@ def write_special_xml(
                         "ex2": (-1, -1, -1),
                     },
                 ))
+            elif action == "party_xp":
+                converted.append((
+                    "xp",
+                    {
+                        "ex1": (event["value"], 0, -1),
+                        "ex2": (0, 0, 1),
+                    },
+                ))
+            elif action == "party_wipe":
+                converted.append((
+                    "death",
+                    {
+                        "ex1": (1, 1, 1),
+                        "ex2": (0, 0, 1),
+                    },
+                ))
+            elif action == "clear_monsters":
+                converted.append((
+                    "nuke-monsts",
+                    {"ex1": (0, -1, -1)},
+                ))
+            elif action == "end_scenario":
+                converted.append(("end-scen", {}))
             elif action == "branch":
                 converted.append((
                     "branch",

@@ -2938,9 +2938,9 @@ void affect_spec(const runtime_state& ctx) {
 			}
 			break;
 		case eSpecType::AFFECT_XP:
-			if(pc_num >= 100) break;
+			if(pc_num >= 100 && spec.ex2c != 1) break;
 			for(size_t i = 0; i < univ.party.size(); i++)
-				if(pc_num == 6 || pc_num == i) {
+				if(pc_num == 6 || pc_num == i || spec.ex2c == 1) {
 					if(spec.ex1a < 0)
 						univ.party[i].experience = univ.party[i].level * univ.party[i].get_tnl();
 					else if(spec.ex1b == 0) award_xp(i,spec.ex1a,true);
@@ -2955,9 +2955,9 @@ void affect_spec(const runtime_state& ctx) {
 						univ.party[i].skill_pts + spec.ex1a * ((spec.ex1b != 0) ? -1: 1));
 			break;
 		case eSpecType::AFFECT_DEADNESS:
-			if(pc_num < 100) {
+			if(pc_num < 100 || spec.ex2c == 1) {
 				for(size_t i = 0; i < univ.party.size(); i++)
-					if(pc_num == 6 || pc_num == i) {
+					if(pc_num == 6 || pc_num == i || spec.ex2c == 1) {
 						if(spec.ex1b == 0) {
 							if(spec.ex1a == 3 && is_combat() && which_combat_type == 0 && univ.party[i].main_status == eMainStatus::FLED)
 								univ.party[i].main_status = eMainStatus::ALIVE;

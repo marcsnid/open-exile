@@ -114,7 +114,7 @@ def _ensure_state_words(data: dict) -> dict[str, tuple[int, int]]:
     wanted = (
         "1b26", "1b2e", "1b30", "1b32", "1b34", "1b38", "1b3c", "1b44",
         "20fc", "20fe", "1c00", "1cb6", "1e0a", "1fc0", "1c2a", "1d56",
-        "2352",
+        "2352", "208c",
     )
     cells: dict[str, tuple[int, int]] = {}
     for address in wanted:
@@ -255,8 +255,12 @@ def build_creature_onkill(
         result: list[dict] = []
         actions_by_monster[monster] = result
         if monster in {"106", "107", "108", "109", "110"}:
+            result.append({"action": "party_xp", "value": 20})
             result.append(_show(GENERIC_DRAGON_DIALOG, rid_to_node))
         return result
+
+    def party_wipe() -> dict:
+        return {"action": "party_wipe"}
 
     actions_by_monster["104"] = [setw("1d56")]
     actions_by_monster["105"] = [_show(BOSS_RESOURCES["105"], rid_to_node), setw("1c2a")]
@@ -268,14 +272,20 @@ def build_creature_onkill(
     actions_by_monster["109"] = start("109") + [setw("1fc0")]
     actions_by_monster["110"] = start("110") + [setw("20fe"), setw("20fc", 20)]
     actions_by_monster["111"] = [
-        _show(BOSS_RESOURCES["111"], rid_to_node), setw("1b46"), setw("1dba")
+        {"action": "party_xp", "value": 30},
+        _show(BOSS_RESOURCES["111"], rid_to_node),
+        setw("1b46"),
+        setw("1dba"),
     ]
     actions_by_monster["112"] = [setw("1cec")]
-    actions_by_monster["113"] = [_show(0xA55, rid_to_node)]
+    actions_by_monster["113"] = [_show(0xA55, rid_to_node), party_wipe()]
     actions_by_monster["114"] = [
-        _show(BOSS_RESOURCES["114"], rid_to_node), setw("2562", 6)
+        _show(BOSS_RESOURCES["114"], rid_to_node),
+        setw("2562", 6),
+        {"action": "clear_monsters"},
+        {"action": "party_xp", "value": 100},
     ]
-    actions_by_monster["116"] = [_show(0xB1A, rid_to_node)]
+    actions_by_monster["116"] = [_show(0xB1A, rid_to_node), party_wipe()]
     actions_by_monster["118"] = [_show(BOSS_RESOURCES["118"], rid_to_node)]
 
     # Hawthorne's ending checks all five brooch/Glowstone flags.
@@ -286,13 +296,40 @@ def build_creature_onkill(
             for r, c in glow_cells
         ]
     }
+    r208c, c208c = cells["208c"]
+    r2114, c2114 = cells["2114"]
+    r2562, c2562 = cells["2562"]
+    congrats_condition = {
+        "and": [
+            {"sdf_eq": {"row": r2562, "col": c2562, "value": 7}},
+            {
+                "or": [
+                    {"sdf_eq": {"row": r2114, "col": c2114, "value": 1}},
+                    {"sdf_eq": {"row": r2114, "col": c2114, "value": 10}},
+                ]
+            },
+            {"sdf_eq": {"row": r208c, "col": c208c, "value": 3}},
+        ]
+    }
     actions_by_monster["103"] = [
         _show(HAWTHORNE_DIALOGS[0], rid_to_node),
         {
             "action": "branch",
             "condition": all_glow,
-            "then": [_show(HAWTHORNE_DIALOGS[2], rid_to_node)],
-            "else": [_show(HAWTHORNE_DIALOGS[1], rid_to_node)],
+            "then": [
+                _show(HAWTHORNE_DIALOGS[2], rid_to_node),
+                {
+                    "action": "branch",
+                    "condition": congrats_condition,
+                    "then": [_show(0x43D, rid_to_node)],
+                    "else": [],
+                },
+                {"action": "end_scenario"},
+            ],
+            "else": [
+                _show(HAWTHORNE_DIALOGS[1], rid_to_node),
+                party_wipe(),
+            ],
         },
     ]
 
