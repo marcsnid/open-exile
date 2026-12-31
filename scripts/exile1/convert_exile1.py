@@ -213,6 +213,56 @@ def decode_special_text(text: str) -> str:
     )
 
 
+def intern_string_block(strings: list[str], values: list[str]) -> int:
+    start = len(strings)
+    strings.extend(values)
+    return start
+
+
+def choice_dialog_fields(
+    strings: list[str],
+    texts: list[str],
+    labels: list[str],
+    event_sdf: tuple[int, int] = (-1, -1),
+) -> dict | None:
+    texts = [decode_special_text(text) for text in texts if text]
+    if not texts:
+        return None
+    labels = [decode_special_text(label) for label in labels if label]
+    msg_start = intern_string_block(strings, texts)
+    button_start = (
+        intern_string_block(strings, labels) if labels else -1
+    )
+    return {
+        "msg": (msg_start, len(texts), button_start),
+        "ex1": (len(labels), -1, -1),
+        "sdf": event_sdf,
+        "pic": (-1, 4),
+    }
+
+
+def choice_dialog_xml(
+    node_id: int,
+    msg_ids: list[int],
+    button_ids: list[int],
+    jump: int,
+    sdf: tuple[int, int] = (-1, -1),
+) -> str:
+    return special_node_xml(
+        node_id,
+        "choice-msg",
+        msg=(
+            msg_ids[0] if msg_ids else -1,
+            len(msg_ids),
+            button_ids[0] if button_ids else -1,
+        ),
+        jump=jump,
+        sdf=sdf,
+        ex1=(len(button_ids), -1, -1),
+        pic=(-1, 4),
+    )
+
+
 def clean_name(text: str, fallback: str) -> str:
     value = " ".join(text.split())
     return value or fallback
@@ -350,13 +400,14 @@ def special_node_xml(
     sdf: tuple[int, int] = (-1, -1),
     ex1: tuple[int, int, int] = (-1, -1, -1),
     ex2: tuple[int, int, int] = (-1, -1, -1),
+    pic: tuple[int, int] = (0, 4),
 ) -> str:
     attrs = {
         "id": str(node_id),
         "type": opcode,
         "sdf": f"{sdf[0]},{sdf[1]}",
         "msg": f"{msg[0]},{msg[1]},{msg[2]}",
-        "pic": "0,4",
+        "pic": f"{pic[0]},{pic[1]}",
         "ex1": f"{ex1[0]},{ex1[1]},{ex1[2]}",
         "ex2": f"{ex2[0]},{ex2[1]},{ex2[2]}",
         "goto": str(jump),
@@ -606,16 +657,15 @@ def build_town_event_nodes(
                     node_id = event["node"]
                     if not 0 <= node_id < len(node_table):
                         continue
-                    for text in node_table[node_id].get("messages", []):
-                        if not text:
-                            continue
-                        msg = convert_common.intern_scenario_string(
-                            strings, decode_special_text(text)
-                        )
-                        converted.append((
-                            "disp-msg",
-                            {"msg": (msg, -1, -1), "sdf": event_sdf},
-                        ))
+                    node = node_table[node_id]
+                    fields = choice_dialog_fields(
+                        strings,
+                        list(node.get("messages", [])),
+                        list(node.get("buttons", [])),
+                        event_sdf=event_sdf,
+                    )
+                    if fields is not None:
+                        converted.append(("choice-msg", fields))
                 elif event["action"] == "give_item":
                     item_id = item_id_by_name.get(event["name"])
                     if item_id is None:
@@ -713,28 +763,38 @@ def prepare_specials(
     dialogs_by_id: dict[int, dict],
     outdoor: bool,
     strings: list[str] | None = None,
-) -> tuple[set[int], dict[int, list[int]], list[str]]:
+) -> tuple[set[int], dict[int, tuple[list[int], list[int]]], list[str]]:
     used = used_special_ids(record, dim)
-    messages: dict[int, list[int]] = {}
+    dialogs: dict[int, tuple[list[int], list[int]]] = {}
     if strings is None:
         strings = []
     for sid in sorted(used):
         node = dialog_for(record.index, sid, dialogs_by_id, outdoor)
-        ids: list[int] = []
+        msg_ids: list[int] = []
+        button_ids: list[int] = []
         if node is not None:
-            for text in node.get("messages", []):
-                if not text:
-                    continue
-                value = decode_special_text(text)
-                ids.append(convert_common.intern_scenario_string(strings, value))
-        messages[sid] = ids
-    return used, messages, strings
+            texts = [
+                decode_special_text(text)
+                for text in node.get("messages", []) if text
+            ]
+            labels = [
+                decode_special_text(label)
+                for label in node.get("buttons", []) if label
+            ]
+            if texts:
+                start = intern_string_block(strings, texts)
+                msg_ids = list(range(start, start + len(texts)))
+            if labels:
+                start = intern_string_block(strings, labels)
+                button_ids = list(range(start, start + len(labels)))
+        dialogs[sid] = (msg_ids, button_ids)
+    return used, dialogs, strings
 
 
 def write_special_xml(
     path: Path,
     used: set[int],
-    messages: dict[int, list[int]],
+    dialogs: dict[int, tuple[list[int], list[int]]],
     outdoor_writes: dict[str, list[dict]] | None = None,
     outdoor_actions: dict[str, list[dict]] | None = None,
     item_id_by_name: dict[str, int] | None = None,
@@ -814,34 +874,25 @@ def write_special_xml(
         return converted
 
     for sid in sorted(used):
-        ids = messages.get(sid, [])
+        msg_ids, button_ids = dialogs.get(sid, ([], []))
+        has_dialog = bool(msg_ids)
         event_writes = outdoor_writes.get(str(sid), [])
         actions = convert_actions(outdoor_actions.get(str(sid), []))
         repeatable = sid in repeatable_sids
         if not actions and not event_writes:
-            if not ids:
+            if not has_dialog:
                 emit(sid, "nop")
                 continue
-            chain = [sid]
-            if len(ids) > 1:
-                chain.extend(range(next_id, next_id + len(ids) - 1))
-                next_id += len(ids) - 1
             end_id = next_id
             next_id += 1
-            for i, msg in enumerate(ids):
-                jump = chain[i + 1] if i + 1 < len(chain) else end_id
-                emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+            nodes.append(choice_dialog_xml(sid, msg_ids, button_ids, jump=end_id))
+            node_count += 1
             emit(end_id, "nop")
             continue
 
         event_sdf = (-1, -1) if repeatable else _allocate_encounter_sdf()
-        chain = []
         guard_id = None
-        if ids:
-            chain = [sid]
-            if len(ids) > 1:
-                chain.extend(range(next_id, next_id + len(ids) - 1))
-                next_id += len(ids) - 1
+        if has_dialog:
             if not repeatable:
                 guard_id = next_id
                 next_id += 1
@@ -876,7 +927,7 @@ def write_special_xml(
                     planned.append((opcode, fields, node_id, None, None))
             return planned
 
-        first_fixed = sid if repeatable and not ids and actions else None
+        first_fixed = sid if repeatable and not has_dialog and actions else None
         action_plan = allocate_action_sequence(actions, first_fixed)
         write_start = next_id if event_writes else None
         if event_writes:
@@ -887,15 +938,14 @@ def write_special_xml(
             if action_plan
             else write_start if event_writes else chain_end
         )
-        if repeatable and not ids and not action_plan and event_writes:
+        if repeatable and not has_dialog and not action_plan and event_writes:
             emit(sid, "nop", jump=write_start)
-        for i, msg in enumerate(ids):
-            jump = (
-                chain[i + 1]
-                if i + 1 < len(chain)
-                else guard_id if guard_id is not None else first_target
+        if has_dialog:
+            dialog_target = guard_id if guard_id is not None else first_target
+            nodes.append(
+                choice_dialog_xml(sid, msg_ids, button_ids, jump=dialog_target)
             )
-            emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+            node_count += 1
         if not repeatable:
             emit(
                 guard_id,
@@ -918,6 +968,7 @@ def write_special_xml(
                         ex1=fields.get("ex1", (-1, -1, -1)),
                         ex2=fields.get("ex2", (-1, -1, -1)),
                         jump=jump,
+                        pic=fields.get("pic", (0, 4)),
                     )
                     nodes.append(common_node_xml(part))
                     continue
@@ -964,7 +1015,7 @@ def write_town_special_xml(
     path: Path,
     town,
     event_nodes: dict[int, dict],
-    messages: dict[int, list[int]],
+    dialogs: dict[int, tuple[list[int], list[int]]],
     strings: list[str],
     dialogue_special_ids: set[int] | None = None,
     onkill_special_ids: set[int] | None = None,
@@ -1002,20 +1053,16 @@ def write_town_special_xml(
     for sid in sorted(used | extra_ids):
         event = event_nodes.get(sid)
         if event is None:
-            ids = messages.get(sid, [])
-            if not ids:
+            msg_ids, button_ids = dialogs.get(sid, ([], []))
+            if not msg_ids:
                 emit(sid, "nop")
                 continue
-            # The map references sid, so sid is the head of a message chain.
-            chain = [sid]
-            if len(ids) > 1:
-                chain.extend(range(next_id, next_id + len(ids) - 1))
-                next_id += len(ids) - 1
             end_id = next_id
             next_id += 1
-            for i, msg in enumerate(ids):
-                jump = chain[i + 1] if i + 1 < len(chain) else end_id
-                emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+            nodes.append(
+                choice_dialog_xml(sid, msg_ids, button_ids, jump=end_id)
+            )
+            node_count += 1
             emit(end_id, "nop")
             continue
 
@@ -1129,6 +1176,7 @@ def write_town_special_xml(
                         ex1=fields.get("ex1", (-1, -1, -1)),
                         ex2=fields.get("ex2", (-1, -1, -1)),
                         jump=jump,
+                        pic=fields.get("pic", (0, 4)),
                     )
                     extend([common_node_xml(part)])
                     continue

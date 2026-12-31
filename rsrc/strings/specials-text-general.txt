@@ -814,20 +814,20 @@ Unused
 Special to Jump To
 This special node swaps contents of the active string buffer with the text of a sign on the map. Keep in mind that these changes are not saved with the saved game.
 --------------------
-Special Name
+Choice Message
+Display a dialog with custom buttons and record which button was pressed.
+--------------------
 sdf1
 sdf2
-message1
-message2
-message3
-pic
-pictype
-extra 1a
+Message start
+Message count
+Button label start
+Picture
+Picture type
+Button count
 extra 1b
 extra 1c
 extra 2a
 extra 2b
 extra 2c
 Special to Jump To
-This is a template for adding new special node types. It will not appear in the editor.
---------------------

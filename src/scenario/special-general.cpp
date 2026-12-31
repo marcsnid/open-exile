@@ -9,7 +9,7 @@
 #include "special-conditions.hpp"
 
 // Note: If adding a new node type below, be sure to adjust the end point here too.
-node_category_info_t CAT_GENERAL{eSpecType::NONE, eSpecType::STR_BUF_TO_SIGN};
+node_category_info_t CAT_GENERAL{eSpecType::NONE, eSpecType::CHOICE_MSG};
 
 namespace{
 	node_properties_t S_NONE = node_builder_t(eSpecType::NONE);
@@ -210,4 +210,8 @@ namespace{
 		.msg();
 	node_properties_t S_ALTER_SIGN = node_builder_t(eSpecType::STR_BUF_TO_SIGN)
 		.msg1(eSpecPicker::MSG_SINGLE);
+	node_properties_t S_CHOICE_MSG = node_builder_t(eSpecType::CHOICE_MSG)
+		.msg1(eSpecPicker::MSG_SINGLE)
+		.msg3(eSpecPicker::MSG_SINGLE)
+		.no_preview();
 }

@@ -2527,6 +2527,28 @@ void general_spec(const runtime_state& ctx) {
 				std::swap(univ.town->sign_locs[spec.ex1a].text, univ.get_buf());
 			}
 			break;
+		case eSpecType::CHOICE_MSG: {
+			check_mess = false;
+			if(spec.m1 < 0) break;
+			std::vector<std::string> msgs, labels;
+			int msg_count = spec.m2 > 0 ? spec.m2 : 1;
+			for(int i = 0; i < msg_count; ++i) {
+				std::string text;
+				if(univ.get_str(text, ctx.cur_spec_type, spec.m1 + i, false) && !text.empty())
+					msgs.push_back(text);
+			}
+			if(msgs.empty()) msgs.push_back("");
+			int btn_count = spec.ex1a > 0 ? spec.ex1a : 1;
+			for(int i = 0; i < btn_count; ++i) {
+				std::string label;
+				if(!univ.get_str(label, ctx.cur_spec_type, spec.m3 + i, false) || label.empty())
+					label = (i == 0 ? "OK" : std::to_string(i + 1));
+				labels.push_back(label);
+			}
+			last_dialog_result = -1;
+			last_dialog_result = custom_choice_dialog_labels(msgs, labels, spec.pic, ePicType(spec.pictype), true, spec.ex1c, spec.ex2c);
+			break;
+		}
 		case eSpecType::PAUSE:
 			if(spec.ex1a < 0) break;
 			redraw_screen(REFRESH_TERRAIN | REFRESH_STATS);

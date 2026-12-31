@@ -195,6 +195,28 @@ short custom_choice_dialog(std::array<std::string, 6>& strs,short pic_num,ePicTy
 	return -1;
 }
 
+short custom_choice_dialog_labels(const std::vector<std::string>& strs, const std::vector<std::string>& labels, short pic_num, ePicType pic_type, bool anim_pict, short anim_loops, int anim_fps, cDialog* parent) {
+	set_cursor(sword_curs);
+	std::vector<std::string> vec(strs);
+	while(!vec.empty() && vec.back().empty())
+		vec.pop_back();
+	std::array<cBasicButtonType, 3> buttons;
+	cKey no_key{true, key_none, mod_none};
+	for(size_t i = 0; i < 3; ++i) {
+		if(i < labels.size() && !labels[i].empty())
+			buttons[i] = bbtt{BTN_REG, labels[i], no_key, ""};
+	}
+	cThreeChoice customDialog(vec, buttons, pic_num, pic_type, parent);
+	if(anim_pict)
+		setup_dialog_pict_anim(*(customDialog.operator->()), "pict", anim_loops, anim_fps);
+	std::string item_hit = customDialog.show();
+	for(size_t i = 0; i < 3 && i < labels.size(); ++i) {
+		if(!labels[i].empty() && item_hit == labels[i])
+			return i + 1;
+	}
+	return -1;
+}
+
 short once_dialog(cUniverse& univ, cSpecial& spec, eSpecCtxType cur_type, cDialog* parent) {
 	std::array<std::string, 6> strs;
 	std::array<short, 3> buttons = {-1,-1,-1};
