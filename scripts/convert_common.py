@@ -874,6 +874,7 @@ def build_item_xml(
     template_path: Path,
     out_path: Path,
     exile_names: list[str],
+    stat_overrides: dict[str, dict] | None = None,
 ) -> None:
     """Write a scenario items.xml using Exile item names and ids.
 
@@ -918,6 +919,43 @@ def build_item_xml(
         if full_elem is None:
             full_elem = ET.SubElement(block, "full-name")
         full_elem.text = name or f"Item {item_id}"
+        override = (stat_overrides or {}).get(name.strip())
+        if override:
+            def set_text(tag: str, value) -> None:
+                elem = block.find(tag)
+                if elem is None:
+                    elem = ET.SubElement(block, tag)
+                elem.text = str(value)
+
+            for tag in ("variety", "level", "awkward", "bonus", "protection", "value"):
+                if tag in override:
+                    set_text(tag, override[tag])
+            if "weapon_type" in override and override["weapon_type"]:
+                set_text("weapon-type", override["weapon_type"])
+            charges = override.get("charges", 0)
+            elem = block.find("charges")
+            if charges:
+                if elem is None:
+                    elem = ET.Element("charges")
+                    insert_at = next(
+                        (i for i, c in enumerate(list(block))
+                         if c.tag in ("pic", "name", "full-name", "treasure", "value")),
+                        len(list(block)),
+                    )
+                    block.insert(insert_at, elem)
+                elem.text = str(charges)
+            elif elem is not None:
+                block.remove(elem)
+            if "identified" in override:
+                props = block.find("properties")
+                if props is None:
+                    props = ET.SubElement(block, "properties")
+                ident = props.find("identified")
+                if override["identified"]:
+                    if ident is None:
+                        ET.SubElement(props, "identified").text = "true"
+                elif ident is not None:
+                    props.remove(ident)
         new_root.append(block)
 
     ET.indent(new_root, space="    ")

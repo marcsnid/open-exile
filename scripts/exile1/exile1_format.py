@@ -323,6 +323,81 @@ def read_magic_shop_names(exe_data: bytes) -> list[str]:
     return names
 
 
+ITEM_VARIETY_NAMES = {
+    1: "weapon-1hand",
+    2: "weapon-2hand",
+    4: "bow",
+    5: "arrow",
+    6: "thrown-missile",
+    9: "tool",
+    10: "shield",
+    11: "armor",
+    12: "helm",
+    13: "ring",
+    14: "necklace",
+    15: "poison",
+    16: "object",
+    17: "gloves",
+}
+ITEM_CONSUMABLE_VARIETIES = {1: "potion", 2: "scroll", 3: "wand"}
+
+
+def _decode_item_stats(record: bytes) -> dict:
+    variety_code = int.from_bytes(record[0:2], "little")
+    item_level = int.from_bytes(record[2:4], "little")
+    modifier = record[4]
+    protection = record[5]
+    charges = int.from_bytes(record[6:8], "little")
+    use_code = record[8]
+    if variety_code == 7:
+        variety = ITEM_CONSUMABLE_VARIETIES.get(use_code, "object")
+    else:
+        variety = ITEM_VARIETY_NAMES.get(variety_code, "object")
+    identified = bool(record[0x46])
+    value = int.from_bytes(record[0x4D:0x4F], "little")
+    stats = {
+        "variety": variety,
+        "level": item_level,
+        "protection": protection,
+        "charges": charges,
+        "value": value,
+        "identified": identified,
+    }
+    if variety in ("weapon-1hand", "weapon-2hand"):
+        stats["bonus"] = modifier
+        stats["awkward"] = 0
+        stats["weapon_type"] = {1: "edged", 2: "bashing", 3: "pole"}.get(use_code)
+    elif variety in ("armor", "shield", "helm"):
+        stats["awkward"] = modifier
+        stats["bonus"] = 0
+    else:
+        stats["bonus"] = 0
+        stats["awkward"] = 0
+    return stats
+
+
+def read_shop_item_stats(exe_data: bytes) -> dict[str, dict]:
+    """Read numeric item stats from the Exile I item record tables."""
+    stats_by_name: dict[str, dict] = {}
+    table_ranges = [
+        (name_offset - 0x0A, count)
+        for name_offset, count in SHOP_ITEM_TABLES.values()
+    ]
+    table_ranges.append((ITEM_NAME_TABLE_OFFSET, ITEM_NAME_TABLE_COUNT))
+    for base, count in table_ranges:
+        _require_min_size(
+            exe_data, base + count * SHOP_ITEM_RECORD_SIZE, "EXILE.EXE item table"
+        )
+        for index in range(count):
+            start = base + index * SHOP_ITEM_RECORD_SIZE
+            record = exe_data[start : start + SHOP_ITEM_RECORD_SIZE]
+            full_name = c_string(record[0x28:0x46]).strip()
+            if not full_name:
+                continue
+            stats_by_name[full_name] = _decode_item_stats(record)
+    return stats_by_name
+
+
 def read_item_name_table(exe_data: bytes) -> list[ItemName]:
     """Read the verified 40-record partial item table, not later item data."""
     _require_min_size(

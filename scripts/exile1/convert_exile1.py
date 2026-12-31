@@ -150,6 +150,7 @@ class Exile1Data:
     item_names: list
     shop_item_names: dict[str, list[str]]
     magic_shop_names: list[str]
+    item_stats: dict[str, dict]
 
 
 def esc(text: str) -> str:
@@ -222,6 +223,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         item_names=ex1.read_item_name_table(exe_data),
         shop_item_names=ex1.read_shop_item_names(exe_data),
         magic_shop_names=ex1.read_magic_shop_names(exe_data),
+        item_stats=ex1.read_shop_item_stats(exe_data),
     )
 
 
@@ -2143,7 +2145,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         if name not in item_names:
             item_names.append(name)
     convert_common.build_item_xml(
-        template_dir / "items.xml", out_dir / "items.xml", item_names
+        template_dir / "items.xml", out_dir / "items.xml", item_names,
+        data.item_stats,
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
     tile_count = ex1g.build_terrain_sheets(
