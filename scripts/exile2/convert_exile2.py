@@ -121,7 +121,7 @@ ENCOUNTER_SDF_SLOT = 0
 
 
 def esc(text: str) -> str:
-    return html.escape(text, quote=False)
+    return html.escape(convert_common.xml_safe(text), quote=False)
 
 
 def decode_sign_text(text: str) -> str:
@@ -536,7 +536,8 @@ def _used_special_ids(
         # Exit specials are referenced by town XML even when no map tile uses
         # them, so their nodes must be present in the generated specials element.
         used.update(
-            sid for sid in record.exit_specs if sid >= FIRST_SCENARIO_SPECIAL_ID
+            sid for sid in record.exit_specs
+            if sid >= FIRST_SCENARIO_SPECIAL_ID or str(sid) in events
         )
     return used
 
@@ -894,6 +895,7 @@ def write_town_xml(
     # The final outdoor move uses the emitted tile after the engine's nudge.
     # Retain the old fallback only when no adjacent tile is walkable.
     steps = ((0, -2), (2, 0), (0, 2), (-2, 0))
+    exit_events = _town_event_table(town)
     for i, (spec, direction) in enumerate(zip(town.exit_specs, ("n", "e", "s", "w"))):
         if outdoor_exit is not None or outdoor_entrance is not None:
             if outdoor_exit is not None:
@@ -906,7 +908,7 @@ def write_town_xml(
                     # Use the entrance at an edge so the engine nudges inward.
                     exit_x, exit_y = x, y
             text += f'  <exit dir="{direction}" x="{exit_x}" y="{exit_y}" />\n'
-        if spec >= FIRST_SCENARIO_SPECIAL_ID:
+        if spec >= FIRST_SCENARIO_SPECIAL_ID or str(spec) in exit_events:
             text += f'  <onexit dir="{direction}">{spec}</onexit>\n'
     # The engine requires a flags element even when no flags are converted.
     text += "  <flags>\n"

@@ -43,6 +43,18 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 
+def xml_safe(text: str) -> str:
+    """Drop characters that XML 1.0 cannot represent."""
+    return "".join(
+        ch
+        for ch in text
+        if ch in "\t\n\r"
+        or "\x20" <= ch <= "\ud7ff"
+        or "\ue000" <= ch <= "\ufffd"
+        or "\U00010000" <= ch <= "\U0010ffff"
+    )
+
+
 # Converter state mappings use rows 340..344. Row 339 is scratch space for
 # aggregate event-word conditions.
 EVENT_WORD_SUM_SCRATCH = (339, 0)
@@ -125,7 +137,7 @@ def write_scenario_strings(path: Path, strings: list[str]) -> None:
         : len(previous_line) - len(previous_line.lstrip(" \t"))
     ]
     entries = "".join(
-        f'{child_indent}<string id="{i}">{html.escape(value, quote=False)}</string>\n'
+        f'{child_indent}<string id="{i}">{html.escape(xml_safe(value), quote=False)}</string>\n'
         for i, value in enumerate(strings)
     )
     path.write_text(
@@ -934,11 +946,11 @@ def build_item_xml(
         name_elem = block.find("name")
         if name_elem is None:
             name_elem = ET.SubElement(block, "name")
-        name_elem.text = name or f"Item {item_id}"
+        name_elem.text = xml_safe(name) or f"Item {item_id}"
         full_elem = block.find("full-name")
         if full_elem is None:
             full_elem = ET.SubElement(block, "full-name")
-        full_elem.text = name or f"Item {item_id}"
+        full_elem.text = xml_safe(name) or f"Item {item_id}"
         override = (stat_overrides or {}).get(name.strip())
         if override:
             def set_text(tag: str, value) -> None:
@@ -1167,7 +1179,7 @@ class ShopRegistry:
         parts: list[str] = []
         for shop in self.shops:
             parts.append("  <shop>\n")
-            parts.append(f"    <name>{html.escape(shop['name'], quote=False)}</name>\n")
+            parts.append(f"    <name>{html.escape(xml_safe(shop['name']), quote=False)}</name>\n")
             parts.append(f"    <type>{shop['type']}</type>\n")
             parts.append(f"    <prompt>{shop['prompt']}</prompt>\n")
             parts.append("    <face>0</face>\n")

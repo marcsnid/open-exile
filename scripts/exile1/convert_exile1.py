@@ -165,7 +165,7 @@ class Exile1Data:
 
 
 def esc(text: str) -> str:
-    return html.escape(text, quote=False)
+    return html.escape(convert_common.xml_safe(text), quote=False)
 
 
 def xml_header(root: str, version: str = "2.0.0") -> str:
@@ -717,6 +717,14 @@ def build_town_event_nodes(
                             "ex2": (1, -1, -1),
                         },
                     ))
+                elif event["action"] == "town_attitude":
+                    converted.append((
+                        "town-attitude",
+                        {
+                            "ex1": (event["lo"], event["hi"], -1),
+                            "ex2": (event["attitude"], -1, -1),
+                        },
+                    ))
                 elif event["action"] == "party_xp":
                     converted.append((
                         "xp",
@@ -901,6 +909,14 @@ def write_special_xml(
                     {
                         "ex1": (0, -1, -1),
                         "ex2": (1, -1, -1),
+                    },
+                ))
+            elif action == "town_attitude":
+                converted.append((
+                    "town-attitude",
+                    {
+                        "ex1": (event["lo"], event["hi"], -1),
+                        "ex2": (event["attitude"], -1, -1),
                     },
                 ))
             elif action == "party_xp":
@@ -1420,9 +1436,21 @@ def _ensure_dialogue_state_words() -> None:
         occupied.add(cell)
 
 
-def _dialogue_custom_actions(command: int) -> list[dict]:
+def _dialogue_custom_actions(command: int, town=None) -> list[dict]:
     if command == 0x6b:
-        return [{"action": "make_hostile"}]
+        if town is None:
+            return [{"action": "make_hostile"}]
+        # 1050:0d72 turns every live monster hostile except type 113 (Erika).
+        return [
+            {
+                "action": "town_attitude",
+                "lo": index,
+                "hi": index,
+                "attitude": 1,
+            }
+            for index, creature in enumerate(town.creatures)
+            if creature.number > 0 and creature.number != 113
+        ]
     if command == 0x67:
         return [{
             "action": "branch",
@@ -1694,7 +1722,7 @@ def build_dialogue_reward_events(
             elif command in {0x64, 0x65, 0x66, 0x69, 0x6c}:
                 actions = _dialogue_reward_actions(command)
             else:
-                actions = _dialogue_custom_actions(command)
+                actions = _dialogue_custom_actions(command, town)
             events_by_town.setdefault(town.index, {})[str(sid)] = actions
     return events_by_town, special_ids
 

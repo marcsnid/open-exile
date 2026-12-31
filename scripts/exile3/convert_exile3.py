@@ -165,7 +165,7 @@ DUMMY_TOWN_SLOTS = frozenset(
 CONVERT_CREATURES = True
 # Wandering encounters are converted but disabled while the converted scenarios
 # are being play-tested; flipping this switch re-enables them.
-CONVERT_WANDERING = False
+CONVERT_WANDERING = True
 # The Exile item table is decoded and written as a custom items.xml, so
 # preset item ids can be used directly.
 CONVERT_ITEMS = True
@@ -192,6 +192,25 @@ def mapped_monster_id(exile_id: int) -> int:
     if 1 <= exile_id <= len(MONSTER_ID_MAP):
         return MONSTER_ID_MAP[exile_id - 1]
     return 1  # Townsperson fallback
+
+# Exile III preset field types use BoE's legacy numbering; translate to the
+# current eFieldType values written in map features.
+EXILE_PRESET_FIELD_TYPES = {
+    3: 10,   # web
+    4: 11,   # crate
+    5: 12,   # barrel
+    6: 13,   # barrier fire
+    7: 14,   # barrier force
+    8: 15,   # quickfire
+    14: 16,  # small blood
+    15: 17,  # medium blood
+    16: 18,  # large blood
+    17: 19,  # small slime
+    18: 20,  # large slime
+    19: 21,  # ash
+    20: 22,  # bones
+    21: 23,  # rubble
+}
 
 # Attitudes use the same numeric order as BoE's eAttitude enum.
 ATTITUDE_NAMES = ("docile", "hostile-a", "friendly", "hostile-b")
@@ -384,7 +403,7 @@ def _convert_talk_node(
 
 
 def esc(text: str) -> str:
-    return html.escape(text, quote=False)
+    return html.escape(convert_common.xml_safe(text), quote=False)
 
 
 def xml_header(root: str, version: str = "2.0.0") -> str:
@@ -1229,10 +1248,13 @@ def map_feature_map(
         if loc != (0, 0) and town.spec_id[i] >= 0:
             add(loc[0], loc[1], f":{town.spec_id[i]}")
 
-    # NOTE: Exile III's 50 "preset fields" are invisible movement/collision
-    # flags (bits in the per-tile flag array), NOT map fields.  Emitting them
-    # as BoE `&type` features created fire/force/cloud fields all over town.
-    # They have no visual equivalent, so they are intentionally dropped.
+    # Exile III's 50 preset fields use the legacy BoE field-type numbers.
+    # They describe map objects (webs, crates, barrels, barriers), not the
+    # current eFieldType values, so translate them before emitting `&type`.
+    for field in town.preset_fields:
+        field_type = EXILE_PRESET_FIELD_TYPES.get(field.field_type)
+        if field_type is not None:
+            add(field.x, field.y, f"&{field_type}")
 
     if CONVERT_ITEMS:
         for i, item in enumerate(town.preset_items):
