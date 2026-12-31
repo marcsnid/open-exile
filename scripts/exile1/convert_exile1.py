@@ -61,6 +61,8 @@ TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
 TOWN_EVENT_REPEATABLE = TOWN_EVENT_DATA.get("repeatable", {})
 OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
 OUTDOOR_EVENT_ACTIONS = TOWN_EVENT_DATA.get("outdoor_actions", {})
+OUTDOOR_REPEATABLE = TOWN_EVENT_DATA.get("outdoor_repeatable", {})
+CREATURE_ONKILL = TOWN_EVENT_DATA.get("creature_onkill", {})
 
 # Exile I's extracted state and write rows start at 324.  Keep the one-shot
 # markers below that range, using the same sequential allocator as Exile II.
@@ -565,8 +567,10 @@ def build_town_event_nodes(
     strings: list[str],
     item_id_by_name: dict[str, int],
     dialogue_events: dict[str, list[dict]] | None = None,
+    onkill_events: dict[str, list[dict]] | None = None,
 ) -> dict[int, dict]:
     dialogue_events = dialogue_events or {}
+    onkill_events = onkill_events or {}
     events = TOWN_EVENTS.get(str(town.index), {})
     conditions = TOWN_EVENT_CONDITIONS.get(str(town.index), {})
     writes = TOWN_EVENT_WRITES.get(str(town.index), {})
@@ -576,10 +580,11 @@ def build_town_event_nodes(
     }
     placed = placed_special_ids(town, town.dim)
     result: dict[int, dict] = {}
-    for sid_text in sorted(set(events) | set(dialogue_events), key=int):
+    for sid_text in sorted(set(events) | set(dialogue_events) | set(onkill_events), key=int):
         sid = int(sid_text)
         is_dialogue_event = sid_text in dialogue_events
-        if sid not in placed and not is_dialogue_event:
+        is_onkill_event = sid_text in onkill_events
+        if sid not in placed and not is_dialogue_event and not is_onkill_event:
             continue
         event_sdf = (-1, -1) if is_dialogue_event else _allocate_encounter_sdf()
 
@@ -655,17 +660,21 @@ def build_town_event_nodes(
                     ))
             return converted
 
-        actions = convert_actions(
-            dialogue_events[sid_text] if is_dialogue_event else events[sid_text]
-        )
+        if is_dialogue_event:
+            action_source = dialogue_events[sid_text]
+        elif is_onkill_event:
+            action_source = onkill_events[sid_text]
+        else:
+            action_source = events[sid_text]
+        actions = convert_actions(action_source)
         result[sid] = {
             "actions": actions,
             "event_sdf": event_sdf,
-            "event_condition": None if is_dialogue_event else _event_condition(
+            "event_condition": None if (is_dialogue_event or is_onkill_event) else _event_condition(
                 conditions.get(sid_text, {}), strings
             ),
             "event_writes": (
-                [] if is_dialogue_event else list(writes.get(sid_text, []))
+                [] if (is_dialogue_event or is_onkill_event) else list(writes.get(sid_text, []))
             ),
             "repeatable": is_dialogue_event or sid in repeatable_sids,
         }
@@ -719,6 +728,8 @@ def write_special_xml(
     outdoor_writes: dict[str, list[dict]] | None = None,
     outdoor_actions: dict[str, list[dict]] | None = None,
     item_id_by_name: dict[str, int] | None = None,
+    strings: list[str] | None = None,
+    repeatable_sids: set[int] | None = None,
 ) -> int:
     nodes: list[str] = []
     next_id = max(used | {0}) + 1
@@ -726,114 +737,217 @@ def write_special_xml(
     outdoor_writes = outdoor_writes or {}
     outdoor_actions = outdoor_actions or {}
     item_id_by_name = item_id_by_name or {}
+    strings = strings or []
+    repeatable_sids = repeatable_sids or set()
+
+    def emit(node_id, opcode, msg=(-1, -1, -1), jump=-1, sdf=(-1, -1),
+             ex1=(-1, -1, -1), ex2=(-1, -1, -1)):
+        nonlocal node_count
+        nodes.append(
+            special_node_xml(
+                node_id, opcode, msg=msg, jump=jump, sdf=sdf, ex1=ex1, ex2=ex2
+            )
+        )
+        node_count += 1
+
+    def convert_actions(action_list):
+        if isinstance(action_list, dict):
+            action_list = [action_list]
+        converted = []
+        for event in action_list:
+            action = event.get("action")
+            if action == "give_item":
+                item_id = item_id_by_name.get(event["name"])
+                if item_id is None:
+                    continue
+                converted.append((
+                    "give-item",
+                    {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
+                ))
+            elif action == "set_sdf":
+                converted.append((
+                    "set-sdf",
+                    {
+                        "sdf": (event["row"], event["col"]),
+                        "ex1": (event["value"], -1, -1),
+                        "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif action == "inc_sdf":
+                delta = event["delta"]
+                converted.append((
+                    "inc-sdf",
+                    {
+                        "sdf": (event["row"], event["col"]),
+                        "ex1": (abs(delta), int(delta < 0), -1),
+                        "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif action in ("gold", "food"):
+                converted.append((
+                    action,
+                    {
+                        "sdf": (-1, -1),
+                        "ex1": (event["value"], 0, -1),
+                        "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif action == "branch":
+                converted.append((
+                    "branch",
+                    {
+                        "condition": event["condition"],
+                        "then": convert_actions(event.get("then", [])),
+                        "else": convert_actions(event.get("else", [])),
+                    },
+                ))
+        return converted
+
     for sid in sorted(used):
         ids = messages.get(sid, [])
         event_writes = outdoor_writes.get(str(sid), [])
-        event_actions = outdoor_actions.get(str(sid), [])
-        actions: list[tuple[str, dict]] = []
-        for event in event_actions:
-            if event.get("action") != "give_item":
+        actions = convert_actions(outdoor_actions.get(str(sid), []))
+        repeatable = sid in repeatable_sids
+        if not actions and not event_writes:
+            if not ids:
+                emit(sid, "nop")
                 continue
-            item_id = item_id_by_name.get(event["name"])
-            if item_id is None:
-                continue
-            actions.append((
-                "give-item",
-                {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
-            ))
-        if actions or event_writes:
-            event_sdf = _allocate_encounter_sdf()
-            # Messages precede the guard so they still display on later uses.
-            # Without a message, sid itself is the guard and map marker head.
             chain = [sid]
             if len(ids) > 1:
                 chain.extend(range(next_id, next_id + len(ids) - 1))
                 next_id += len(ids) - 1
-            if ids:
-                guard_id = next_id
-                next_id += 1
-            else:
-                guard_id = sid
-            action_ids = list(range(next_id, next_id + len(actions)))
-            next_id += len(actions)
-            write_start = next_id
-            next_id += len(event_writes)
-            marker_id = next_id
-            next_id += 1
             end_id = next_id
             next_id += 1
-            first_target = (
-                action_ids[0]
-                if actions
-                else write_start if event_writes else marker_id
-            )
             for i, msg in enumerate(ids):
-                jump = chain[i + 1] if i + 1 < len(chain) else guard_id
-                nodes.append(
-                    special_node_xml(chain[i], "disp-msg", (msg, -1, -1), jump)
-                )
-                node_count += 1
-            nodes.append(
-                special_node_xml(
-                    guard_id,
-                    "if-sdf-eq",
-                    jump=first_target,
-                    sdf=event_sdf,
-                    ex1=(250, end_id, -1),
-                )
-            )
-            node_count += 1
-            for i, (opcode, fields) in enumerate(actions):
-                jump = (
-                    action_ids[i + 1]
-                    if i + 1 < len(action_ids)
-                    else write_start if event_writes else marker_id
-                )
-                nodes.append(
-                    special_node_xml(
-                        action_ids[i],
-                        opcode,
-                        jump=jump,
-                        sdf=event_sdf,
-                        ex1=fields["ex1"],
-                        ex2=fields["ex2"],
-                    )
-                )
-                node_count += 1
-            write_parts = common_nodes_xml(
-                convert_common.emit_writes(event_writes, write_start),
-                last_jump=marker_id,
-            )
-            nodes.extend(write_parts)
-            node_count += len(write_parts)
-            nodes.append(
-                special_node_xml(marker_id, "once", sdf=event_sdf, jump=end_id)
-            )
-            nodes.append(special_node_xml(end_id, "nop"))
-            node_count += 2
+                jump = chain[i + 1] if i + 1 < len(chain) else end_id
+                emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+            emit(end_id, "nop")
             continue
-        if not ids:
-            nodes.append(special_node_xml(sid, "nop"))
-            node_count += 1
-            continue
-        # The map references sid, so sid is the head of a message chain.
-        chain = [sid]
-        if len(ids) > 1:
-            chain.extend(range(next_id, next_id + len(ids) - 1))
-            next_id += len(ids) - 1
+
+        event_sdf = (-1, -1) if repeatable else _allocate_encounter_sdf()
+        chain = []
+        guard_id = None
+        if ids:
+            chain = [sid]
+            if len(ids) > 1:
+                chain.extend(range(next_id, next_id + len(ids) - 1))
+                next_id += len(ids) - 1
+            if not repeatable:
+                guard_id = next_id
+                next_id += 1
+        elif not repeatable:
+            guard_id = sid
+
+        marker_id = None
+        if not repeatable:
+            marker_id = next_id
+            next_id += 1
         end_id = next_id
         next_id += 1
+
+        def allocate_action_sequence(action_list, first_node_id=None):
+            nonlocal next_id
+            planned = []
+            for action_index, (opcode, fields) in enumerate(action_list):
+                if action_index == 0 and first_node_id is not None:
+                    node_id = first_node_id
+                else:
+                    node_id = next_id
+                    next_id += 1
+                if opcode == "branch":
+                    planned.append((
+                        opcode,
+                        fields,
+                        node_id,
+                        allocate_action_sequence(fields["then"]),
+                        allocate_action_sequence(fields["else"]),
+                    ))
+                else:
+                    planned.append((opcode, fields, node_id, None, None))
+            return planned
+
+        first_fixed = sid if repeatable and not ids and actions else None
+        action_plan = allocate_action_sequence(actions, first_fixed)
+        write_start = next_id if event_writes else None
+        if event_writes:
+            next_id += len(event_writes)
+        chain_end = end_id if repeatable else marker_id
+        first_target = (
+            action_plan[0][2]
+            if action_plan
+            else write_start if event_writes else chain_end
+        )
+        if repeatable and not ids and not action_plan and event_writes:
+            emit(sid, "nop", jump=write_start)
         for i, msg in enumerate(ids):
-            jump = chain[i + 1] if i + 1 < len(chain) else end_id
-            nodes.append(special_node_xml(chain[i], "disp-msg", (msg, -1, -1), jump))
-            node_count += 1
-        nodes.append(special_node_xml(end_id, "nop"))
-        node_count += 1
+            jump = (
+                chain[i + 1]
+                if i + 1 < len(chain)
+                else guard_id if guard_id is not None else first_target
+            )
+            emit(chain[i], "disp-msg", msg=(msg, -1, -1), jump=jump)
+        if not repeatable:
+            emit(
+                guard_id,
+                "if-sdf-eq",
+                jump=first_target,
+                sdf=event_sdf,
+                ex1=(250, end_id, -1),
+            )
+
+        def emit_action_sequence(planned, continuation):
+            nonlocal next_id
+            for i, (opcode, fields, node_id, then_plan, else_plan) in enumerate(planned):
+                jump = planned[i + 1][2] if i + 1 < len(planned) else continuation
+                if opcode != "branch":
+                    part = convert_common.serialize_special_node(
+                        opcode,
+                        node_id,
+                        sdf=fields.get("sdf", event_sdf),
+                        msg=fields.get("msg", (-1, -1, -1)),
+                        ex1=fields.get("ex1", (-1, -1, -1)),
+                        ex2=fields.get("ex2", (-1, -1, -1)),
+                        jump=jump,
+                    )
+                    nodes.append(common_node_xml(part))
+                    continue
+                first_branch_guard = True
+
+                def alloc_branch_guard():
+                    nonlocal first_branch_guard, next_id
+                    if first_branch_guard:
+                        first_branch_guard = False
+                        return node_id
+                    branch_guard_id = next_id
+                    next_id += 1
+                    return branch_guard_id
+
+                then_target = then_plan[0][2] if then_plan else jump
+                else_target = else_plan[0][2] if else_plan else jump
+                parts = common_nodes_xml(
+                    convert_common.lower_condition(
+                        fields["condition"],
+                        then_target,
+                        else_target,
+                        alloc_branch_guard,
+                        strings=strings,
+                    )
+                )
+                nodes.extend(parts)
+                emit_action_sequence(then_plan, jump)
+                emit_action_sequence(else_plan, jump)
+
+        emit_action_sequence(action_plan, write_start if event_writes else chain_end)
+        if event_writes:
+            parts = convert_common.emit_writes(event_writes, write_start)
+            nodes.extend(common_nodes_xml(parts, last_jump=chain_end))
+        if not repeatable:
+            emit(marker_id, "once", sdf=event_sdf, jump=end_id)
+        emit(end_id, "nop")
     if not nodes:
-        nodes.append(special_node_xml(0, "nop"))
-        node_count = 1
+        emit(0, "nop")
     insert_specials(path, nodes)
-    return node_count
+    return len(nodes)
 
 
 def write_town_special_xml(
@@ -843,10 +957,13 @@ def write_town_special_xml(
     messages: dict[int, list[int]],
     strings: list[str],
     dialogue_special_ids: set[int] | None = None,
+    onkill_special_ids: set[int] | None = None,
 ) -> int:
     used = used_special_ids(town, town.dim)
     dialogue_special_ids = dialogue_special_ids or set()
-    next_id = max(used | dialogue_special_ids | {0}) + 1
+    onkill_special_ids = onkill_special_ids or set()
+    extra_ids = dialogue_special_ids | onkill_special_ids
+    next_id = max(used | extra_ids | {0}) + 1
     nodes: list[str] = []
     node_count = 0
 
@@ -872,7 +989,7 @@ def write_town_special_xml(
         nodes.extend(parts)
         node_count += len(parts)
 
-    for sid in sorted(used | dialogue_special_ids):
+    for sid in sorted(used | extra_ids):
         event = event_nodes.get(sid)
         if event is None:
             ids = messages.get(sid, [])
@@ -1924,6 +2041,7 @@ def write_town_xml(
     monster_map: list[int],
     spec_strings: list[str],
     creature_pids: dict[int, int] | None = None,
+    creature_onkill: dict[int, int] | None = None,
 ) -> int:
     dim = town.dim
     top, left, bottom, right = town_bounds(town)
@@ -2015,6 +2133,8 @@ def write_town_xml(
             text += f"    <mobility>{int(creature.mobile != 0)}</mobility>\n"
             if creature_pids is not None and i in creature_pids:
                 text += f"    <personality>{creature_pids[i]}</personality>\n"
+            if creature_onkill is not None and i in creature_onkill:
+                text += f"    <onkill>{creature_onkill[i]}</onkill>\n"
             text += "  </creature>\n"
             creatures += 1
     text += "</town>\n"
@@ -2235,12 +2355,35 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         ]
         spec_strings: list[str] = []
         town_dialogue_events = dialogue_events_by_town.get(town.index, {})
+        town_onkill_events: dict[str, list[dict]] = {}
+        town_onkill_by_creature: dict[int, int] = {}
+        onkill_next_sid = max(
+            used_special_ids(town, town.dim)
+            | {int(sid) for sid in town_dialogue_events}
+            | {0}
+        ) + 1
+        onkill_sid_by_monster: dict[str, int] = {}
+        for creature_index, creature in enumerate(town.creatures):
+            if not valid_creature(creature, town.dim, len(monster_map)):
+                continue
+            monster_key = str(creature.number)
+            actions = CREATURE_ONKILL.get(monster_key)
+            if not actions:
+                continue
+            sid = onkill_sid_by_monster.get(monster_key)
+            if sid is None:
+                sid = onkill_next_sid
+                onkill_next_sid += 1
+                onkill_sid_by_monster[monster_key] = sid
+                town_onkill_events[str(sid)] = actions
+            town_onkill_by_creature[creature_index] = sid
         event_nodes = build_town_event_nodes(
             town,
             data.special_nodes,
             spec_strings,
             item_id_by_name,
             dialogue_events=town_dialogue_events,
+            onkill_events=town_onkill_events,
         )
         used, messages, spec_strings = prepare_specials(
             town, town.dim, dialogs_by_id, outdoor=False, strings=spec_strings
@@ -2257,6 +2400,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             out_dir / "towns", town, name, signs, item_id_by_name,
             len(item_names), monster_map, spec_strings,
             creature_pids_by_town[town.index],
+            creature_onkill=town_onkill_by_creature,
         )
         # Count directly to keep the report independent of optional item APIs.
         stats["creatures"] += sum(
@@ -2276,6 +2420,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             messages,
             spec_strings,
             dialogue_special_ids={int(sid) for sid in town_dialogue_events},
+            onkill_special_ids=set(town_onkill_by_creature.values()),
         )
         personality_count, node_count, type_counts = write_talk_xml(
             out_dir / "towns",
@@ -2325,6 +2470,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             outdoor_writes,
             outdoor_actions,
             item_id_by_name,
+            strings=spec_strings,
+            repeatable_sids={
+                int(sid)
+                for sid in OUTDOOR_REPEATABLE.get(str(sector.index), [])
+            },
         )
 
     print(

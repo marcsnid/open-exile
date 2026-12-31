@@ -4145,6 +4145,12 @@
             {
               "action": "show",
               "node": 383
+            },
+            {
+              "action": "set_sdf",
+              "row": 180,
+              "col": 18,
+              "value": 1
             }
           ]
         }
@@ -4209,6 +4215,12 @@
                         {
                           "action": "show",
                           "node": 387
+                        },
+                        {
+                          "action": "set_sdf",
+                          "row": 180,
+                          "col": 47,
+                          "value": 1
                         }
                       ],
                       "else": [
@@ -5357,6 +5369,18 @@
                         {
                           "action": "show",
                           "node": 502
+                        },
+                        {
+                          "action": "set_sdf",
+                          "row": 180,
+                          "col": 27,
+                          "value": 1
+                        },
+                        {
+                          "action": "set_sdf",
+                          "row": 180,
+                          "col": 41,
+                          "value": 1
                         }
                       ]
                     }
@@ -6299,6 +6323,12 @@
                 {
                   "action": "show",
                   "node": 377
+                },
+                {
+                  "action": "set_sdf",
+                  "row": 180,
+                  "col": 22,
+                  "value": 1
                 }
               ]
             }
@@ -6746,6 +6776,15 @@
             "value": 2
           }
         }
+      ],
+      "1": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 0,
+            "delta": 1
+          }
+        }
       ]
     },
     "7": {
@@ -6849,6 +6888,15 @@
             "value": 20
           }
         }
+      ],
+      "2": [
+        {
+          "inc_sdf": {
+            "row": 182,
+            "col": 2,
+            "delta": 1
+          }
+        }
       ]
     },
     "11": {
@@ -6915,6 +6963,15 @@
             "row": 181,
             "col": 2,
             "value": 0
+          }
+        }
+      ],
+      "6": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 2,
+            "delta": 1
           }
         }
       ]
@@ -6995,6 +7052,24 @@
             "row": 337,
             "col": 48,
             "value": 32
+          }
+        }
+      ],
+      "5": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 6,
+            "delta": 1
+          }
+        }
+      ],
+      "6": [
+        {
+          "inc_sdf": {
+            "row": 183,
+            "col": 14,
+            "delta": 1
           }
         }
       ]
@@ -7200,6 +7275,15 @@
             "value": 80
           }
         }
+      ],
+      "9": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 3,
+            "delta": 1
+          }
+        }
       ]
     },
     "35": {
@@ -7298,24 +7382,8 @@
           }
         }
       ],
-      "1": [
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 18,
-            "value": 1
-          }
-        }
-      ],
-      "2": [
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 47,
-            "value": 1
-          }
-        }
-      ]
+      "1": [],
+      "2": []
     },
     "49": {
       "5": [
@@ -7574,29 +7642,6 @@
             "row": 343,
             "col": 16,
             "value": 0
-          }
-        }
-      ],
-      "6": [
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 27,
-            "value": 0
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 27,
-            "value": 1
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 41,
-            "value": 1
           }
         }
       ]
@@ -8004,6 +8049,15 @@
             "value": 1
           }
         }
+      ],
+      "2": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 7,
+            "delta": 1
+          }
+        }
       ]
     },
     "26": {
@@ -8093,15 +8147,7 @@
       ]
     },
     "46": {
-      "12": [
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 22,
-            "value": 1
-          }
-        }
-      ]
+      "12": []
     },
     "50": {
       "4": [
@@ -8219,6 +8265,28 @@
       "1": [
         {
           "food": 1
+        }
+      ]
+    },
+    "12": {
+      "3": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 1,
+            "delta": 1
+          }
+        }
+      ]
+    },
+    "40": {
+      "5": [
+        {
+          "inc_sdf": {
+            "row": 196,
+            "col": 5,
+            "delta": 1
+          }
         }
       ]
     }
@@ -9222,6 +9290,125 @@
       "width": 2,
       "writer": "engine/command",
       "note": "blocked condition state 0x1b3a"
+    },
+    "0010b8:1b26": {
+      "row": 196,
+      "col": 0,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b26"
+    },
+    "0010b8:1b2e": {
+      "row": 196,
+      "col": 1,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b2e"
+    },
+    "0010b8:1b30": {
+      "row": 196,
+      "col": 2,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b30"
+    },
+    "0010b8:1b32": {
+      "row": 196,
+      "col": 3,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b32"
+    },
+    "0010b8:1b34": {
+      "row": 196,
+      "col": 4,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b34"
+    },
+    "0010b8:1b38": {
+      "row": 196,
+      "col": 5,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b38"
+    },
+    "0010b8:1b3c": {
+      "row": 196,
+      "col": 6,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b3c"
+    },
+    "0010b8:1b44": {
+      "row": 196,
+      "col": 7,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1b44"
+    },
+    "0010b8:20fc": {
+      "row": 196,
+      "col": 8,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x20fc"
+    },
+    "0010b8:20fe": {
+      "row": 196,
+      "col": 9,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x20fe"
+    },
+    "0010b8:1c00": {
+      "row": 196,
+      "col": 10,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1c00"
+    },
+    "0010b8:1cb6": {
+      "row": 196,
+      "col": 11,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1cb6"
+    },
+    "0010b8:1e0a": {
+      "row": 196,
+      "col": 12,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1e0a"
+    },
+    "0010b8:1fc0": {
+      "row": 196,
+      "col": 13,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1fc0"
+    },
+    "0010b8:1c2a": {
+      "row": 196,
+      "col": 14,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1c2a"
+    },
+    "0010b8:1d56": {
+      "row": 196,
+      "col": 15,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x1d56"
+    },
+    "0010b8:2352": {
+      "row": 196,
+      "col": 16,
+      "width": 2,
+      "writer": "quest-writers",
+      "note": "quest state 0x2352"
     }
   },
   "reward_writes": {
@@ -9695,6 +9882,14 @@
           "action": "give_item",
           "name": "Circlet of giants"
         }
+      ],
+      "2": [
+        {
+          "action": "set_sdf",
+          "row": 183,
+          "col": 8,
+          "value": 1
+        }
       ]
     },
     "4": {
@@ -9730,6 +9925,14 @@
         {
           "action": "give_item",
           "name": "Sapphire"
+        }
+      ],
+      "6": [
+        {
+          "action": "set_sdf",
+          "row": 183,
+          "col": 2,
+          "value": 1
         }
       ]
     },
@@ -9957,6 +10160,80 @@
           "action": "give_item",
           "name": "Wand of Ravaging"
         }
+      ],
+      "1": [
+        {
+          "action": "set_sdf",
+          "row": 183,
+          "col": 6,
+          "value": 1
+        }
+      ],
+      "2": [
+        {
+          "action": "branch",
+          "condition": {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 180,
+                  "col": 27,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 180,
+                  "col": 41,
+                  "op": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "action": "set_sdf",
+              "row": 180,
+              "col": 27,
+              "value": 1
+            }
+          ],
+          "else": []
+        }
+      ],
+      "5": [
+        {
+          "action": "branch",
+          "condition": {
+            "and": [
+              {
+                "sdf_eq": {
+                  "row": 180,
+                  "col": 27,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 180,
+                  "col": 41,
+                  "op": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "action": "set_sdf",
+              "row": 180,
+              "col": 27,
+              "value": 1
+            }
+          ],
+          "else": []
+        }
       ]
     },
     "23": {
@@ -9986,11 +10263,312 @@
           "name": "Blessed circlet"
         }
       ]
+    },
+    "15": {
+      "1": [
+        {
+          "action": "set_sdf",
+          "row": 183,
+          "col": 11,
+          "value": 1
+        }
+      ]
+    },
+    "21": {
+      "6": [
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 183,
+              "col": 5,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 196,
+                  "col": 16,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "set_sdf",
+                  "row": 196,
+                  "col": 16,
+                  "value": 1
+                }
+              ],
+              "else": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "sdf_cmp": {
+                      "row": 181,
+                      "col": 34,
+                      "op": ">",
+                      "value": 4
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "set_sdf",
+                      "row": 183,
+                      "col": 5,
+                      "value": 1
+                    },
+                    {
+                      "action": "set_sdf",
+                      "row": 181,
+                      "col": 34,
+                      "value": 0
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ],
+          "else": []
+        }
+      ]
     }
   },
   "repeatable": {
     "52": [
       "14"
+    ]
+  },
+  "outdoor_repeatable": {
+    "0": [
+      "2",
+      "5"
+    ],
+    "21": [
+      "6"
+    ]
+  },
+  "creature_onkill": {
+    "103": [
+      {
+        "action": "show",
+        "node": 567
+      },
+      {
+        "action": "branch",
+        "condition": {
+          "and": [
+            {
+              "sdf_cmp": {
+                "row": 181,
+                "col": 30,
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "sdf_cmp": {
+                "row": 196,
+                "col": 1,
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "sdf_cmp": {
+                "row": 196,
+                "col": 2,
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "sdf_cmp": {
+                "row": 196,
+                "col": 3,
+                "op": ">",
+                "value": 0
+              }
+            },
+            {
+              "sdf_cmp": {
+                "row": 196,
+                "col": 4,
+                "op": ">",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "action": "show",
+            "node": 569
+          }
+        ],
+        "else": [
+          {
+            "action": "show",
+            "node": 568
+          }
+        ]
+      }
+    ],
+    "104": [
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 15,
+        "value": 1
+      }
+    ],
+    "105": [
+      {
+        "action": "show",
+        "node": 291
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 14,
+        "value": 1
+      }
+    ],
+    "106": [
+      {
+        "action": "show",
+        "node": 28
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 10,
+        "value": 1
+      }
+    ],
+    "107": [
+      {
+        "action": "show",
+        "node": 28
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 11,
+        "value": 1
+      }
+    ],
+    "108": [
+      {
+        "action": "show",
+        "node": 28
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 12,
+        "value": 1
+      },
+      {
+        "action": "set_sdf",
+        "row": 183,
+        "col": 1,
+        "value": 1
+      },
+      {
+        "action": "show",
+        "node": 300
+      }
+    ],
+    "109": [
+      {
+        "action": "show",
+        "node": 28
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 13,
+        "value": 1
+      }
+    ],
+    "110": [
+      {
+        "action": "show",
+        "node": 28
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 9,
+        "value": 1
+      },
+      {
+        "action": "set_sdf",
+        "row": 196,
+        "col": 8,
+        "value": 20
+      }
+    ],
+    "111": [
+      {
+        "action": "show",
+        "node": 271
+      },
+      {
+        "action": "set_sdf",
+        "row": 182,
+        "col": 4,
+        "value": 1
+      },
+      {
+        "action": "set_sdf",
+        "row": 183,
+        "col": 13,
+        "value": 1
+      }
+    ],
+    "112": [
+      {
+        "action": "set_sdf",
+        "row": 183,
+        "col": 0,
+        "value": 1
+      }
+    ],
+    "113": [
+      {
+        "action": "show",
+        "node": 490
+      }
+    ],
+    "114": [
+      {
+        "action": "show",
+        "node": 522
+      },
+      {
+        "action": "set_sdf",
+        "row": 181,
+        "col": 1,
+        "value": 6
+      }
+    ],
+    "116": [
+      {
+        "action": "show",
+        "node": 600
+      }
+    ],
+    "118": [
+      {
+        "action": "show",
+        "node": 540
+      }
     ]
   }
 }
