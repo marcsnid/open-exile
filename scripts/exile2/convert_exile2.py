@@ -929,6 +929,20 @@ def write_town_xml(
 
 TALK_WILDCARD = 25
 
+TALK_NODE_TYPE_NAMES = {
+    0: "reg",
+    1: "if-sdf",
+    2: "set-sdf",
+    3: "inn",
+    4: "inn",
+    6: "sell-prot",
+    8: "sell-weap",
+    9: "train",
+    10: "buy-info",
+    13: "sell-any",
+    21: "id",
+}
+
 
 def _make_talk_personality(
     records: list[ex2.TownDialogueRecord],
@@ -946,14 +960,14 @@ def _make_talk_personality(
 
 
 def _make_talk_nodes(
-    records: list[ex2.TownDialogueRecord], skipped: dict[str, int]
+    records: list[ex2.TownDialogueRecord], skipped: dict[str, int], town_index: int
 ) -> list[dict]:
     nodes = []
     for record in records:
         if record.link2 == "stnd":
             skipped["stnd"] += 1
             continue
-        if record.type != 0:
+        if record.type not in TALK_NODE_TYPE_NAMES:
             skipped["unknown_type"] += 1
             continue
         keyword = record.link2
@@ -963,13 +977,28 @@ def _make_talk_nodes(
         if "@" in keyword or len(keyword) > 4:
             skipped["keyword"] += 1
             continue
-        nodes.append(
-            {
-                "keyword": keyword,
-                "text1": ex2.decode_game_text(record.text1),
-                "text2": ex2.decode_game_text(record.text2),
-            }
-        )
+        node = {
+            "keyword": keyword,
+            "type": TALK_NODE_TYPE_NAMES[record.type],
+            "params": [],
+            "text1": ex2.decode_game_text(record.text1),
+            "text2": ex2.decode_game_text(record.text2),
+        }
+        if record.type == 1:
+            node["params"] = [town_index, int(record.text1), 0]
+            node["text1"] = ex2.decode_game_text(record.text2)
+            node["text2"] = ex2.decode_game_text(record.text3)
+        elif record.type == 2:
+            node["params"] = [int(record.text2), int(record.text3), 1]
+            node["text2"] = ""
+        elif record.type in (3, 4):
+            node["params"] = [15 if record.type == 3 else 5, 1, 0, 0]
+            node["text1"] = ""
+            node["text2"] = ex2.decode_game_text(record.text1)
+        elif record.type == 10:
+            node["params"] = [int(record.text3)]
+            node["text1"], node["text2"] = node["text2"], node["text1"]
+        nodes.append(node)
     return nodes
 
 
@@ -1022,7 +1051,7 @@ def build_talk_personalities(
         )
     }
     nodes_by_pair = {
-        pair: _make_talk_nodes(records, skipped)
+        pair: _make_talk_nodes(records, skipped, pair[0])
         for pair, records in records_by_pair.items()
     }
 
@@ -1079,7 +1108,9 @@ def write_talk_xml(
         keyword = node["keyword"][:4].ljust(4, "x")
         text += f'  <node for="{for_value}">\n'
         text += f"    <keyword>{esc(keyword)}</keyword>\n"
-        text += "    <type>reg</type>\n"
+        text += f"    <type>{node.get('type', 'reg')}</type>\n"
+        for value in node.get("params", []):
+            text += f"    <param>{value}</param>\n"
         text += f"    <text>{esc(node['text1'])}</text>\n"
         if node["text2"]:
             text += f"    <text>{esc(node['text2'])}</text>\n"
@@ -1180,7 +1211,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     ) = build_talk_personalities(ex2.read_town_dialogue(data.exe_bytes))
     talk_files = 0
     talk_personalities = 0
-    talk_reg_nodes = 0
+    talk_nodes = 0
     scenario_strings: list[str] = []
 
     if out_dir.exists():
@@ -1322,7 +1353,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         )
         talk_files += 1
         talk_personalities += personality_count
-        talk_reg_nodes += node_count
+        talk_nodes += node_count
 
     for sector in data.outdoors:
         write_outdoor_map(
@@ -1352,7 +1383,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     )
     print(
         f"Talk conversion: {talk_files} talk files, "
-        f"{talk_personalities} personalities, {talk_reg_nodes} reg nodes. "
+        f"{talk_personalities} personalities, {talk_nodes} talk nodes. "
         f"Skipped records: stnd={talk_skipped['stnd']}, "
         f"unknown types={talk_skipped['unknown_type']}, "
         f"keywords with @ or longer than 4={talk_skipped['keyword']}, "
