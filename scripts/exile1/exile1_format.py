@@ -61,9 +61,9 @@ monster names; the last monster, id 118, is Chasm drake, matching town 70.
 A 40-record item table at 0x32a00 is readable with 0x4f-byte records and
 30-byte short/full names at offsets 0x0a and 0x28.  NE segment 27 is exactly
 0xc58 bytes, so this table ends at 0x33658.  It is only a partial item table;
-later item-like data in other segments remains unknown.  The 125-entry terrain
-picture lookup table is at file offset 0x12010 and maps terrain ids to
-TERRAIN.BMP tile indices.
+later item-like data in other segments remains unknown.  The 125-byte terrain
+picture lookup table is at file offset 0x3825c and maps terrain ids to
+TERRAIN.BMP tile indices; the animated terrain ids use the ANIM.BMP strips.
 
 Only the Python standard library is used.
 """
@@ -210,7 +210,7 @@ def read_ne_string_resources(exe_data: bytes) -> dict[int, str]:
 
 EXE_STRING_POOL_OFFSET = 0x4A200
 TERRAIN_NAME_COUNT = 125
-TERRAIN_PICTURE_TABLE_OFFSET = 0x12010
+TERRAIN_PICTURE_TABLE_OFFSET = 0x3825C
 TERRAIN_PICTURE_COUNT = 125
 MONSTER_NAME_OFFSET = 0x4A597
 MONSTER_NAME_COUNT = 119
@@ -250,24 +250,23 @@ def read_terrain_names(exe_data: bytes) -> list[str]:
 
 
 def read_terrain_pictures(exe_data: bytes) -> list[int]:
-    """Read terrain id 0..124 -> TERRAIN.BMP tile index (u16 little-endian)."""
+    """Read the 125-byte terrain-id -> TERRAIN.BMP tile lookup table."""
     _require_min_size(
         exe_data,
-        TERRAIN_PICTURE_TABLE_OFFSET + TERRAIN_PICTURE_COUNT * 2,
+        TERRAIN_PICTURE_TABLE_OFFSET + TERRAIN_PICTURE_COUNT,
         "EXILE.EXE terrain picture table",
     )
     pictures = list(
-        struct.unpack_from(
-            f"<{TERRAIN_PICTURE_COUNT}H",
-            exe_data,
-            TERRAIN_PICTURE_TABLE_OFFSET,
-        )
+        exe_data[TERRAIN_PICTURE_TABLE_OFFSET:
+                 TERRAIN_PICTURE_TABLE_OFFSET + TERRAIN_PICTURE_COUNT]
     )
-    if pictures[:3] != [0, 1, 2]:
+    if pictures[:6] != [0, 86, 86, 1, 1, 2]:
         raise ValueError(
             "Unexpected Exile I terrain picture table start "
-            f"({pictures[:3]!r}); this EXILE.EXE build may use another offset"
+            f"({pictures[:6]!r}); this EXILE.EXE build may use another offset"
         )
+    if max(pictures) > 89:
+        raise ValueError("Exile I terrain picture index exceeds the 15x6 tile sheet")
     return pictures
 
 

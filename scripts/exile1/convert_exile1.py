@@ -236,7 +236,7 @@ def build_terrain_xml(
     template_dir: Path, out_xml: Path, exile_names: list[str],
     terrain_pictures: list[int] | None = None,
 ) -> tuple[dict[int, str], int]:
-    """Use Exile I names with bladbase behaviour and custom picture slots."""
+    """Use Exile I names with bladbase behaviour and decoded picture slots."""
     tree = ET.parse(template_dir / "terrain.xml")
     root = tree.getroot()
     blocks_by_name: dict[str, ET.Element] = {}

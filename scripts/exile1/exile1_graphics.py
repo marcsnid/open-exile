@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Convert Exile I terrain art into BoE custom-graphics sheets.
 
-BoE custom terrain sheets are 10x10 grids of 28x36 tiles.  Exile I's
-TERRAIN.BMP is a 15x6 grid of 28x36 tiles, and the 125-entry u16 table at
-EXILE.EXE offset 0x12010 maps terrain ids to tile indices.
+TERRAIN.BMP is a 15x6 grid of 28x36 tiles.  The 125-byte table at EXILE.EXE
+offset 0x3825c maps static terrain ids to tile indices.  Nine terrain ids use
+ANIM.BMP animation strips instead; frame zero of the strip is used for the
+static scenario tile.
 """
 
 from __future__ import annotations
@@ -27,6 +28,28 @@ SHEET_H = TILE_H * SHEET_ROWS
 TILES_PER_SHEET = SHEET_COLS * SHEET_ROWS
 SOURCE_COLS = 15
 SOURCE_ROWS = 6
+ANIM_COLS = 4
+ANIM_ROWS = 9
+
+# Terrain ids handled by the switch table at 1058:31e3 in the original EXE.
+ANIMATED_TERRAIN_STRIPS = {
+    36: 0,    # Water
+    65: 1,    # Bridge
+    66: 2,    # Bridge
+    56: 3,    # Rock
+    54: 4,    # Portal
+    55: 4,    # Portal
+    37: 5,    # Lava
+    38: 5,    # Lava
+    68: 6,    # Magic Barrier
+    69: 6,
+    70: 6,
+    102: 6,
+    103: 6,
+    104: 6,
+    119: 7,   # Bonfire
+    53: 8,    # Waterfall
+}
 
 Pixel = tuple[int, int, int]
 Tile = list[list[Pixel]]
@@ -68,22 +91,23 @@ def read_indexed_bmp(path: Path) -> tuple[int, int, list[Pixel], list[list[int]]
     return width, height, palette, rows
 
 
-def write_png(path: Path, width: int, height: int, rows: list[bytes]) -> None:
-    def chunk(tag: bytes, payload: bytes) -> bytes:
-        return (
-            struct.pack(">I", len(payload))
-            + tag
-            + payload
-            + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
-        )
+def _png_chunk(tag: bytes, payload: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(payload))
+        + tag
+        + payload
+        + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+    )
 
+
+def write_png(path: Path, width: int, height: int, rows: list[bytes]) -> None:
     raw = b"".join(b"\x00" + row for row in rows)
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    data = b"\x89PNG\r\n\x1a\n"
-    data += chunk(b"IHDR", ihdr)
-    data += chunk(b"IDAT", zlib.compress(raw, 9))
-    data += chunk(b"IEND", b"")
-    path.write_bytes(data)
+    png = b"\x89PNG\r\n\x1a\n"
+    png += _png_chunk(b"IHDR", ihdr)
+    png += _png_chunk(b"IDAT", zlib.compress(raw, 9))
+    png += _png_chunk(b"IEND", b"")
+    path.write_bytes(png)
 
 
 def _extract_tile(palette: list[Pixel], rows: list[list[int]], x: int, y: int) -> Tile:
@@ -94,20 +118,28 @@ def _extract_tile(palette: list[Pixel], rows: list[list[int]], x: int, y: int) -
     return tile
 
 
-def _source_tiles(game_dir: Path) -> list[Tile]:
+def _static_tiles(game_dir: Path) -> list[Tile]:
     path = game_dir / "TERRAIN.BMP"
     width, height, palette, rows = read_indexed_bmp(path)
     if (width, height) != (SOURCE_COLS * TILE_W, SOURCE_ROWS * TILE_H):
-        raise ValueError(
-            f"{path}: expected {SOURCE_COLS * TILE_W}x{SOURCE_ROWS * TILE_H}, "
-            f"got {width}x{height}"
-        )
+        raise ValueError(f"{path}: unexpected terrain sheet dimensions {width}x{height}")
     return [
         _extract_tile(
             palette, rows, (index % SOURCE_COLS) * TILE_W,
             (index // SOURCE_COLS) * TILE_H,
         )
         for index in range(SOURCE_COLS * SOURCE_ROWS)
+    ]
+
+
+def _anim_tiles(game_dir: Path) -> list[Tile]:
+    path = game_dir / "ANIM.BMP"
+    width, height, palette, rows = read_indexed_bmp(path)
+    if (width, height) != (ANIM_COLS * TILE_W, ANIM_ROWS * TILE_H):
+        raise ValueError(f"{path}: unexpected animation sheet dimensions {width}x{height}")
+    return [
+        _extract_tile(palette, rows, 0, strip * TILE_H)
+        for strip in range(ANIM_ROWS)
     ]
 
 
@@ -120,15 +152,19 @@ def build_terrain_sheets(
     out_dir = Path(out_dir)
     if terrain_pictures is None:
         terrain_pictures = ex1.read_terrain_pictures((game_dir / "EXILE.EXE").read_bytes())
-    source = _source_tiles(game_dir)
+    static = _static_tiles(game_dir)
+    anim = _anim_tiles(game_dir)
     tiles = []
-    for terrain_id in range(len(terrain_pictures)):
-        picture = terrain_pictures[terrain_id]
-        if not 0 <= picture < len(source):
-            raise ValueError(
-                f"terrain {terrain_id}: picture {picture} outside 0..{len(source) - 1}"
-            )
-        tiles.append(source[picture])
+    for terrain_id, picture in enumerate(terrain_pictures):
+        strip = ANIMATED_TERRAIN_STRIPS.get(terrain_id)
+        if strip is not None:
+            tiles.append(anim[strip])
+        else:
+            if not 0 <= picture < len(static):
+                raise ValueError(
+                    f"terrain {terrain_id}: picture {picture} outside 0..{len(static) - 1}"
+                )
+            tiles.append(static[picture])
     graphics_dir = out_dir / "graphics"
     graphics_dir.mkdir(parents=True, exist_ok=True)
     sheet_count = (len(tiles) + TILES_PER_SHEET - 1) // TILES_PER_SHEET
