@@ -161,6 +161,7 @@ class Exile1Data:
     shop_item_names: dict[str, list[str]]
     magic_shop_names: list[str]
     item_stats: dict[str, dict]
+    string_resources: dict[int, str]
 
 
 def esc(text: str) -> str:
@@ -284,6 +285,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         shop_item_names=ex1.read_shop_item_names(exe_data),
         magic_shop_names=ex1.read_magic_shop_names(exe_data),
         item_stats=ex1.read_shop_item_stats(exe_data),
+        string_resources=ex1.read_ne_string_resources(exe_data),
     )
 
 
@@ -707,6 +709,14 @@ def build_town_event_nodes(
                             "ex2": (-1, -1, -1),
                         },
                     ))
+                elif event["action"] == "make_hostile":
+                    converted.append((
+                        "town-attitude",
+                        {
+                            "ex1": (0, -1, -1),
+                            "ex2": (1, -1, -1),
+                        },
+                    ))
                 elif event["action"] == "party_xp":
                     converted.append((
                         "xp",
@@ -883,6 +893,14 @@ def write_special_xml(
                         "sdf": (-1, -1),
                         "ex1": (event["value"], 0, -1),
                         "ex2": (-1, -1, -1),
+                    },
+                ))
+            elif action == "make_hostile":
+                converted.append((
+                    "town-attitude",
+                    {
+                        "ex1": (0, -1, -1),
+                        "ex2": (1, -1, -1),
                     },
                 ))
             elif action == "party_xp":
@@ -1403,6 +1421,8 @@ def _ensure_dialogue_state_words() -> None:
 
 
 def _dialogue_custom_actions(command: int) -> list[dict]:
+    if command == 0x6b:
+        return [{"action": "make_hostile"}]
     if command == 0x67:
         return [{
             "action": "branch",
@@ -1661,6 +1681,8 @@ def build_dialogue_reward_events(
             command = record.a
             if command not in DIALOGUE_CUSTOM_COMMANDS and command != 11:
                 continue
+            if command == 0x6d:
+                continue
             if town.index == 52 and command in (0x71, 0x72):
                 special_ids[(town.index, id(record))] = 14
                 continue
@@ -1684,7 +1706,18 @@ def _make_talk_node(
     item_names: list[str] | None = None,
     item_id_by_name: dict[str, int] | None = None,
     shop_item_names: dict[str, list[str]] | None = None,
+    string_resources: dict[int, str] | None = None,
 ) -> dict:
+    if record.a == 0x6D:
+        row, col = _state_word_cell("1f26")
+        strings = string_resources or {}
+        return {
+            "keyword": record.keyword[:4].ljust(4, "x"),
+            "type": "if-sdf",
+            "params": [row, col, 0],
+            "text1": decode_special_text(strings.get(533, "")),
+            "text2": decode_special_text(strings.get(534, "")),
+        }
     node = {
         "keyword": record.keyword[:4].ljust(4, "x"),
         "type": MAPPED_TALK_ACTION_TYPES.get(record.a, "reg"),
@@ -1778,6 +1811,7 @@ def _make_talk_personality(
     item_names: list[str] | None = None,
     item_id_by_name: dict[str, int] | None = None,
     shop_item_names: dict[str, list[str]] | None = None,
+    string_resources: dict[int, str] | None = None,
 ) -> dict:
     dialogue_special_ids = dialogue_special_ids or {}
     standard = next(
@@ -1797,6 +1831,7 @@ def _make_talk_personality(
                 item_names,
                 item_id_by_name,
                 shop_item_names,
+                string_resources,
             )
             for record in records
             if record.keyword and record.keyword != "stnd"
@@ -1864,6 +1899,7 @@ def build_talk_personalities(
             item_names,
             item_id_by_name,
             data.shop_item_names,
+            data.string_resources,
         )
         personalities_by_town.setdefault(pid // 10, {})[pid] = person
 
@@ -1875,7 +1911,7 @@ def build_talk_personalities(
         pid = fallback_pid[town]
         person = _make_talk_personality(
             dialogue, records, name, dialogue_special_ids, shops, item_names,
-            item_id_by_name, data.shop_item_names
+            item_id_by_name, data.shop_item_names, data.string_resources
         )
         # Wildcard nodes are written separately with for=-2.  The fallback
         # personality itself has no specific node list.
@@ -1895,6 +1931,7 @@ def build_talk_personalities(
                 item_names,
                 item_id_by_name,
                 data.shop_item_names,
+                data.string_resources,
             )
             for record in records
             if record.keyword and record.keyword != "stnd"
@@ -1964,6 +2001,147 @@ def write_talk_xml(
     text += "</dialogue>\n"
     (out_dir / f"talk{town_index}.xml").write_text(text, encoding="utf-8")
     return personality_count, node_count, type_counts
+
+
+ITEM_NAME_ALIASES = {
+    "Toadstools": "Holly",
+    "Crypt shrooms": "Wormgrass",
+    "Weak curing p.": "Weak Curing Potion",
+    "Med. curing p.": "Med. Curing Potion",
+    "Str. curing p.": "Str. Curing Potion",
+    "Weak healing p.": "Weak Healing Potion",
+    "Med. healing p.": "Med. Healing Potion",
+    "Weak strength p.": "Weak Strength Potion",
+    "Medium str. p.": "Med. Strength Potion",
+    "Weak energy p.": "Weak Energy Potion",
+    "Medium energy p.": "Med. Energy Potion",
+    "Wand: Flame": "Wand of Flame",
+    "Wand: Fireball": "Wand of Fireballs",
+    "Knowledge Brew": "Brew of Knowledge",
+    "Resurrection balm": "Resurrection Balm",
+    "Graymold salve": "Graymold Salve",
+    "Glowstone": "Torches",
+    "Bottle of Wine": "Bottle",
+    "Blessed circlet": "Iron Helm",
+    "Blessing blade": "Short Sword",
+    "Cryos armor": "Bronze Chain Mail",
+    "Runed halberd": "Bronze Halberd",
+    "Helm of Spite": "Steel Helm",
+    "Gauntlets of Skill": "Steel Gauntlets",
+    "Cloak of prot.": "Leather Armor",
+    "Protection brew": "Weak Curing Potion",
+    "Stone dagger": "Stone Knife",
+    "Bronze dagger": "Bronze Knife",
+    "Iron dagger": "Iron Knife",
+    "Steel dagger": "Steel Knife",
+    "Steel saber": "Steel Short Sword",
+    "Bronze plate mail": "Bronze Chain Mail",
+    "Blessed t. knives": "Throwing Knives",
+    "Circlet of giants": "Iron Helm",
+    "Crude sapphires": "Sapphire",
+    "Gem Eyes": "Ruby",
+    "Healing periapt": "Amber Periapt",
+    "Mace of Augvah": "Iron Mace",
+    "Uncut rubies": "Ruby",
+    "Wand of Ravaging": "Wand of Flame",
+}
+
+
+def _potion_strength(level: int) -> int:
+    if level <= 0:
+        return 2
+    if level == 1:
+        return 5
+    return 8
+
+
+def _exile_item_ability(stats: dict) -> dict | None:
+    code = stats.get("ability_code", 0)
+    level = stats.get("level", 0)
+    use_code = stats.get("use_code", 0)
+    spell_strength = 15 if use_code == 2 else 11 if use_code == 3 else 15
+    if code == 0:
+        return None
+    mappings = {
+        1: ("prot-status", max(1, level), 2, "help-one"),
+        2: ("prot-dmg", max(4, level), 5, "help-one"),
+        3: ("use-hp", _potion_strength(level), 0, "help-one"),
+        4: ("use-status", _potion_strength(level), 2, "help-one"),
+        5: ("use-spell", spell_strength, 11, "help-one"),
+        6: ("use-spell", spell_strength, 22, "help-one"),
+        7: ("prot-dmg", max(1, level), 0, "help-one"),
+        8: ("use-poison", max(1, level), 0, "help-one"),
+        9: ("save-life", 0, 0, "help-one"),
+        10: ("use-spell", spell_strength, 33, "help-one"),
+        11: ("lockpick", level + 3, 0, "help-one"),
+        12: ("use-light", level + 3, 0, "help-all"),
+        13: ("balm", 0, 0, "help-one"),
+        14: None,
+        15: ("prot-dmg", max(4, level), 5, "help-one"),
+        16: ("prot-dmg", max(4, level), 1, "help-one"),
+        17: ("sapphire", 0, 0, "help-one"),
+        18: ("use-status", _potion_strength(level), 1, "help-one"),
+        19: ("use-spell", spell_strength, 30, "help-one"),
+        20: ("use-sp", _potion_strength(level), 0, "help-one"),
+        21: ("use-spell", spell_strength, 38, "help-one"),
+        22: ("use-spell", spell_strength, 40, "help-one"),
+        23: ("use-spell", spell_strength, 48, "help-one"),
+        24: ("use-hp", 10, 0, "help-one"),
+        25: ("prot-petrify", 0, 0, "help-one"),
+        26: ("speed", max(1, level), 0, "help-one"),
+        27: ("use-status", 4, 4, "help-one"),
+        31: ("use-skillpt", 2, 0, "help-one"),
+        32: ("weap-status", 3, 2, "help-one"),
+        33: ("weap-dmg", max(1, level), 1, "help-one"),
+        34: ("weap-slay", max(1, level), 3, "help-one"),
+        35: ("weap-slay", max(1, level), 2, "help-one"),
+        36: ("prot-dmg", max(4, level), 5, "help-one"),
+        37: ("use-spell", spell_strength, 54, "help-one"),
+        38: ("use-spell", spell_strength, 31, "help-one"),
+        39: ("use-spell", spell_strength, 12, "help-one"),
+        41: ("use-spell", spell_strength, 162, "help-one"),
+        42: ("status", 3, 3, "help-one"),
+        44: ("use-spell", spell_strength, 132, "help-one"),
+        45: ("use-spell", 1, 155, "help-one"),
+        46: ("regen", 0, 0, "help-one"),
+        47: ("status", 3, 1, "help-one"),
+        48: ("prot-dmg", max(4, level), 6, "help-one"),
+        49: ("poison-aug", 3, 0, "help-one"),
+        50: ("weap-slay", max(1, level), 3, "help-one"),
+        51: ("weap-slay", max(1, level), 5, "help-one"),
+        52: ("holly", 0, 0, "help-one"),
+        53: ("comfrey", 0, 0, "help-one"),
+        54: ("nettle", 0, 0, "help-one"),
+        55: ("wormgrass", 0, 0, "help-one"),
+        56: ("asptongue", 0, 0, "help-one"),
+        57: ("ember", 0, 0, "help-one"),
+        58: ("graymold", 0, 0, "help-one"),
+        59: ("use-status", 3, 7, "help-all"),
+        60: ("use-hp", 2, 0, "help-one"),
+        61: ("lockpick", 3, 0, "help-one"),
+        63: ("use-xp", 8, 0, "harm-one"),
+    }
+    entry = mappings.get(code)
+    if entry is None:
+        return None
+    kind, strength, data, use_flag = entry
+    return {
+        "type": kind,
+        "strength": strength,
+        "data": data,
+        "use_flag": use_flag,
+    }
+
+
+def item_overrides(stats: dict[str, dict]) -> dict[str, dict]:
+    overrides = {}
+    for name, values in stats.items():
+        entry = dict(values)
+        entry["ability"] = _exile_item_ability(values)
+        if values.get("ability_code") == 14:
+            entry["cursed"] = True
+        overrides[name] = entry
+    return overrides
 
 
 def item_definition_names(items: list) -> list[str]:
@@ -2386,7 +2564,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             item_names.append(name)
     convert_common.build_item_xml(
         template_dir / "items.xml", out_dir / "items.xml", item_names,
-        data.item_stats,
+        item_overrides(data.item_stats), name_aliases=ITEM_NAME_ALIASES,
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
     tile_count = ex1g.build_terrain_sheets(

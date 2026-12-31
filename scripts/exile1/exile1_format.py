@@ -359,9 +359,12 @@ def _decode_item_stats(record: bytes) -> dict:
     value = int.from_bytes(record[0x4D:0x4F], "little")
     stats = {
         "variety": variety,
+        "variety_code": variety_code,
         "level": item_level,
         "protection": protection,
         "charges": charges,
+        "use_code": use_code,
+        "ability_code": record[0x49],
         "value": value,
         "identified": identified,
     }
@@ -386,6 +389,7 @@ def read_shop_item_stats(exe_data: bytes) -> dict[str, dict]:
         for name_offset, count in SHOP_ITEM_TABLES.values()
     ]
     table_ranges.append((ITEM_NAME_TABLE_OFFSET, ITEM_NAME_TABLE_COUNT))
+    table_ranges.append((MAGIC_SHOP_OFFSET - 0x0A, MAGIC_SHOP_COUNT))
     for base, count in table_ranges:
         _require_min_size(
             exe_data, base + count * SHOP_ITEM_RECORD_SIZE, "EXILE.EXE item table"

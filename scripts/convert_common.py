@@ -875,6 +875,7 @@ def build_item_xml(
     out_path: Path,
     exile_names: list[str],
     stat_overrides: dict[str, dict] | None = None,
+    name_aliases: dict[str, str] | None = None,
 ) -> None:
     """Write a scenario items.xml using Exile item names and ids.
 
@@ -887,24 +888,43 @@ def build_item_xml(
     tree = ET.parse(template_path)
     root = tree.getroot()
     by_name: dict[str, ET.Element] = {}
+    by_full: dict[str, ET.Element] = {}
     for elem in root.findall("item"):
         name = (elem.findtext("name") or "").strip()
+        full = (elem.findtext("full-name") or "").strip()
         by_name.setdefault(normalize_name(name), elem)
+        if full:
+            by_full.setdefault(normalize_name(full), elem)
     fallback = next(iter(by_name.values()), None)
     if fallback is None:
         raise ValueError(f"{template_path}: no item blocks")
+    alias_map = {
+        normalize_name(alias): normalize_name(target)
+        for alias, target in (name_aliases or {}).items()
+    }
 
     new_root = ET.Element(root.tag, root.attrib)
     for item_id, name in enumerate(exile_names):
         key = _item_match_key(name)
-        source = by_name.get(key)
+        full_key = normalize_name(name)
+        alias = alias_map.get(full_key)
+        if alias:
+            lookup_keys = [alias]
+        elif name_aliases is not None:
+            lookup_keys = [full_key, key]
+        else:
+            lookup_keys = [key]
+        source = None
+        for lookup in lookup_keys:
+            source = by_full.get(lookup) or by_name.get(lookup)
+            if source is not None:
+                break
         if source is None:
             # Try the longest BoE name that is a suffix of the Exile name.
-            candidates = [
-                (len(boe_name), elem)
-                for boe_name, elem in by_name.items()
-                if boe_name and key.endswith(boe_name)
-            ]
+            candidates = []
+            for boe_name, elem in list(by_full.items()) + list(by_name.items()):
+                if boe_name and lookup_keys[0].endswith(boe_name):
+                    candidates.append((len(boe_name), elem))
             if candidates:
                 source = max(candidates, key=lambda pair: pair[0])[1]
         if source is None:
@@ -927,7 +947,7 @@ def build_item_xml(
                     elem = ET.SubElement(block, tag)
                 elem.text = str(value)
 
-            for tag in ("variety", "level", "awkward", "bonus", "protection", "value"):
+            for tag in ("variety", "level", "awkward", "bonus", "protection", "value", "weight"):
                 if tag in override:
                     set_text(tag, override[tag])
             if "weapon_type" in override and override["weapon_type"]:
@@ -946,16 +966,39 @@ def build_item_xml(
                 elem.text = str(charges)
             elif elem is not None:
                 block.remove(elem)
-            if "identified" in override:
+            if "ability" in override:
+                elem = block.find("ability")
+                if elem is not None:
+                    block.remove(elem)
+                ability = override["ability"]
+                if ability:
+                    elem = ET.Element("ability")
+                    for tag, field in (
+                        ("type", "type"), ("strength", "strength"),
+                        ("data", "data"), ("use-flag", "use_flag"),
+                    ):
+                        if ability.get(field) is not None:
+                            ET.SubElement(elem, tag).text = str(ability[field])
+                    desc = block.find("description")
+                    if desc is not None:
+                        block.insert(list(block).index(desc), elem)
+                    else:
+                        block.append(elem)
+            if "identified" in override or override.get("cursed"):
                 props = block.find("properties")
                 if props is None:
                     props = ET.SubElement(block, "properties")
-                ident = props.find("identified")
-                if override["identified"]:
-                    if ident is None:
-                        ET.SubElement(props, "identified").text = "true"
-                elif ident is not None:
-                    props.remove(ident)
+                if "identified" in override:
+                    ident = props.find("identified")
+                    if override["identified"]:
+                        if ident is None:
+                            ET.SubElement(props, "identified").text = "true"
+                    elif ident is not None:
+                        props.remove(ident)
+                if override.get("cursed"):
+                    cursed = props.find("cursed")
+                    if cursed is None:
+                        ET.SubElement(props, "cursed").text = "true"
         new_root.append(block)
 
     ET.indent(new_root, space="    ")
