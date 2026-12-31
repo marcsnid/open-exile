@@ -2959,6 +2959,22 @@
             "delta": 1
           }
         }
+      ],
+      "124": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 11,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 12,
+            "value": 0
+          }
+        }
       ]
     },
     "1": {
@@ -2980,6 +2996,29 @@
             "row": 1,
             "col": 5,
             "value": 1
+          }
+        }
+      ],
+      "115": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 15,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 15,
+            "value": 20
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
           }
         }
       ]
@@ -3061,6 +3100,38 @@
             "ter": 76
           }
         }
+      ],
+      "175": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 24,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ],
+      "176": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 25,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 25,
+            "value": 1
+          }
+        }
       ]
     },
     "5": {
@@ -3105,6 +3176,38 @@
       "3": [
         {
           "gold": 999
+        }
+      ],
+      "129": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 28,
+            "value": 3
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ],
+      "130": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 29,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 30,
+            "value": 0
+          }
         }
       ]
     },
@@ -3319,6 +3422,22 @@
             "row": 135,
             "col": 5,
             "value": 1
+          }
+        }
+      ],
+      "138": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 13,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 14,
+            "value": 0
           }
         }
       ]
@@ -3656,6 +3775,38 @@
             "ter": 49
           }
         }
+      ],
+      "118": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 16,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 17,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 16,
+            "value": 2
+          }
+        }
+      ],
+      "119": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 18,
+            "value": 1
+          }
+        }
       ]
     },
     "30": {
@@ -3761,6 +3912,22 @@
             "row": 34,
             "col": 1,
             "value": 0
+          }
+        }
+      ],
+      "132": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 21,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 22,
+            "value": 47
           }
         }
       ]
@@ -4261,6 +4428,15 @@
             "ter": 25
           }
         }
+      ],
+      "187": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 31,
+            "value": 20
+          }
+        }
       ]
     },
     "45": {
@@ -4366,6 +4542,31 @@
           "set_sdf": {
             "row": 344,
             "col": 6,
+            "value": 1
+          }
+        }
+      ],
+      "123": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 32,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ],
+      "124": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 2,
             "value": 1
           }
         }
@@ -4517,6 +4718,24 @@
             "value": 1
           }
         }
+      ],
+      "194": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 34,
+            "value": 1
+          }
+        }
+      ],
+      "195": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 35,
+            "value": 1
+          }
+        }
       ]
     },
     "57": {
@@ -4624,6 +4843,29 @@
             "row": 343,
             "col": 6,
             "value": 76
+          }
+        }
+      ],
+      "186": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 41,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 41,
+            "value": 3
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
           }
         }
       ]
@@ -5007,6 +5249,15 @@
             "row": 92,
             "col": 4,
             "value": 1
+          }
+        }
+      ],
+      "145": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 23,
+            "value": 22
           }
         }
       ]
@@ -5770,6 +6021,22 @@
             "value": 1
           }
         }
+      ],
+      "190": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 33,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 33,
+            "value": 2
+          }
+        }
       ]
     },
     "104": {
@@ -6018,6 +6285,22 @@
         {
           "food": 20
         }
+      ],
+      "144": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 39,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 40,
+            "value": 1
+          }
+        }
       ]
     },
     "66": {
@@ -6034,6 +6317,22 @@
             "row": 344,
             "col": 2,
             "delta": 1
+          }
+        }
+      ],
+      "148": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 27,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
           }
         }
       ]
@@ -6106,6 +6405,110 @@
           }
         }
       ]
+    },
+    "33": {
+      "151": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 19,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 20,
+            "value": 1
+          }
+        }
+      ]
+    },
+    "37": {
+      "105": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 26,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ]
+    },
+    "10": {
+      "129": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 36,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 37,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ]
+    },
+    "56": {
+      "138": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 38,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 4,
+            "value": 5
+          }
+        }
+      ]
+    },
+    "13": {
+      "113": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 42,
+            "value": 3
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 42,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 42,
+            "value": 1
+          }
+        }
+      ]
     }
   },
   "events": {
@@ -6160,6 +6563,12 @@
           "action": "show",
           "node": 80
         }
+      ],
+      "124": [
+        {
+          "action": "message",
+          "string_id": 9
+        }
       ]
     },
     "1": {
@@ -6201,6 +6610,20 @@
         {
           "action": "message",
           "string_id": 1012
+        }
+      ],
+      "115": [
+        {
+          "action": "message",
+          "string_id": 13
+        },
+        {
+          "action": "message",
+          "string_id": 14
+        },
+        {
+          "action": "message",
+          "string_id": 15
         }
       ]
     },
@@ -6445,7 +6868,9 @@
           "action": "give_item",
           "name": "Staff of the Magi"
         }
-      ]
+      ],
+      "175": [],
+      "176": []
     },
     "5": {
       "3": [
@@ -6552,6 +6977,21 @@
         {
           "action": "show",
           "node": 114
+        }
+      ],
+      "129": [],
+      "130": [
+        {
+          "action": "message",
+          "string_id": 73
+        },
+        {
+          "action": "message",
+          "string_id": 74
+        },
+        {
+          "action": "message",
+          "string_id": 72
         }
       ]
     },
@@ -6675,7 +7115,43 @@
           "node": 121
         }
       ],
-      "189": []
+      "189": [],
+      "190": [
+        {
+          "action": "message",
+          "string_id": 87
+        },
+        {
+          "action": "message",
+          "string_id": 88
+        },
+        {
+          "action": "message",
+          "string_id": 89
+        },
+        {
+          "action": "message",
+          "string_id": 90
+        },
+        {
+          "action": "message",
+          "string_id": 91
+        }
+      ],
+      "191": [
+        {
+          "action": "message",
+          "string_id": 86
+        },
+        {
+          "action": "message",
+          "string_id": 85
+        },
+        {
+          "action": "message",
+          "string_id": 84
+        }
+      ]
     },
     "9": {
       "11": [
@@ -6806,6 +7282,24 @@
         {
           "action": "show",
           "node": 134
+        }
+      ],
+      "129": [
+        {
+          "action": "message",
+          "string_id": 106
+        },
+        {
+          "action": "message",
+          "string_id": 108
+        },
+        {
+          "action": "message",
+          "string_id": 107
+        },
+        {
+          "action": "message",
+          "string_id": 105
         }
       ]
     },
@@ -7226,7 +7720,8 @@
           "action": "message",
           "string_id": 2015
         }
-      ]
+      ],
+      "113": []
     },
     "14": {
       "16": [
@@ -7562,6 +8057,20 @@
         {
           "action": "message",
           "string_id": 938
+        }
+      ],
+      "138": [
+        {
+          "action": "message",
+          "string_id": 11
+        },
+        {
+          "action": "message",
+          "string_id": 10
+        },
+        {
+          "action": "message",
+          "string_id": 12
         }
       ]
     },
@@ -8028,6 +8537,30 @@
           "action": "show",
           "node": 236
         }
+      ],
+      "118": [
+        {
+          "action": "message",
+          "string_id": 20
+        },
+        {
+          "action": "message",
+          "string_id": 22
+        },
+        {
+          "action": "message",
+          "string_id": 21
+        },
+        {
+          "action": "message",
+          "string_id": 27
+        }
+      ],
+      "119": [
+        {
+          "action": "message",
+          "string_id": 23
+        }
       ]
     },
     "30": {
@@ -8120,6 +8653,12 @@
         {
           "action": "show",
           "node": 242
+        }
+      ],
+      "144": [
+        {
+          "action": "message",
+          "string_id": 31
         }
       ]
     },
@@ -8290,6 +8829,20 @@
           "action": "show",
           "node": 506
         }
+      ],
+      "15": [
+        {
+          "action": "message",
+          "string_id": 28
+        },
+        {
+          "action": "message",
+          "string_id": 30
+        },
+        {
+          "action": "message",
+          "string_id": 29
+        }
       ]
     },
     "32": {
@@ -8315,6 +8868,20 @@
         {
           "action": "show",
           "node": 256
+        }
+      ],
+      "151": [
+        {
+          "action": "message",
+          "string_id": 34
+        },
+        {
+          "action": "message",
+          "string_id": 33
+        },
+        {
+          "action": "message",
+          "string_id": 32
         }
       ]
     },
@@ -8402,7 +8969,8 @@
           "action": "show",
           "node": 259
         }
-      ]
+      ],
+      "132": []
     },
     "35": {
       "1": [
@@ -8620,7 +9188,8 @@
           "action": "show",
           "node": 274
         }
-      ]
+      ],
+      "105": []
     },
     "38": {
       "11": [
@@ -8990,6 +9559,12 @@
           "action": "message",
           "string_id": 1388
         }
+      ],
+      "187": [
+        {
+          "action": "message",
+          "string_id": 75
+        }
       ]
     },
     "45": {
@@ -9184,6 +9759,13 @@
         {
           "action": "give_item",
           "name": "Mithral Helm"
+        }
+      ],
+      "123": [],
+      "124": [
+        {
+          "action": "message",
+          "string_id": 83
         }
       ]
     },
@@ -9694,6 +10276,18 @@
           "action": "show",
           "node": 336
         }
+      ],
+      "194": [
+        {
+          "action": "message",
+          "string_id": 96
+        }
+      ],
+      "195": [
+        {
+          "action": "message",
+          "string_id": 97
+        }
       ]
     },
     "54": {
@@ -9820,6 +10414,20 @@
           "action": "show",
           "node": 343
         }
+      ],
+      "144": [
+        {
+          "action": "message",
+          "string_id": 116
+        },
+        {
+          "action": "message",
+          "string_id": 115
+        },
+        {
+          "action": "message",
+          "string_id": 117
+        }
       ]
     },
     "56": {
@@ -9845,6 +10453,17 @@
         {
           "action": "show",
           "node": 346
+        }
+      ],
+      "138": [],
+      "139": [
+        {
+          "action": "message",
+          "string_id": 113
+        },
+        {
+          "action": "message",
+          "string_id": 114
         }
       ]
     },
@@ -10322,6 +10941,24 @@
         {
           "action": "message",
           "string_id": 1789
+        }
+      ],
+      "186": [
+        {
+          "action": "message",
+          "string_id": 124
+        },
+        {
+          "action": "message",
+          "string_id": 125
+        },
+        {
+          "action": "message",
+          "string_id": 126
+        },
+        {
+          "action": "message",
+          "string_id": 127
         }
       ]
     },
@@ -11355,6 +11992,24 @@
           "action": "message",
           "string_id": 1241
         }
+      ],
+      "145": [
+        {
+          "action": "message",
+          "string_id": 42
+        },
+        {
+          "action": "message",
+          "string_id": 41
+        },
+        {
+          "action": "message",
+          "string_id": 40
+        },
+        {
+          "action": "message",
+          "string_id": 39
+        }
       ]
     },
     "94": {
@@ -12107,7 +12762,8 @@
           "action": "give_item",
           "name": "Knife of Warmth"
         }
-      ]
+      ],
+      "148": []
     },
     "66": {
       "3": [
@@ -12426,7 +13082,7 @@
       "row": 344,
       "col": 2,
       "width": 2,
-      "writer": "1030:07a6 (dialogue reward 117)"
+      "writer": "1030:07a6 (dialogue reward 117); 1030:0af4 (dialogue command 126)"
     },
     "1138:03a2": {
       "row": 344,
@@ -12438,7 +13094,7 @@
       "row": 344,
       "col": 4,
       "width": 2,
-      "writer": "1030:085d and 1030:114a (dialogue rewards 120/140)"
+      "writer": "1030:085d and 1030:114a (dialogue rewards 120/140); 1030:02a9, 1030:05ed, 1030:0747, 1030:07e8, 1030:08fe, 1030:0abe, 1030:0ed5, 1030:0f45, 1030:1200 (dialogue commands 104/113/116/118/121/125/135/136/141)"
     },
     "1138:0030": {
       "row": 344,
@@ -12475,6 +13131,198 @@
       "col": 10,
       "width": 2,
       "writer": "1030:1140 (dialogue reward 140)"
+    },
+    "1138:0606": {
+      "row": 344,
+      "col": 11,
+      "width": 2,
+      "writer": "1030:01b9 (dialogue command 102)"
+    },
+    "1140:1cc1": {
+      "row": 344,
+      "col": 12,
+      "width": 2,
+      "writer": "1030:01c5 (dialogue command 102)"
+    },
+    "1138:020a": {
+      "row": 344,
+      "col": 13,
+      "width": 2,
+      "writer": "1030:01f4 (dialogue command 103)"
+    },
+    "1138:000e": {
+      "row": 344,
+      "col": 14,
+      "width": 2,
+      "writer": "1030:0200 (dialogue command 103)"
+    },
+    "1138:0248": {
+      "row": 344,
+      "col": 15,
+      "width": 2,
+      "writer": "1030:024f, 1030:028a (dialogue command 104)"
+    },
+    "1138:02ac": {
+      "row": 344,
+      "col": 16,
+      "width": 2,
+      "writer": "1030:0320, 1030:0348 (dialogue command 106)"
+    },
+    "1138:001e": {
+      "row": 344,
+      "col": 17,
+      "width": 2,
+      "writer": "1030:033c (dialogue command 106)"
+    },
+    "1138:02aa": {
+      "row": 344,
+      "col": 18,
+      "width": 2,
+      "writer": "1030:03fe (dialogue command 107)"
+    },
+    "1138:0018": {
+      "row": 344,
+      "col": 19,
+      "width": 2,
+      "writer": "1030:04b1 (dialogue command 110)"
+    },
+    "1138:02fe": {
+      "row": 344,
+      "col": 20,
+      "width": 2,
+      "writer": "1030:04bd (dialogue command 110)"
+    },
+    "1138:0304": {
+      "row": 344,
+      "col": 21,
+      "width": 2,
+      "writer": "1030:04ee (dialogue command 111)"
+    },
+    "1140:3f89": {
+      "row": 344,
+      "col": 22,
+      "width": 1,
+      "writer": "1030:0523 (dialogue command 111)"
+    },
+    "1140:3e86": {
+      "row": 344,
+      "col": 23,
+      "width": 1,
+      "writer": "1030:0595 (dialogue command 112)"
+    },
+    "1138:033e": {
+      "row": 344,
+      "col": 24,
+      "width": 2,
+      "writer": "1030:05e3 (dialogue command 113)"
+    },
+    "1138:0098": {
+      "row": 344,
+      "col": 25,
+      "width": 2,
+      "writer": "1030:06d0, 1030:0705 (dialogue command 115)"
+    },
+    "1138:0350": {
+      "row": 344,
+      "col": 26,
+      "width": 2,
+      "writer": "1030:073d (dialogue command 116)"
+    },
+    "1138:00be": {
+      "row": 344,
+      "col": 27,
+      "width": 2,
+      "writer": "1030:07de (dialogue command 118)"
+    },
+    "1138:00d4": {
+      "row": 344,
+      "col": 28,
+      "width": 2,
+      "writer": "1030:08f2 (dialogue command 121)"
+    },
+    "1138:00e6": {
+      "row": 344,
+      "col": 29,
+      "width": 2,
+      "writer": "1030:0996 (dialogue command 122)"
+    },
+    "1138:12df": {
+      "row": 344,
+      "col": 30,
+      "width": 1,
+      "writer": "1030:09a2 (dialogue command 122)"
+    },
+    "1140:3c5c": {
+      "row": 344,
+      "col": 31,
+      "width": 1,
+      "writer": "1030:09d2 (dialogue command 123)"
+    },
+    "1138:0404": {
+      "row": 344,
+      "col": 32,
+      "width": 2,
+      "writer": "1030:0ab4 (dialogue command 125)"
+    },
+    "1138:0016": {
+      "row": 344,
+      "col": 33,
+      "width": 2,
+      "writer": "1030:0b54, 1030:0b97 (dialogue command 127)"
+    },
+    "1138:0490": {
+      "row": 344,
+      "col": 34,
+      "width": 2,
+      "writer": "1030:0c8d (dialogue command 131)"
+    },
+    "1138:0492": {
+      "row": 344,
+      "col": 35,
+      "width": 2,
+      "writer": "1030:0caf (dialogue command 132)"
+    },
+    "1138:0136": {
+      "row": 344,
+      "col": 36,
+      "width": 2,
+      "writer": "1030:0ebd (dialogue command 135)"
+    },
+    "1140:1d7f": {
+      "row": 344,
+      "col": 37,
+      "width": 2,
+      "writer": "1030:0ec9 (dialogue command 135)"
+    },
+    "1138:0442": {
+      "row": 344,
+      "col": 38,
+      "width": 2,
+      "writer": "1030:0f3b (dialogue command 136)"
+    },
+    "1138:002c": {
+      "row": 344,
+      "col": 39,
+      "width": 2,
+      "writer": "1030:0fbb (dialogue command 138)"
+    },
+    "1138:04b8": {
+      "row": 344,
+      "col": 40,
+      "width": 2,
+      "writer": "1030:0fc7 (dialogue command 138)"
+    },
+    "1138:0530": {
+      "row": 344,
+      "col": 41,
+      "width": 2,
+      "writer": "1030:11b1, 1030:11f4 (dialogue command 141)"
+    },
+    "1138:016e": {
+      "row": 344,
+      "col": 42,
+      "width": 2,
+      "writer": "1030:1239, 1030:125f, 1030:1294 (dialogue command 142)"
     }
   },
   "reward_calls": {

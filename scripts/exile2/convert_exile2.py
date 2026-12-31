@@ -59,10 +59,10 @@ ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
 FIRST_SCENARIO_SPECIAL_ID = 73
 
-# Custom reward commands with decoded effects, keyed by town and command type.
-# The specials and their reward-path writes are in town_events.json. Other
-# custom commands and branch-specific dialog/helper/state effects stay deferred.
-DIALOGUE_REWARD_SPECIALS = {
+# Custom dialogue commands with decoded effects, keyed by town and command type.
+# The specials, messages, and reward-path writes are in town_events.json.
+# Commands with no decoded effects and unresolved helper effects stay deferred.
+DIALOGUE_SPECIALS = {
     (70, 100): 107,
     (71, 101): 119,
     (3, 114): 174,
@@ -73,6 +73,35 @@ DIALOGUE_REWARD_SPECIALS = {
     (54, 133): 120,
     (11, 139): 157,
     (11, 140): 158,
+    (0, 102): 124,
+    (21, 103): 138,
+    (1, 104): 115,
+    (29, 106): 118,
+    (29, 107): 119,
+    (31, 108): 15,
+    (30, 109): 144,
+    (33, 110): 151,
+    (34, 111): 132,
+    (92, 112): 145,
+    (3, 113): 175,
+    (3, 115): 176,
+    (37, 116): 105,
+    (4, 118): 148,
+    (6, 121): 129,
+    (6, 122): 130,
+    (44, 123): 187,
+    (46, 125): 123,
+    (46, 126): 124,
+    (8, 127): 190,
+    (8, 129): 191,
+    (53, 131): 194,
+    (53, 132): 195,
+    (10, 135): 129,
+    (56, 136): 138,
+    (56, 137): 139,
+    (55, 138): 144,
+    (61, 141): 186,
+    (13, 142): 113,
 }
 
 # Wandering encounters are converted but disabled while the converted scenarios
@@ -497,7 +526,7 @@ def _used_special_ids(
     if isinstance(record, ex2.TownRecord):
         used.update(
             sid
-            for (town, _command), sid in DIALOGUE_REWARD_SPECIALS.items()
+            for (town, _command), sid in DIALOGUE_SPECIALS.items()
             if town == record.index
         )
         # Exit specials are referenced by town XML even when no map tile uses
@@ -988,7 +1017,7 @@ def _make_talk_nodes(
         if record.link2 == "stnd":
             skipped["stnd"] += 1
             continue
-        special_id = DIALOGUE_REWARD_SPECIALS.get((town_index, record.type))
+        special_id = DIALOGUE_SPECIALS.get((town_index, record.type))
         if record.type not in TALK_NODE_TYPE_NAMES and special_id is None:
             skipped["unknown_type"] += 1
             continue
