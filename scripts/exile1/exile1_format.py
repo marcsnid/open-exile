@@ -209,6 +209,8 @@ def read_ne_string_resources(exe_data: bytes) -> dict[int, str]:
 
 EXE_STRING_POOL_OFFSET = 0x4A200
 TERRAIN_NAME_COUNT = 125
+TERRAIN_PICTURE_TABLE_OFFSET = 0x12010
+TERRAIN_PICTURE_COUNT = 125
 MONSTER_NAME_OFFSET = 0x4A597
 MONSTER_NAME_COUNT = 119
 ITEM_NAME_TABLE_OFFSET = 0x32A00
@@ -236,6 +238,28 @@ def read_exe_string_pool(exe_data: bytes, offset: int, count: int) -> list[str]:
 def read_terrain_names(exe_data: bytes) -> list[str]:
     """Read terrain names 0..124 from the verified sequential pool."""
     return read_exe_string_pool(exe_data, EXE_STRING_POOL_OFFSET, TERRAIN_NAME_COUNT)
+
+
+def read_terrain_pictures(exe_data: bytes) -> list[int]:
+    """Read terrain id 0..124 -> TERRAIN.BMP tile index (u16 little-endian)."""
+    _require_min_size(
+        exe_data,
+        TERRAIN_PICTURE_TABLE_OFFSET + TERRAIN_PICTURE_COUNT * 2,
+        "EXILE.EXE terrain picture table",
+    )
+    pictures = list(
+        struct.unpack_from(
+            f"<{TERRAIN_PICTURE_COUNT}H",
+            exe_data,
+            TERRAIN_PICTURE_TABLE_OFFSET,
+        )
+    )
+    if pictures[:3] != [0, 1, 2]:
+        raise ValueError(
+            "Unexpected Exile I terrain picture table start "
+            f"({pictures[:3]!r}); this EXILE.EXE build may use another offset"
+        )
+    return pictures
 
 
 def read_monster_names(exe_data: bytes) -> list[str]:
@@ -706,6 +730,7 @@ def main(argv: list[str] | None = None) -> int:
         town_texts = read_town_texts(exe_data)
         outdoor_texts = read_outdoor_texts(exe_data)
         terrain_names = read_terrain_names(exe_data)
+        terrain_pictures = read_terrain_pictures(exe_data)
         monster_names = read_monster_names(exe_data)
         item_names = read_item_name_table(exe_data)
     except (OSError, ValueError, struct.error) as exc:
@@ -745,7 +770,11 @@ def main(argv: list[str] | None = None) -> int:
         f"item table: {len(item_names)} records (partial), end 0x{ITEM_NAME_TABLE_END_OFFSET:x}; "
         f"record 8 {item_names[8].short_name!r}/{item_names[8].full_name!r}"
     )
-    print("terrain picture table: unknown; area descriptions and outdoor exit locations: unknown")
+    print(
+        f"terrain picture table: {len(terrain_pictures)} entries, "
+        f"min {min(terrain_pictures)}, max {max(terrain_pictures)}; "
+        "area descriptions and outdoor exit locations: unknown"
+    )
     return 0
 
 

@@ -25,8 +25,10 @@ import convert_common
 
 try:
     from . import exile1_format as ex1
+    from . import exile1_graphics as ex1g
 except ImportError:
     import exile1_format as ex1
+    import exile1_graphics as ex1g
 
 
 NUM_TOWNS = 80
@@ -142,6 +144,7 @@ class Exile1Data:
     town_dialogue: list
     outdoor_texts: list
     terrain_names: list[str]
+    terrain_pictures: list[int]
     monster_names: list[str]
     item_names: list
 
@@ -211,6 +214,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         town_dialogue=ex1.read_town_dialogue(exe_data),
         outdoor_texts=ex1.read_outdoor_texts(exe_data),
         terrain_names=ex1.read_terrain_names(exe_data),
+        terrain_pictures=ex1.read_terrain_pictures(exe_data),
         monster_names=ex1.read_monster_names(exe_data),
         item_names=ex1.read_item_name_table(exe_data),
     )
@@ -230,14 +234,10 @@ def normalize_terrain(record, terrain_names: list[str]) -> int:
 
 
 def build_terrain_xml(
-    template_dir: Path, out_xml: Path, exile_names: list[str]
+    template_dir: Path, out_xml: Path, exile_names: list[str],
+    terrain_pictures: list[int] | None = None,
 ) -> tuple[dict[int, str], int]:
-    """Use Exile I names with bladbase presentation and behaviour.
-
-    No Exile I terrain picture table is available in this slice.  Consequently
-    pic and map deliberately remain the selected template graphics rather than
-    pointing at nonexistent custom sheets.
-    """
+    """Use Exile I names with bladbase behaviour and custom picture slots."""
     tree = ET.parse(template_dir / "terrain.xml")
     root = tree.getroot()
     blocks_by_name: dict[str, ET.Element] = {}
@@ -271,6 +271,12 @@ def build_terrain_xml(
         block.set("id", str(terrain_id))
         set_child_text(block, "name", name)
         set_child_text(block, "transform", "0")
+        if terrain_pictures is not None:
+            if terrain_id < len(terrain_pictures):
+                set_child_text(block, "pic", str(1000 + terrain_id))
+            else:
+                set_child_text(block, "pic", "1000")
+            set_child_text(block, "map", "-1")
         for editor in block.findall("editor"):
             for child in list(editor):
                 if child.tag == "frill":
@@ -406,7 +412,7 @@ def write_scenario_xml(
     text += "  <flags>\n"
     text += "    <adjust-difficulty>true</adjust-difficulty>\n"
     text += "    <legacy>false</legacy>\n"
-    text += "    <custom-graphics>false</custom-graphics>\n"
+    text += "    <custom-graphics>true</custom-graphics>\n"
     text += "  </flags>\n"
     text += "  <creator>\n"
     text += "    <type>oboe</type>\n"
@@ -1974,8 +1980,12 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         template_dir / "items.xml", out_dir / "items.xml", item_names
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
+    tile_count = ex1g.build_terrain_sheets(
+        game_dir, out_dir, data.terrain_pictures
+    )
     blockage_map, unknown_names = build_terrain_xml(
-        template_dir, out_dir / "terrain.xml", data.terrain_names
+        template_dir, out_dir / "terrain.xml", data.terrain_names,
+        data.terrain_pictures,
     )
     walkable = {
         tid for tid, blockage in blockage_map.items()
@@ -2180,7 +2190,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
             "decoded name table with Ground",
             file=sys.stderr,
         )
-    print("Terrain pictures: retained bladbase graphics (Exile I picture table not decoded).")
+    print(f"Terrain pictures: generated {tile_count} custom tiles.")
     return stats
 
 
