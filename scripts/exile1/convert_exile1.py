@@ -97,8 +97,11 @@ DIALOGUE_CUSTOM_COMMANDS = set(range(0x64, 0x79))
 # Raw Exile I state words referenced by decoded dialogue custom commands that
 # are not otherwise mirrored by the town event extractor.
 DIALOGUE_STATE_WORDS = (
-    "1b26", "1b34", "1b36", "1b38", "1b44", "1c8e", "1d42", "1f2e",
-    "1f66", "256a",
+    "1b26", "1b34", "1b36", "1b38", "1b3c", "1b44", "1c8e", "1d42",
+    "1f2e", "1f66", "1f9a", "1f9c", "1fae", "20fc", "2100", "256a",
+)
+DIALOGUE_BYTE_WORDS = (
+    ("d8", "9a28"), ("d8", "9a27"), ("d8", "9901"), ("d8", "99c4"),
 )
 
 
@@ -1090,6 +1093,21 @@ def _state_word_inc(address: str, delta: int) -> dict:
     return {"action": "inc_sdf", "row": row, "col": col, "delta": delta}
 
 
+def _byte_state_cell(segment: str, address: str) -> tuple[int, int]:
+    entry = STATE_WORD_MAP[f"0010{segment}:{address}"]
+    return entry["row"], entry["col"]
+
+
+def _byte_state_eq(segment: str, address: str, value: int) -> dict:
+    row, col = _byte_state_cell(segment, address)
+    return {"sdf_eq": {"row": row, "col": col, "value": value}}
+
+
+def _byte_state_set(segment: str, address: str, value: int) -> dict:
+    row, col = _byte_state_cell(segment, address)
+    return {"action": "set_sdf", "row": row, "col": col, "value": value}
+
+
 def _occupied_sdf_cells() -> set[tuple[int, int]]:
     cells: set[tuple[int, int]] = set()
 
@@ -1134,6 +1152,26 @@ def _ensure_dialogue_state_words() -> None:
         STATE_WORD_MAP[key] = {
             "row": cell[0], "col": cell[1], "width": 2,
             "writer": "dialogue", "note": "dialogue custom command state",
+        }
+        occupied.add(cell)
+    for segment, address in DIALOGUE_BYTE_WORDS:
+        key = f"0010{segment}:{address}"
+        if key in STATE_WORD_MAP:
+            continue
+        cell = next(
+            (
+                (row, col)
+                for row in range(182, 200)
+                for col in range(50)
+                if (row, col) not in occupied
+            ),
+            None,
+        )
+        if cell is None:
+            raise ValueError("no free SDF cells for dialogue byte states")
+        STATE_WORD_MAP[key] = {
+            "row": cell[0], "col": cell[1], "width": 1,
+            "writer": "dialogue", "note": "dialogue custom command byte",
         }
         occupied.add(cell)
 
@@ -1208,6 +1246,66 @@ def _dialogue_custom_actions(command: int) -> list[dict]:
             "then": [_state_word_set("1f66", 1)],
             "else": [],
         }]
+    if command == 0x73:
+        return [{
+            "action": "branch",
+            "condition": _byte_state_eq("d8", "9a28", 0x6C),
+            "then": [],
+            "else": [
+                _byte_state_set("d8", "9a28", 0x6C),
+                _byte_state_set("d8", "9a27", 0x6C),
+            ],
+        }]
+    if command == 0x74:
+        return [{
+            "action": "branch",
+            "condition": _state_word_cmp("1e48", "<", 1),
+            "then": [{
+                "action": "branch",
+                "condition": _state_word_cmp("1f9a", "<", 1),
+                "then": [_state_word_set("1f9a", 1)],
+                "else": [],
+            }],
+            "else": [
+                _state_word_set("1f9c", 0x14),
+                _byte_state_set("d8", "9901", 0x20),
+            ],
+        }]
+    if command == 0x75:
+        return [{
+            "action": "branch",
+            "condition": _state_word_cmp("1fb0", ">", 0),
+            "then": [_state_word_set("1fae", 1)],
+            "else": [],
+        }]
+    if command == 0x77:
+        return [{
+            "action": "branch",
+            "condition": _state_word_cmp("20fc", "<", 1),
+            "then": [{
+                "action": "branch",
+                "condition": _state_word_eq("2100", 0),
+                "then": [_state_word_set("2100", 1)],
+                "else": [{
+                    "action": "branch",
+                    "condition": {
+                        "and": [
+                            _state_word_cmp("1b3c", ">", 0),
+                            _state_word_cmp("1b48", ">", 0),
+                        ]
+                    },
+                    "then": [
+                        _state_word_set("1b3c", 0),
+                        _state_word_set("1b48", 0),
+                        _state_word_set("20fc", 0x14),
+                    ],
+                    "else": [],
+                }],
+            }],
+            "else": [],
+        }]
+    if command == 0x78:
+        return [_byte_state_set("d8", "99c4", 0x16)]
     return []
 
 
