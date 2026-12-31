@@ -51,6 +51,9 @@ ANIMATED_TERRAIN_STRIPS = {
     53: 8,    # Waterfall
 }
 
+ANIM_SLOT_BASE = 125
+ANIM_SLOT_COUNT = ANIM_ROWS * 4
+
 Pixel = tuple[int, int, int]
 Tile = list[list[Pixel]]
 
@@ -132,15 +135,25 @@ def _static_tiles(game_dir: Path) -> list[Tile]:
     ]
 
 
-def _anim_tiles(game_dir: Path) -> list[Tile]:
+def _anim_tiles(game_dir: Path) -> list[list[Tile]]:
     path = game_dir / "ANIM.BMP"
     width, height, palette, rows = read_indexed_bmp(path)
     if (width, height) != (ANIM_COLS * TILE_W, ANIM_ROWS * TILE_H):
         raise ValueError(f"{path}: unexpected animation sheet dimensions {width}x{height}")
     return [
-        _extract_tile(palette, rows, 0, strip * TILE_H)
+        [
+            _extract_tile(palette, rows, frame * TILE_W, strip * TILE_H)
+            for frame in range(ANIM_COLS)
+        ]
         for strip in range(ANIM_ROWS)
     ]
+
+
+def terrain_picture_value(terrain_id: int) -> int:
+    strip = ANIMATED_TERRAIN_STRIPS.get(terrain_id)
+    if strip is not None:
+        return 2000 + ANIM_SLOT_BASE + strip * 4
+    return 1000 + terrain_id
 
 
 def build_terrain_sheets(
@@ -158,13 +171,15 @@ def build_terrain_sheets(
     for terrain_id, picture in enumerate(terrain_pictures):
         strip = ANIMATED_TERRAIN_STRIPS.get(terrain_id)
         if strip is not None:
-            tiles.append(anim[strip])
+            tiles.append(anim[strip][0])
         else:
             if not 0 <= picture < len(static):
                 raise ValueError(
                     f"terrain {terrain_id}: picture {picture} outside 0..{len(static) - 1}"
                 )
             tiles.append(static[picture])
+    for strip in range(ANIM_ROWS):
+        tiles.extend(anim[strip])
     graphics_dir = out_dir / "graphics"
     graphics_dir.mkdir(parents=True, exist_ok=True)
     sheet_count = (len(tiles) + TILES_PER_SHEET - 1) // TILES_PER_SHEET

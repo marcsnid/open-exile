@@ -278,7 +278,7 @@ def build_terrain_xml(
         set_child_text(block, "transform", "0")
         if terrain_pictures is not None:
             if terrain_id < len(terrain_pictures):
-                set_child_text(block, "pic", str(1000 + terrain_id))
+                set_child_text(block, "pic", str(ex1g.terrain_picture_value(terrain_id)))
             else:
                 set_child_text(block, "pic", "1000")
             set_child_text(block, "map", "-1")
