@@ -229,6 +229,8 @@ SHOP_ITEM_TABLES = {
     "armor": (0xFEC8, 17),
     "items": (0x10408, 39),
 }
+MAGIC_SHOP_OFFSET = 0x370CA
+MAGIC_SHOP_COUNT = 2
 
 
 def read_exe_string_pool(exe_data: bytes, offset: int, count: int) -> list[str]:
@@ -303,6 +305,22 @@ def read_shop_item_names(exe_data: bytes) -> dict[str, list[str]]:
     ):
         raise ValueError("Unexpected Exile I shop item table anchors")
     return tables
+
+
+def read_magic_shop_names(exe_data: bytes) -> list[str]:
+    """Read the two special magic-shop wares used by dialogue action A=17."""
+    _require_min_size(
+        exe_data,
+        MAGIC_SHOP_OFFSET + MAGIC_SHOP_COUNT * SHOP_ITEM_RECORD_SIZE,
+        "EXILE.EXE magic shop table",
+    )
+    names = []
+    for index in range(MAGIC_SHOP_COUNT):
+        start = MAGIC_SHOP_OFFSET + index * SHOP_ITEM_RECORD_SIZE
+        names.append(c_string(exe_data[start : start + 30]).strip())
+    if names != ["Resurrection balm", "Graymold salve"]:
+        raise ValueError(f"Unexpected Exile I magic shop names: {names!r}")
+    return names
 
 
 def read_item_name_table(exe_data: bytes) -> list[ItemName]:

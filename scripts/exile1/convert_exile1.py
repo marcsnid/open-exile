@@ -149,6 +149,7 @@ class Exile1Data:
     monster_names: list[str]
     item_names: list
     shop_item_names: dict[str, list[str]]
+    magic_shop_names: list[str]
 
 
 def esc(text: str) -> str:
@@ -220,6 +221,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         monster_names=ex1.read_monster_names(exe_data),
         item_names=ex1.read_item_name_table(exe_data),
         shop_item_names=ex1.read_shop_item_names(exe_data),
+        magic_shop_names=ex1.read_magic_shop_names(exe_data),
     )
 
 
@@ -1490,10 +1492,10 @@ def _make_talk_node(
         }[record.a]
         node["params"] = [cost, 0, boat_count]
     elif special_id is None and record.a in (5, 7, 12, 17) and shops is not None:
-        category = {5: "armor", 7: "weapon", 12: "items", 17: "items"}[record.a]
+        category = {5: "armor", 7: "weapon", 12: "items", 17: "magic"}[record.a]
         first, last = record.b, record.c
         if record.a == 17:
-            first, last = 0, 7
+            first, last = 0, 1
         elif first > last:
             first, last = last, first
         source_names = (shop_item_names or {}).get(category, [])
@@ -2083,6 +2085,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
 
     ENCOUNTER_SDF_SLOT = 0
     data = load_exile1(game_dir)
+    data.shop_item_names["magic"] = data.magic_shop_names
     if len(data.towns) != NUM_TOWNS or len(data.outdoors) != OUT_WIDTH * OUT_HEIGHT:
         raise ValueError("unexpected Exile I record counts")
 
@@ -2119,6 +2122,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         for name in table_names:
             if name and name not in item_names:
                 item_names.append(name)
+    for name in data.magic_shop_names:
+        if name and name not in item_names:
+            item_names.append(name)
     event_item_names = {
         event["name"]
         for town_events in TOWN_EVENTS.values()
