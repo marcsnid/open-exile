@@ -948,6 +948,36 @@ MONSTER_NAME_ALIASES = {
     "elhioc": "townsperson",
     "siobahn": "townsperson",
     "eurydice": "townsperson",
+    "merchant": "townsperson",
+    "nephil chieftain": "nephil chief",
+    "nephar": "nephil",
+    "nephar warrior": "nephil warrior",
+    "nephar archer": "nephil archer",
+    "nephar shaman": "nephil shaman",
+    "nephar chieftain": "nephil chief",
+    "poison fungus": "poison fungi",
+    "lava bat": "bat",
+    "eye beast": "eyebeast",
+    "aranea": "giant spider",
+    "elder aranea": "talking spider",
+    "thug": "brigand",
+    "slith high p": "slith high priest",
+    "golem": "golem of blades",
+    "royal guard": "guard",
+    "royal mage": "mage",
+    "rabid bat": "bat",
+    "hawthorne": "townsperson",
+    "spider lord": "talking spider",
+    "anastasia": "townsperson",
+    "motrax": "dragon",
+    "pyrog": "dragon",
+    "sss thsss": "slith chief",
+    "adze haakai": "haakai",
+    "grah hoth": "haakai",
+    "triad mage": "mage",
+    "king micah": "townsperson",
+    "prince chevyn": "townsperson",
+    "chasm drake": "drake",
 }
 
 
@@ -970,6 +1000,9 @@ def build_monster_map(
     fallback = by_name.get(normalize_name("Townsperson"), [1])[0]
     for name in exile_names:
         key = normalize_name(name)
+        if not key or key == "null":
+            mapping.append(fallback)
+            continue
         candidates = by_name.get(key)
         if not candidates:
             alias = MONSTER_NAME_ALIASES.get(key)
