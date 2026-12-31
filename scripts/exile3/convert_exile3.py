@@ -221,25 +221,166 @@ TIME_NAMES = {
     8: "after-chop",
 }
 
-# Exile talk-node type -> BoE talk-node type.  Only types that are safe to
-# translate without the (not yet converted) Exile shop/quest tables are
-# included.  Shop/sell/buy node types are skipped for now rather than being
-# turned into broken shop dialogs; their regular conversation nodes are still
-# emitted.
+# Exile talk-node type -> BoE talk-node type.  Types whose records carry shop
+# stock are converted separately in _convert_talk_node.
 TALK_NODE_TYPE_NAMES = {
     0: "reg",
     1: "if-sdf",
     2: "set-sdf",
     3: "inn",
     4: "if-time",
+    5: "if-event",
+    6: "if-town",
+    8: "sell-weap",
+    9: "train",
+    10: "buy-info",
+    13: "sell-any",
+    18: "shop",
     19: "id",
     20: "ench",
+    21: "buy-town",
+    22: "buy-town",
+    23: "reg",
+    24: "buy-town",
+    25: "reg",
     26: "end-fight",
     27: "end-alarm",
     28: "end-die",
     29: "call-local",
     30: "call-global",
 }
+
+WEAPON_ITEM_NAMES = (
+    "knife", "sword", "club", "mace", "axe", "spear", "hammer", "rapier",
+    "flail", "bardiche", "halberd", "blade", "razor", "dart", "bow",
+    "crossbow", "bolt", "arrow", "javelin",
+)
+
+
+def _weapon_stock(item_names: list[str], level: int) -> list[int]:
+    ids = []
+    tiers = ("Stone", "Bronze", "Iron", "Steel", "Magic")
+    max_tier = max(0, min(len(tiers) - 1, level - 1))
+    for item_id in range(35, 124):
+        name = item_names[item_id] if item_id < len(item_names) else ""
+        low = name.lower()
+        if not any(word in low for word in WEAPON_ITEM_NAMES):
+            continue
+        tier = 0
+        for index, prefix in enumerate(tiers):
+            if low.startswith(prefix.lower()):
+                tier = index
+                break
+        if tier <= max_tier:
+            ids.append(item_id)
+    return ids
+
+
+def _general_stock(item_names: list[str], level: int) -> list[int]:
+    ids = []
+    for item_id in range(len(item_names)):
+        name = item_names[item_id]
+        if not name:
+            continue
+        low = name.lower()
+        if any(word in low for word in WEAPON_ITEM_NAMES):
+            continue
+        if low in ("gold", "food") and item_id > 3:
+            continue
+        if item_id <= 30 or 124 <= item_id <= 183 or 256 <= item_id <= 279:
+            ids.append(item_id)
+    return ids
+
+
+def _convert_talk_node(
+    node: dict, shops: convert_common.ShopRegistry, item_names: list[str]
+) -> dict | None:
+    node_type = node.get("type")
+    extras = list(node.get("extras", [0, 0, 0, 0]))
+    while len(extras) < 4:
+        extras.append(0)
+    text = node.get("text", "")
+    keywords = [keyword for keyword in (node.get("link1"), node.get("link2")) if keyword]
+    if not keywords:
+        return None
+    text1 = text
+    text2 = ""
+    params: list[int] = []
+    name = (text or "").strip() or "Shop"
+    level = extras[0] if extras and extras[0] > 0 else 1
+
+    if node_type in (7, 11, 12, 17):
+        if node_type == 11:
+            item_ids = [1, 2, 3]
+        elif node_type == 7:
+            item_ids = _weapon_stock(item_names, level)
+        else:
+            item_ids = _general_stock(item_names, level)
+        shop_index = shops.item_shop(name, item_ids)
+        type_name = "shop"
+        params = [0, shop_index]
+        text1 = text
+        text2 = ""
+    elif node_type in (14, 15):
+        school = "mage" if node_type == 14 else "priest"
+        spell_ids = list(range(0, min(62, max(1, level * 10))))
+        shop_index = shops.spell_shop(name, school, spell_ids)
+        type_name = "shop"
+        params = [0, shop_index]
+    elif node_type == 16:
+        recipe_ids = list(range(0, min(21, max(1, level * 3 + 2))))
+        shop_index = shops.recipe_shop(name, recipe_ids)
+        type_name = "shop"
+        params = [0, shop_index]
+    elif node_type == 18:
+        shop_index = shops.heal_shop(name)
+        type_name = "shop"
+        params = [0, shop_index]
+    elif node_type == 2:
+        type_name = "set-sdf"
+        params = [extras[0], extras[1], 1]
+    elif node_type == 10:
+        type_name = "buy-info"
+        params = [extras[0]]
+        text1 = text
+        text2 = ""
+    elif node_type == 19:
+        type_name = "id"
+        params = [extras[0]]
+    elif node_type == 20:
+        type_name = "ench"
+        params = [extras[0], extras[1], extras[2]]
+    elif node_type in (21, 22, 24):
+        type_name = "buy-town"
+        params = [extras[0], extras[1]]
+    elif node_type in (1, 3, 4, 5, 6, 26, 27, 28, 29, 30):
+        type_name = TALK_NODE_TYPE_NAMES[node_type]
+        params = [value for value in extras if value != 0] or []
+        if node_type == 1:
+            params = extras[:3]
+        elif node_type == 3:
+            params = extras[:4]
+        elif node_type == 4:
+            params = [extras[0]]
+        elif node_type == 5:
+            params = extras[:2]
+        elif node_type == 6:
+            params = [extras[0]]
+    elif node_type in (0, 23, 25):
+        type_name = "reg"
+        params = []
+    else:
+        type_name = TALK_NODE_TYPE_NAMES.get(node_type)
+        if type_name is None:
+            return None
+        params = [value for value in extras if value != 0]
+    return {
+        "keywords": keywords,
+        "type": type_name,
+        "params": params,
+        "text1": text1,
+        "text2": text2,
+    }
 
 
 def esc(text: str) -> str:
@@ -1001,6 +1142,7 @@ def write_scenario_xml(
     start_loc: tuple[int, int],
     start_sector: tuple[int, int],
     start_sector_loc: tuple[int, int],
+    shops: convert_common.ShopRegistry | None = None,
 ) -> None:
     text = xml_header("scenario", "3.0.0")
     text += "  <title>Exile III: Ruined World (converted)</title>\n"
@@ -1038,6 +1180,8 @@ def write_scenario_xml(
     text += f'    <town-start x="{start_loc[0]}" y="{start_loc[1]}" />\n'
     text += f'    <outdoor-start x="{start_sector[0]}" y="{start_sector[1]}" />\n'
     text += f'    <sector-start x="{start_sector_loc[0]}" y="{start_sector_loc[1]}" />\n'
+    if shops is not None:
+        text += shops.xml()
     text += "  </game>\n"
     text += "  <editor>\n"
     text += "    <default-ground>2</default-ground>\n"
@@ -1299,7 +1443,9 @@ def talk_resource_index(talk_id: int, data: ex3.Exile3Data) -> int | None:
 
 
 def build_talk_personalities(
-    towns: list[ex3.TownRecord], data: ex3.Exile3Data
+    towns: list[ex3.TownRecord],
+    data: ex3.Exile3Data,
+    shops: convert_common.ShopRegistry,
 ) -> tuple[dict[int, dict[int, dict]], dict[int, int]]:
     """Build a global personality pool grouped by BoE storage town."""
     talk_ids: dict[int, None] = {}
@@ -1336,13 +1482,18 @@ def build_talk_personalities(
         name = strings[1] if len(strings) > 1 else strings[0]
         job = strings[2] if len(strings) > 2 else name
         unknown = strings[3] if len(strings) > 3 else "I don't know about that."
+        nodes = []
+        for raw_node in data.talk_nodes.get(talk_id, []):
+            converted = _convert_talk_node(raw_node, shops, data.item_names)
+            if converted is not None:
+                nodes.append(converted)
         person = {
             "title": title,
             "look": look,
             "name": name,
             "job": job,
             "unknown": unknown,
-            "nodes": list(data.talk_nodes.get(talk_id, [])),
+            "nodes": nodes,
         }
         personalities_by_town.setdefault(pid // 10, {})[pid] = person
     return personalities_by_town, talk_id_to_pid
@@ -1362,22 +1513,21 @@ def write_talk_xml(
         text += "  </personality>\n"
         local_slot = pid % 10
         for node in person.get("nodes", []):
-            type_name = TALK_NODE_TYPE_NAMES.get(node.get("type"))
+            type_name = node.get("type")
             if type_name is None:
                 continue
-            keyword1 = node.get("link1", "")
-            keyword2 = node.get("link2", "")
-            if not keyword1 and not keyword2:
+            keywords = node.get("keywords", [])
+            if not keywords:
                 continue
             text += f'  <node for="{local_slot}">\n'
-            if keyword1:
-                text += f"    <keyword>{esc(keyword1)}</keyword>\n"
-            if keyword2:
-                text += f"    <keyword>{esc(keyword2)}</keyword>\n"
+            for keyword in keywords:
+                text += f"    <keyword>{esc(keyword)}</keyword>\n"
             text += f"    <type>{type_name}</type>\n"
-            for value in node.get("extras", []):
+            for value in node.get("params", []):
                 text += f"    <param>{value}</param>\n"
-            text += f"    <text>{esc(node.get('text', ''))}</text>\n"
+            text += f"    <text>{esc(node.get('text1', ''))}</text>\n"
+            if node.get("text2"):
+                text += f"    <text>{esc(node['text2'])}</text>\n"
             text += "  </node>\n"
     text += "</dialogue>\n"
     (out_dir / f"talk{town_index}.xml").write_text(text, encoding="utf-8")
@@ -2792,7 +2942,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 start_loc = (sx, sy)
                 break
 
-    write_scenario_xml(out_dir, len(real_towns), start_town, start_loc, start_sector, start_sector_loc)
+    shops = convert_common.ShopRegistry()
+    write_scenario_xml(
+        out_dir, len(real_towns), start_town, start_loc, start_sector,
+        start_sector_loc, shops
+    )
 
     # Town level pairing: "Slime Pit (L2)" pairs with "Slime Pit"; the
     # duplicate "Tower of Magi" names pair with each other.  Walkway/Portal
@@ -2820,8 +2974,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
             )
 
     talk_personalities_by_town, talk_id_to_pid = build_talk_personalities(
-        real_towns, data
+        real_towns, data, shops
     )
+    convert_common.write_scenario_shops(out_dir / "scenario.xml", shops)
 
     for town in real_towns:
         exe_town = town_meta[town.index] if town.index < len(town_meta) else None
