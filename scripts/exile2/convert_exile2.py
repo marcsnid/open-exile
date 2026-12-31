@@ -331,7 +331,10 @@ def write_header(out_dir: Path, num_towns: int) -> None:
     (out_dir / "header.exs").write_bytes(data)
 
 
-def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
+def write_scenario_xml(
+    out_dir: Path, data: ex2.Exile2Data,
+    shops: convert_common.ShopRegistry | None = None,
+) -> None:
     text = xml_header("scenario", "3.0.0")
     text += "  <title>Exile II: Crystal Souls (converted)</title>\n"
     text += "  <icon>0</icon>\n"
@@ -372,6 +375,8 @@ def write_scenario_xml(out_dir: Path, data: ex2.Exile2Data) -> None:
     text += (
         f'    <sector-start x="{START_SECTOR_LOC[0]}" y="{START_SECTOR_LOC[1]}" />\n'
     )
+    if shops is not None:
+        text += shops.xml()
     text += "  </game>\n"
     text += "  <editor>\n"
     text += "    <default-ground>2</default-ground>\n"
@@ -990,7 +995,28 @@ TALK_NODE_TYPE_NAMES = {
     9: "train",
     10: "buy-info",
     13: "sell-any",
+    5: "shop",
+    7: "shop",
+    11: "shop",
+    12: "shop",
+    14: "shop",
+    15: "shop",
+    16: "shop",
+    17: "shop",
+    18: "shop",
+    19: "shop",
+    20: "shop",
+    22: "buy-ship",
+    23: "reg",
+    105: "reg",
+    130: "reg",
+    134: "reg",
     21: "id",
+    25: "ench",
+    26: "ench",
+    27: "ench",
+    28: "ench",
+    29: "ench",
 }
 
 
@@ -1009,8 +1035,27 @@ def _make_talk_personality(
     }
 
 
+def _item_ids_in_range(
+    item_table_names: list[str], item_id_by_name: dict[str, int],
+    first: int, last: int,
+) -> list[int]:
+    if first > last:
+        first, last = last, first
+    ids: list[int] = []
+    for index in range(max(0, first), min(len(item_table_names), last + 1)):
+        name = item_table_names[index]
+        if name and name in item_id_by_name:
+            ids.append(item_id_by_name[name])
+    return ids
+
+
 def _make_talk_nodes(
-    records: list[ex2.TownDialogueRecord], skipped: dict[str, int], town_index: int
+    records: list[ex2.TownDialogueRecord],
+    skipped: dict[str, int],
+    town_index: int,
+    shops: convert_common.ShopRegistry,
+    item_id_by_name: dict[str, int],
+    item_table_names: list[str],
 ) -> list[dict]:
     nodes = []
     for record in records:
@@ -1053,12 +1098,106 @@ def _make_talk_nodes(
         elif record.type == 10:
             node["params"] = [int(record.text3)]
             node["text1"], node["text2"] = node["text2"], node["text1"]
+        elif record.type in (5, 7, 12, 17, 18):
+            prompt = {
+                5: "shop",
+                7: "shop",
+                12: "shop",
+                17: "shop",
+                18: "shop",
+            }[record.type]
+            first = int(record.text2) if record.text2.strip().isdigit() else 0
+            last = int(record.text3) if record.text3.strip().isdigit() else first
+            item_ids = _item_ids_in_range(
+                item_table_names, item_id_by_name, first, last
+            )
+            shop_index = shops.item_shop(
+                ex2.decode_game_text(record.text1).strip() or "Shop",
+                item_ids,
+                prompt,
+            )
+            node["type"] = "shop"
+            node["params"] = [0, shop_index]
+            node["text1"] = ex2.decode_game_text(record.text1)
+            node["text2"] = ""
+        elif record.type in (14, 15):
+            first = int(record.text2) if record.text2.strip().isdigit() else 0
+            last = int(record.text3) if record.text3.strip().isdigit() else first
+            if first > last:
+                first, last = last, first
+            spell_ids = list(range(max(0, first), min(62, last + 1)))
+            school = "mage" if record.type == 14 else "priest"
+            shop_index = shops.spell_shop(
+                ex2.decode_game_text(record.text1).strip() or "Spells",
+                school,
+                spell_ids,
+            )
+            node["type"] = "shop"
+            node["params"] = [0, shop_index]
+            node["text1"] = ex2.decode_game_text(record.text1)
+            node["text2"] = ""
+        elif record.type == 16:
+            first = int(record.text2) if record.text2.strip().isdigit() else 0
+            last = int(record.text3) if record.text3.strip().isdigit() else first
+            if first > last:
+                first, last = last, first
+            recipe_ids = list(range(max(0, first), min(21, last + 1)))
+            shop_index = shops.recipe_shop(
+                ex2.decode_game_text(record.text1).strip() or "Alchemy",
+                recipe_ids,
+            )
+            node["type"] = "shop"
+            node["params"] = [0, shop_index]
+            node["text1"] = ex2.decode_game_text(record.text1)
+            node["text2"] = ""
+        elif record.type in (11, 19):
+            if record.text2.strip().isdigit() and record.text3.strip().isdigit():
+                item_ids = _item_ids_in_range(
+                    item_table_names, item_id_by_name,
+                    int(record.text2), int(record.text3),
+                )
+            else:
+                item_name = record.text3.strip().rstrip(".")
+                item_id = item_id_by_name.get(item_name)
+                if item_id is None:
+                    for known, known_id in item_id_by_name.items():
+                        if known.strip().rstrip(".").lower() == item_name.lower():
+                            item_id = known_id
+                            break
+                item_ids = [item_id] if item_id is not None else []
+            shop_index = shops.item_shop(
+                ex2.decode_game_text(record.text1).strip() or "Shop",
+                item_ids,
+            )
+            node["type"] = "shop"
+            node["params"] = [0, shop_index]
+            node["text1"] = ex2.decode_game_text(record.text1)
+            node["text2"] = ""
+        elif record.type == 22:
+            node["type"] = "buy-ship"
+            node["params"] = [400, 0, 3]
+        elif record.type == 23:
+            node["type"] = "reg"
+        elif record.type == 20:
+            shop_index = shops.heal_shop(
+                ex2.decode_game_text(record.text1).strip() or "Healing"
+            )
+            node["type"] = "shop"
+            node["params"] = [0, shop_index]
+        elif record.type in (25, 26, 27, 28, 29):
+            node["type"] = "ench"
+            node["params"] = [0, 0, 0]
+            node["text1"] = ex2.decode_game_text(record.text1)
+            node["text2"] = ex2.decode_game_text(record.text2)
         nodes.append(node)
     return nodes
 
 
 def build_talk_personalities(
     dialogues: list[ex2.TownDialogue],
+    shops: convert_common.ShopRegistry,
+    item_id_by_name: dict[str, int],
+    item_table_names: list[str],
 ) -> tuple[
     dict[int, dict[int, dict]],
     dict[int, dict[int, int]],
@@ -1105,7 +1244,9 @@ def build_talk_personalities(
         )
     }
     nodes_by_pair = {
-        pair: _make_talk_nodes(records, skipped, pair[0])
+        pair: _make_talk_nodes(
+            records, skipped, pair[0], shops, item_id_by_name, item_table_names
+        )
         for pair, records in records_by_pair.items()
     }
 
@@ -1258,12 +1399,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     ENCOUNTER_SDF_SLOT = 0
     data = ex2.load_exile2(game_dir)
     string_resources = ex2.read_ne_string_resources(data.exe_bytes)
-    (
-        talk_personalities_by_town,
-        creature_pids_by_town,
-        wildcard_nodes_by_town,
-        talk_skipped,
-    ) = build_talk_personalities(ex2.read_town_dialogue(data.exe_bytes))
+    dialogue_data = ex2.read_town_dialogue(data.exe_bytes)
+    item_table_names = ex2.read_exe_item_names(data.exe_bytes)
+    shops = convert_common.ShopRegistry()
     talk_files = 0
     talk_personalities = 0
     talk_nodes = 0
@@ -1297,6 +1435,13 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             for item in town.items
             if item.full_name
         }
+        | {name for name in item_table_names if name}
+        | {
+            record.text3.strip().rstrip(".")
+            for dialogue in dialogue_data
+            for record in dialogue.records
+            if record.type == 11 and record.text3.strip()
+        }
         | {
             event["name"]
             for town_events in TOWN_EVENTS.values()
@@ -1309,6 +1454,14 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         template_dir / "items.xml", out_dir / "items.xml", item_names
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
+    (
+        talk_personalities_by_town,
+        creature_pids_by_town,
+        wildcard_nodes_by_town,
+        talk_skipped,
+    ) = build_talk_personalities(
+        dialogue_data, shops, item_id_by_name, item_table_names
+    )
 
     blockage_map = build_terrain_xml(
         template_dir, out_dir / "terrain.xml", data.terrain_names
@@ -1363,7 +1516,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     )
 
     write_header(out_dir, NUM_TOWNS)
-    write_scenario_xml(out_dir, data)
+    write_scenario_xml(out_dir, data, shops)
     write_nop_xml(out_dir / "scenario.xml")
 
     for town in data.towns:
