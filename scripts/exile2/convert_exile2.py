@@ -970,15 +970,16 @@ def _make_talk_nodes(
         if record.type not in TALK_NODE_TYPE_NAMES:
             skipped["unknown_type"] += 1
             continue
-        keyword = record.link2
-        if not keyword:
+        keywords = (
+            record.link2.split("@", 1)
+            if "@" in record.link2
+            else [record.link2]
+        )
+        if not all(keywords):
             skipped["empty_keyword"] += 1
             continue
-        if "@" in keyword or len(keyword) > 4:
-            skipped["keyword"] += 1
-            continue
         node = {
-            "keyword": keyword,
+            "keywords": keywords,
             "type": TALK_NODE_TYPE_NAMES[record.type],
             "params": [],
             "text1": ex2.decode_game_text(record.text1),
@@ -1046,7 +1047,6 @@ def build_talk_personalities(
         for key in (
             "stnd",
             "unknown_type",
-            "keyword",
             "empty_keyword",
         )
     }
@@ -1105,9 +1105,10 @@ def write_talk_xml(
 
     def emit_node(for_value: int, node: dict) -> None:
         nonlocal text, node_count
-        keyword = node["keyword"][:4].ljust(4, "x")
         text += f'  <node for="{for_value}">\n'
-        text += f"    <keyword>{esc(keyword)}</keyword>\n"
+        for keyword in node["keywords"]:
+            keyword = keyword[:4].ljust(4, "x")
+            text += f"    <keyword>{esc(keyword)}</keyword>\n"
         text += f"    <type>{node.get('type', 'reg')}</type>\n"
         for value in node.get("params", []):
             text += f"    <param>{value}</param>\n"
@@ -1386,7 +1387,6 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         f"{talk_personalities} personalities, {talk_nodes} talk nodes. "
         f"Skipped records: stnd={talk_skipped['stnd']}, "
         f"unknown types={talk_skipped['unknown_type']}, "
-        f"keywords with @ or longer than 4={talk_skipped['keyword']}, "
         f"empty keywords={talk_skipped['empty_keyword']}."
     )
 
