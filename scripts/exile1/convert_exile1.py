@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Convert extracted Exile I data into a BoE v3 scenario skeleton.
+"""Convert extracted Exile I data into a BoE v3 scenario.
 
-This first converter preserves the town and outdoor maps, creature and sign
-placements, and the simple dialog messages which can be paired with a map
-special.  Terrain art, dialogue, items, and most special behavior remain
-work in progress.  The original Exile I terrain picture table is not decoded
-yet, so the BoE bladbase graphics are retained.
+The converter writes the original town and outdoor maps, creatures, signs,
+terrain graphics, dialogue, shops, special-event scripts, and item rewards.
 """
 
 from __future__ import annotations
@@ -147,6 +144,7 @@ class Exile1Data:
     terrain_pictures: list[int]
     monster_names: list[str]
     item_names: list
+    shop_item_names: dict[str, list[str]]
 
 
 def esc(text: str) -> str:
@@ -217,6 +215,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         terrain_pictures=ex1.read_terrain_pictures(exe_data),
         monster_names=ex1.read_monster_names(exe_data),
         item_names=ex1.read_item_name_table(exe_data),
+        shop_item_names=ex1.read_shop_item_names(exe_data),
     )
 
 
@@ -401,8 +400,8 @@ def write_scenario_xml(
     text += "    <teaser>Maps, towns and outdoor sectors are from the original game.</teaser>\n"
     text += (
         "    <intro-msg><![CDATA[Welcome to the converted Exile I world. "
-        "This is a work in progress: terrain art, dialogue, items, and most "
-        "special behavior are not converted yet.]]></intro-msg>\n"
+        "Maps, terrain, dialogue, shops, and converted special events are "
+        "from the original game.]]></intro-msg>\n"
     )
     text += "  </text>\n"
     text += "  <ratings>\n"
@@ -1212,6 +1211,20 @@ def _dialogue_custom_actions(command: int) -> list[dict]:
     return []
 
 
+def _dialogue_food_actions(cost: int, amount: int) -> list[dict]:
+    if cost <= 0 or amount <= 0:
+        return []
+    return [{
+        "action": "branch",
+        "condition": {"gold": {"op": ">=", "value": cost}},
+        "then": [
+            {"action": "gold", "value": -cost},
+            {"action": "food", "value": amount},
+        ],
+        "else": [],
+    }]
+
+
 def _dialogue_reward_actions(command: int) -> list[dict]:
     if command == 0x64:
         return [{
@@ -1297,7 +1310,7 @@ def build_dialogue_reward_events(
         next_id = max(used_special_ids(town, town.dim) | {0}) + 1
         for record in dialogues[town.index].records:
             command = record.a
-            if command not in DIALOGUE_CUSTOM_COMMANDS:
+            if command not in DIALOGUE_CUSTOM_COMMANDS and command != 11:
                 continue
             if town.index == 52 and command in (0x71, 0x72):
                 special_ids[(town.index, id(record))] = 14
@@ -1305,11 +1318,13 @@ def build_dialogue_reward_events(
             sid = next_id
             next_id += 1
             special_ids[(town.index, id(record))] = sid
-            events_by_town.setdefault(town.index, {})[str(sid)] = (
-                _dialogue_reward_actions(command)
-                if command in {0x64, 0x65, 0x66, 0x69, 0x6c}
-                else _dialogue_custom_actions(command)
-            )
+            if command == 11:
+                actions = _dialogue_food_actions(record.b, record.c)
+            elif command in {0x64, 0x65, 0x66, 0x69, 0x6c}:
+                actions = _dialogue_reward_actions(command)
+            else:
+                actions = _dialogue_custom_actions(command)
+            events_by_town.setdefault(town.index, {})[str(sid)] = actions
     return events_by_town, special_ids
 
 
@@ -1318,6 +1333,8 @@ def _make_talk_node(
     special_id: int | None = None,
     shops: convert_common.ShopRegistry | None = None,
     item_names: list[str] | None = None,
+    item_id_by_name: dict[str, int] | None = None,
+    shop_item_names: dict[str, list[str]] | None = None,
 ) -> dict:
     node = {
         "keyword": record.keyword[:4].ljust(4, "x"),
@@ -1348,21 +1365,26 @@ def _make_talk_node(
             24: (300, 1),
         }[record.a]
         node["params"] = [cost, 0, boat_count]
-    elif record.a in (5, 7, 12, 11, 17) and shops is not None:
+    elif special_id is None and record.a in (5, 7, 12, 17) and shops is not None:
+        category = {5: "armor", 7: "weapon", 12: "items", 17: "items"}[record.a]
         first, last = record.b, record.c
-        if first > last:
+        if record.a == 17:
+            first, last = 0, 7
+        elif first > last:
             first, last = last, first
-        item_ids = [
-            index for index in range(max(0, first), min(40, last + 1))
-            if item_names is not None and index < len(item_names)
-        ]
+        source_names = (shop_item_names or {}).get(category, [])
+        item_ids = []
+        for index in range(max(0, first), min(len(source_names), last + 1)):
+            item_id = (item_id_by_name or {}).get(source_names[index])
+            if item_id is not None:
+                item_ids.append(item_id)
         name = decode_special_text(record.text1).strip() or "Shop"
         shop_index = shops.item_shop(name, item_ids)
         node["type"] = "shop"
         node["params"] = [0, shop_index]
         node["text1"] = decode_special_text(record.text1)
         node["text2"] = ""
-    elif record.a in (14, 15) and shops is not None:
+    elif special_id is None and record.a in (14, 15) and shops is not None:
         first, last = record.b, record.c
         if first > last:
             first, last = last, first
@@ -1376,7 +1398,7 @@ def _make_talk_node(
         node["params"] = [0, shop_index]
         node["text1"] = decode_special_text(record.text1)
         node["text2"] = ""
-    elif record.a == 16 and shops is not None:
+    elif special_id is None and record.a == 16 and shops is not None:
         first, last = record.b, record.c
         if first > last:
             first, last = last, first
@@ -1389,7 +1411,7 @@ def _make_talk_node(
         node["params"] = [0, shop_index]
         node["text1"] = decode_special_text(record.text1)
         node["text2"] = ""
-    elif record.a == 20 and shops is not None:
+    elif special_id is None and record.a == 20 and shops is not None:
         shop_index = shops.heal_shop(
             decode_special_text(record.text1).strip() or "Healing"
         )
@@ -1405,6 +1427,8 @@ def _make_talk_personality(
     dialogue_special_ids: dict[tuple[int, int], int] | None = None,
     shops: convert_common.ShopRegistry | None = None,
     item_names: list[str] | None = None,
+    item_id_by_name: dict[str, int] | None = None,
+    shop_item_names: dict[str, list[str]] | None = None,
 ) -> dict:
     dialogue_special_ids = dialogue_special_ids or {}
     standard = next(
@@ -1422,6 +1446,8 @@ def _make_talk_personality(
                 dialogue_special_ids.get((dialogue.index, id(record))),
                 shops,
                 item_names,
+                item_id_by_name,
+                shop_item_names,
             )
             for record in records
             if record.keyword and record.keyword != "stnd"
@@ -1434,6 +1460,7 @@ def build_talk_personalities(
     dialogue_special_ids: dict[tuple[int, int], int] | None = None,
     shops: convert_common.ShopRegistry | None = None,
     item_names: list[str] | None = None,
+    item_id_by_name: dict[str, int] | None = None,
 ) -> tuple[
     dict[int, dict[int, dict]],
     dict[int, dict[int, int]],
@@ -1486,6 +1513,8 @@ def build_talk_personalities(
             dialogue_special_ids,
             shops,
             item_names,
+            item_id_by_name,
+            data.shop_item_names,
         )
         personalities_by_town.setdefault(pid // 10, {})[pid] = person
 
@@ -1496,7 +1525,8 @@ def build_talk_personalities(
         records = wildcard_records.get(town, [])
         pid = fallback_pid[town]
         person = _make_talk_personality(
-            dialogue, records, name, dialogue_special_ids, shops, item_names
+            dialogue, records, name, dialogue_special_ids, shops, item_names,
+            item_id_by_name, data.shop_item_names
         )
         # Wildcard nodes are written separately with for=-2.  The fallback
         # personality itself has no specific node list.
@@ -1514,6 +1544,8 @@ def build_talk_personalities(
                 dialogue_special_ids.get((dialogue.index, id(record))),
                 shops,
                 item_names,
+                item_id_by_name,
+                data.shop_item_names,
             )
             for record in records
             if record.keyword and record.keyword != "stnd"
@@ -1959,6 +1991,10 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
     shutil.copyfile(template_dir / "monsters.xml", out_dir / "monsters.xml")
 
     item_names = item_definition_names(data.item_names)
+    for table_names in data.shop_item_names.values():
+        for name in table_names:
+            if name and name not in item_names:
+                item_names.append(name)
     event_item_names = {
         event["name"]
         for town_events in TOWN_EVENTS.values()
@@ -2053,7 +2089,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         wildcard_nodes_by_town,
         stats["talk_deferred_actions"],
     ) = build_talk_personalities(
-        data, dialogue_special_ids, shops, item_names
+        data, dialogue_special_ids, shops, item_names, item_id_by_name
     )
     convert_common.write_scenario_shops(out_dir / "scenario.xml", shops)
 

@@ -61,8 +61,9 @@ monster names; the last monster, id 118, is Chasm drake, matching town 70.
 A 40-record item table at 0x32a00 is readable with 0x4f-byte records and
 30-byte short/full names at offsets 0x0a and 0x28.  NE segment 27 is exactly
 0xc58 bytes, so this table ends at 0x33658.  It is only a partial item table;
-later item-like data in other segments and the terrain picture table remain
-unknown.
+later item-like data in other segments remains unknown.  The 125-entry terrain
+picture lookup table is at file offset 0x12010 and maps terrain ids to
+TERRAIN.BMP tile indices.
 
 Only the Python standard library is used.
 """
@@ -221,6 +222,14 @@ ITEM_SHORT_NAME_OFFSET = 0x0A
 ITEM_FULL_NAME_OFFSET = 0x28
 ITEM_NAME_WIDTH = 30
 
+# Shop stock tables in EXILE.EXE, each a run of 0x4f-byte item records.
+SHOP_ITEM_RECORD_SIZE = 0x4F
+SHOP_ITEM_TABLES = {
+    "weapon": (0xF498, 33),
+    "armor": (0xFEC8, 17),
+    "items": (0x10408, 39),
+}
+
 
 def read_exe_string_pool(exe_data: bytes, offset: int, count: int) -> list[str]:
     """Read exactly count NUL-terminated Latin-1 strings, including empty ones."""
@@ -271,6 +280,30 @@ def read_monster_names(exe_data: bytes) -> list[str]:
 class ItemName:
     short_name: str
     full_name: str
+
+
+def read_shop_item_names(exe_data: bytes) -> dict[str, list[str]]:
+    """Read the weapon, armor, and general-store stock item names."""
+    tables: dict[str, list[str]] = {}
+    for key, (offset, count) in SHOP_ITEM_TABLES.items():
+        _require_min_size(
+            exe_data,
+            offset + count * SHOP_ITEM_RECORD_SIZE,
+            f"EXILE.EXE {key} shop table",
+        )
+        names = []
+        for index in range(count):
+            start = offset + index * SHOP_ITEM_RECORD_SIZE
+            raw = exe_data[start + 30 : start + 60]
+            names.append(c_string(raw).strip())
+        tables[key] = names
+    if (
+        tables["weapon"][0] != "Stone dagger"
+        or tables["armor"][0] != "Leather baldric"
+        or tables["items"][0] != "Torches"
+    ):
+        raise ValueError("Unexpected Exile I shop item table anchors")
+    return tables
 
 
 def read_item_name_table(exe_data: bytes) -> list[ItemName]:
