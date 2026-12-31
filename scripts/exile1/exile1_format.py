@@ -15,13 +15,14 @@ while the six-byte stride and raw values are verified.  Creature values
 are raw on-disk values; the loader's CR rewrite at creature offsets 0, 2,
 and 3 is not applied.
 
-The loader also normalizes four words at 0x9a0 and a 4 by 4 byte block at
-0x990.  These are exposed as four start locations and four raw byte
-rectangles.  Their location/rectangle semantics and rectangle corner
-order are inferred.  The loader normalizes 16 words at 0x9a8, 16 bytes at
-0x9c8, and 8 words at 0x9d8, supporting special locations[16], special
-ids[16], and sign locations[8].  The byte at 0x9e8 is exposed as an
-inferred lighting value.  Area descriptions, exit specs, the in-town
+The loader also normalizes a 4 by 4 byte block at 0x990 and four words at
+0x9a0.  The original spawn routine at 1070:0259 uses these as the four
+4-monster wandering groups and the four wandering spawn locations.  The
+same 0x9a0 locations are exposed as start_locs for the existing map
+start-marker conversion.  The loader normalizes 16 words at 0x9a8, 16
+bytes at 0x9c8, and 8 words at 0x9d8, supporting special locations[16],
+special ids[16], and sign locations[8].  The byte at 0x9e8 is exposed as
+an inferred lighting value.  Area descriptions, exit specs, the in-town
 rectangle, wall/door specials, and the remaining footer bytes are not
 decoded; the complete raw record is retained.
 
@@ -34,10 +35,11 @@ locations[3], sign locations[7], and four locations at 0x954.  The last
 block is exposed as inferred start locations, not as verified exits.
 The first three bytes at 0x92e are exposed as entrance destination town
 numbers; every destination paired with a non-empty entrance location is
-in 0..79.  The fourth auxiliary byte and the 16 bytes at 0x944 remain raw.
-No distinct outdoor exit locations, area descriptions, or sector name are
-verified.  The flat index formula is verified; world-grid axis names are
-not.
+in 0..79.  The fourth auxiliary byte remains raw.  The 4 by 4 byte block
+at 0x944 and four words at 0x954 are the four wandering monster groups
+and four wandering spawn locations used by 1070:0259.  No distinct
+outdoor exit locations, area descriptions, or sector name are verified.
+The flat index formula is verified; world-grid axis names are not.
 
 Code13 rewrites 0x0d to 0x0a in the location and metadata blocks listed
 above.  Parsed location and metadata fields apply that same rewrite.
@@ -509,9 +511,11 @@ TOWN_CREATURE_OFFSET = 0x000
 TOWN_CREATURE_COUNT = 24
 TOWN_CREATURE_RECORD_SIZE = 6
 TOWN_TERRAIN_OFFSET = 0x090
-TOWN_AREA_RECTS_OFFSET = 0x990
-TOWN_AREA_RECT_COUNT = 4
-TOWN_AREA_RECT_SIZE = 4
+TOWN_WANDERING_LISTS_OFFSET = 0x990
+TOWN_WANDERING_LIST_COUNT = 4
+TOWN_WANDERING_LIST_SIZE = 4
+TOWN_WANDERING_LOCS_OFFSET = 0x9A0
+TOWN_WANDERING_LOC_COUNT = 4
 TOWN_START_LOCS_OFFSET = 0x9A0
 TOWN_START_LOC_COUNT = 4
 TOWN_SPECIAL_LOCS_OFFSET = 0x9A8
@@ -549,6 +553,8 @@ class TownRecord:
     area_rects: list[tuple[int, int, int, int]] | None = None
     area_desc: list[str] | None = None
     start_locs: list[tuple[int, int]] | None = None
+    wandering_lists: list[list[int]] = field(default_factory=list)
+    wandering_locs: list[tuple[int, int]] = field(default_factory=list)
     creatures: list[TownCreature] = field(default_factory=list)
     lighting_type: int | None = None
     footer: bytes = field(default=b"", repr=False)
@@ -581,10 +587,19 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         )
         for creature in creatures
     ]
-    area_rects = _byte_rects(raw, TOWN_AREA_RECTS_OFFSET, TOWN_AREA_RECT_COUNT)
+    wander_lists_raw = normalize_cr(
+        raw[TOWN_WANDERING_LISTS_OFFSET :
+            TOWN_WANDERING_LISTS_OFFSET + TOWN_WANDERING_LIST_COUNT * TOWN_WANDERING_LIST_SIZE]
+    )
+    wandering_lists = [
+        list(wander_lists_raw[i * TOWN_WANDERING_LIST_SIZE :
+                               (i + 1) * TOWN_WANDERING_LIST_SIZE])
+        for i in range(TOWN_WANDERING_LIST_COUNT)
+    ]
     start_raw = normalize_cr(
         raw[TOWN_START_LOCS_OFFSET : TOWN_START_LOCS_OFFSET + TOWN_START_LOC_COUNT * 2]
     )
+    wandering_locs = _locations(start_raw, 0, TOWN_WANDERING_LOC_COUNT)
     special_raw = normalize_cr(raw[TOWN_SPECIAL_LOCS_OFFSET : TOWN_SPECIAL_LOCS_OFFSET + TOWN_SPECIAL_COUNT * 2])
     ids_raw = normalize_cr(raw[TOWN_SPECIAL_IDS_OFFSET : TOWN_SPECIAL_IDS_OFFSET + TOWN_SPECIAL_COUNT])
     signs_raw = normalize_cr(raw[TOWN_SIGN_LOCS_OFFSET : TOWN_SIGN_LOCS_OFFSET + TOWN_SIGN_COUNT * 2])
@@ -597,8 +612,9 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
         special_locs=_locations(special_raw, 0, TOWN_SPECIAL_COUNT),
         special_ids=list(ids_raw),
         sign_locs=_locations(signs_raw, 0, TOWN_SIGN_COUNT),
-        area_rects=area_rects,
-        start_locs=_locations(start_raw, 0, TOWN_START_LOC_COUNT),
+        start_locs=wandering_locs,
+        wandering_lists=wandering_lists,
+        wandering_locs=wandering_locs,
         lighting_type=raw[TOWN_LIGHTING_OFFSET],
         raw=raw,
         footer=raw[TOWN_LIGHTING_OFFSET:],
@@ -625,6 +641,11 @@ OUTDOOR_SPECIAL_IDS_OFFSET = 0x91A
 OUTDOOR_ENTRANCE_LOCS_OFFSET = 0x928
 OUTDOOR_ENTRANCE_AUX_OFFSET = 0x92E
 OUTDOOR_SIGN_LOCS_OFFSET = 0x932
+OUTDOOR_WANDERING_LISTS_OFFSET = 0x944
+OUTDOOR_WANDERING_LIST_COUNT = 4
+OUTDOOR_WANDERING_LIST_SIZE = 4
+OUTDOOR_WANDERING_LOCS_OFFSET = 0x954
+OUTDOOR_WANDERING_LOC_COUNT = 4
 OUTDOOR_OBJECT_OFFSET = 0x944
 OUTDOOR_START_LOCS_OFFSET = 0x954
 OUTDOOR_SPECIAL_COUNT = 13
@@ -665,6 +686,8 @@ class OutdoorRecord:
     area_rects: list[tuple[int, int, int, int]] | None = None
     area_desc: list[str] | None = None
     start_locs: list[tuple[int, int]] | None = None
+    wandering_lists: list[list[int]] = field(default_factory=list)
+    wandering_locs: list[tuple[int, int]] = field(default_factory=list)
     exit_locs: list[tuple[int, int]] | None = None
     name: str | None = None
 
@@ -693,7 +716,13 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
     entrance_aux = normalize_cr(raw[OUTDOOR_ENTRANCE_AUX_OFFSET : OUTDOOR_ENTRANCE_AUX_OFFSET + 3])
     entrance_aux += raw[OUTDOOR_ENTRANCE_AUX_OFFSET + 3 : OUTDOOR_ENTRANCE_AUX_OFFSET + 4]
     object_data = normalize_cr(raw[OUTDOOR_OBJECT_OFFSET : OUTDOOR_OBJECT_OFFSET + 16])
+    wandering_lists = [
+        list(object_data[i * OUTDOOR_WANDERING_LIST_SIZE :
+                         (i + 1) * OUTDOOR_WANDERING_LIST_SIZE])
+        for i in range(OUTDOOR_WANDERING_LIST_COUNT)
+    ]
     start_raw = normalize_cr(raw[OUTDOOR_START_LOCS_OFFSET : OUTDOOR_START_LOCS_OFFSET + OUTDOOR_START_LOC_COUNT * 2])
+    wandering_locs = _locations(start_raw, 0, OUTDOOR_WANDERING_LOC_COUNT)
     return OutdoorRecord(
         index=index,
         dim=OUTDOOR_DIM,
@@ -706,7 +735,9 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
         object_data=object_data,
         raw=raw,
         town_entrance_dests=list(entrance_aux[:OUTDOOR_ENTRANCE_COUNT]),
-        start_locs=_locations(start_raw, 0, OUTDOOR_START_LOC_COUNT),
+        start_locs=wandering_locs,
+        wandering_lists=wandering_lists,
+        wandering_locs=wandering_locs,
     )
 
 
@@ -868,15 +899,16 @@ def main(argv: list[str] | None = None) -> int:
     print(f"OUTDOOR.DAT: {len(outdoors)} records, size 0x{OUTDOOR_RECORD_SIZE:x}, dim {OUTDOOR_DIM}")
     town = towns[0]
     print(
-        f"town 0: creatures {len(town.creatures)}, area rects {len(town.area_rects)}, "
-        f"start locs {len(town.start_locs)}, lighting {town.lighting_type}, "
+        f"town 0: creatures {len(town.creatures)}, wandering lists {len(town.wandering_lists)}, "
+        f"wandering locs {len(town.wandering_locs)}, lighting {town.lighting_type}, "
         f"specials {len(town.special_locs)}, signs {len(town.sign_locs)}, "
-        f"first creature {town.creatures[0]}, first area rect {town.area_rects[0]}"
+        f"first creature {town.creatures[0]}, first wandering loc {town.wandering_locs[0]}"
     )
     outdoor = outdoors[0]
     print(
         f"outdoor 0: specials {len(outdoor.special_locs)}, entrances {len(outdoor.town_entrance_locs)}, "
-        f"destinations {outdoor.town_entrance_dests}, start locs {len(outdoor.start_locs)}, "
+        f"destinations {outdoor.town_entrance_dests}, wandering lists {len(outdoor.wandering_lists)}, "
+        f"wandering locs {len(outdoor.wandering_locs)}, "
         f"signs {len(outdoor.sign_locs)}, first entrance {outdoor.town_entrance_locs[0]}"
     )
     print(

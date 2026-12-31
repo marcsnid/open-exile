@@ -47,9 +47,9 @@ START_SECTOR_LOC = (42, 33)
 
 CONVERT_CREATURES = True
 CONVERT_ITEMS = True
-# Wandering groups are read when the reader exposes them, but are disabled
-# until their Exile I event semantics are converted.
-CONVERT_WANDERING = False
+# Town and outdoor wandering groups and locations are decoded from the
+# record blocks used by the original spawn routine at 1070:0259.
+CONVERT_WANDERING = True
 
 TOWN_EVENT_DATA = json.loads(
     Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
@@ -2279,6 +2279,10 @@ def write_outdoor_map(
     for loc, sid in zip(sector.special_locs, sector.special_ids):
         if sid in used and loc != (0, 0):
             add_feature(features, loc, f":{sid}", sector.dim)
+    if CONVERT_WANDERING:
+        for i, loc in enumerate(getattr(sector, "wandering_locs", []) or []):
+            if loc != (0, 0) and valid_loc(loc, sector.dim):
+                add_feature(features, loc, f"*{i}", sector.dim)
     text = convert_common.format_map_grid(sector.terrain, sector.dim, features)
     (out_dir / f"{outdoor_basename(sector.index)}.map").write_text(
         text, encoding="utf-8"
@@ -2291,10 +2295,22 @@ def write_outdoor_xml(
     name: str,
     signs: list[str],
     spec_strings: list[str],
+    monster_map: list[int] | None = None,
 ) -> None:
     text = xml_header("sector", "2.0.0")
     text += f"  <name>{esc(name)}</name>\n"
     text += f"  <comment>Converted from Exile I outdoor sector {sector.index}.</comment>\n"
+    if CONVERT_WANDERING and monster_map is not None:
+        for wandering in getattr(sector, "wandering_lists", []) or []:
+            monsters = [
+                m for m in wandering
+                if isinstance(m, int) and 0 < m < len(monster_map)
+            ]
+            if monsters:
+                text += "  <wandering>\n"
+                for monster in monsters:
+                    text += f"    <monster>{monster_map[monster]}</monster>\n"
+                text += "  </wandering>\n"
     text = write_area_descriptions(text, sector, sector.dim)
     text = write_string_nodes(text, spec_strings)
     for i, sign_text in enumerate(signs):
@@ -2566,7 +2582,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         write_outdoor_map(
             out_dir / "out", sector, entrances_by_sector[sector.index], signs, used
         )
-        write_outdoor_xml(out_dir / "out", sector, name, signs, spec_strings)
+        write_outdoor_xml(
+            out_dir / "out", sector, name, signs, spec_strings, monster_map
+        )
         stats["special_nodes"] += write_special_xml(
             out_dir / "out" / f"{outdoor_basename(sector.index)}.xml",
             used,
