@@ -104,9 +104,8 @@ DIALOGUE_SPECIALS = {
     (13, 142): 113,
 }
 
-# Wandering encounters are converted but disabled while the converted scenarios
-# are being play-tested; flipping this switch re-enables them.
-CONVERT_WANDERING = False
+# Wandering encounters from the town wandering lists are converted.
+CONVERT_WANDERING = True
 
 TOWN_EVENT_DATA = json.loads(
     Path(__file__).with_name("town_events.json").read_text(encoding="utf-8")
