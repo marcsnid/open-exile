@@ -246,9 +246,6 @@
           "op": "!=",
           "value": 1
         }
-      },
-      "7": {
-        "unverified": "1030:1a65 (state 0x1cec)"
       }
     },
     "23": {
@@ -496,9 +493,6 @@
           "value": 0
         }
       },
-      "3": {
-        "unverified": "1030:2bd8 (states 0x1b46, 0x1b2a and 0x2562)"
-      },
       "4": {
         "sdf_eq": {
           "row": 180,
@@ -569,9 +563,6 @@
           "op": "==",
           "value": 2
         }
-      },
-      "12": {
-        "unverified": "1030:3593 (state 0x2528)"
       }
     },
     "39": {
@@ -719,12 +710,6 @@
           "op": "==",
           "value": 2
         }
-      },
-      "1": {
-        "unverified": "1030:4168 (state 0x1f2e)"
-      },
-      "2": {
-        "unverified": "1030:41d6 (helper result and state 0x1f26)"
       }
     },
     "53": {
@@ -948,9 +933,6 @@
           "op": "!=",
           "value": 1
         }
-      },
-      "6": {
-        "unverified": "1030:55df (multiple state and dialog branches)"
       }
     },
     "66": {
@@ -1003,9 +985,6 @@
           "op": "<",
           "value": 18
         }
-      },
-      "11": {
-        "unverified": "1030:5904 (state 0x2358)"
       },
       "12": {
         "sdf_eq": {
@@ -1077,9 +1056,6 @@
             }
           }
         ]
-      },
-      "2": {
-        "unverified": "1030:5bf9 (state 0x21a4)"
       }
     },
     "72": {
@@ -1130,9 +1106,6 @@
           "op": "==",
           "value": 1
         }
-      },
-      "9": {
-        "unverified": "1030:6204 (states 0x2564 through 0x256a)"
       }
     },
     "73": {
@@ -1406,29 +1379,14 @@
             }
           }
         ]
-      },
-      "1": {
-        "unverified": "1030:45e6 (states 0x2532 and 0x1bd6)"
       }
     },
-    "0": {
-      "1": {
-        "unverified": "1080:394e (startup dialog and town-state loop)"
-      }
-    },
+    "0": {},
     "17": {},
     "33": {},
-    "34": {
-      "15": {
-        "unverified": "1030:2aaf (state 0x252c)"
-      }
-    },
+    "34": {},
     "36": {},
-    "46": {
-      "12": {
-        "unverified": "1030:4052 (states 0x1efe and 0x1dba)"
-      }
-    },
+    "46": {},
     "49": {},
     "50": {
       "4": {
@@ -1440,19 +1398,11 @@
         }
       }
     },
-    "51": {
-      "2": {
-        "unverified": "1030:44a3 (state 0x1f66)"
-      }
-    },
+    "51": {},
     "70": {},
     "71": {},
     "75": {},
-    "24": {
-      "1": {
-        "unverified": "1080:3aac (custom dialog-result branches)"
-      }
-    },
+    "24": {},
     "58": {
       "1": {
         "sdf_eq": {
@@ -2761,12 +2711,27 @@
       ],
       "7": [
         {
-          "action": "show",
-          "node": 760
-        },
-        {
-          "action": "show",
-          "node": 761
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 183,
+              "col": 0,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 760
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 761
+            }
+          ]
         }
       ],
       "8": [
@@ -3443,12 +3408,27 @@
       ],
       "15": [
         {
-          "action": "show",
-          "node": 296
-        },
-        {
-          "action": "show",
-          "node": 297
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 183,
+              "col": 1,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 296
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 297
+            }
+          ]
         }
       ],
       "16": [
@@ -3477,28 +3457,135 @@
       ],
       "3": [
         {
-          "action": "show",
-          "node": 605
-        },
-        {
-          "action": "show",
-          "node": 602
-        },
-        {
-          "action": "show",
-          "node": 601
-        },
-        {
-          "action": "show",
-          "node": 603
-        },
-        {
-          "action": "show",
-          "node": 606
-        },
-        {
-          "action": "show",
-          "node": 602
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 182,
+              "col": 4,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "set_sdf",
+              "row": 181,
+              "col": 1,
+              "value": 2
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 180,
+                  "col": 42,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 605
+                },
+                {
+                  "action": "set_sdf",
+                  "row": 180,
+                  "col": 42,
+                  "value": 1
+                }
+              ],
+              "else": [
+                {
+                  "action": "show",
+                  "node": 602
+                }
+              ]
+            },
+            {
+              "action": "set_sdf",
+              "row": 332,
+              "col": 45,
+              "value": 22
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 180,
+                  "col": 42,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 601
+                }
+              ],
+              "else": [
+                {
+                  "action": "set_sdf",
+                  "row": 332,
+                  "col": 45,
+                  "value": 22
+                },
+                {
+                  "action": "branch",
+                  "condition": {
+                    "sdf_eq": {
+                      "row": 181,
+                      "col": 1,
+                      "value": 3
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "show",
+                      "node": 603
+                    },
+                    {
+                      "action": "set_sdf",
+                      "row": 181,
+                      "col": 1,
+                      "value": 4
+                    }
+                  ],
+                  "else": [
+                    {
+                      "action": "branch",
+                      "condition": {
+                        "sdf_eq": {
+                          "row": 181,
+                          "col": 1,
+                          "value": 6
+                        }
+                      },
+                      "then": [
+                        {
+                          "action": "show",
+                          "node": 606
+                        },
+                        {
+                          "action": "set_sdf",
+                          "row": 181,
+                          "col": 1,
+                          "value": 7
+                        }
+                      ],
+                      "else": [
+                        {
+                          "action": "show",
+                          "node": 602
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "4": [
@@ -3637,12 +3724,27 @@
       ],
       "12": [
         {
-          "action": "show",
-          "node": 323
-        },
-        {
-          "action": "show",
-          "node": 324
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 183,
+              "col": 2,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 323
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 324
+            }
+          ]
         }
       ],
       "14": [
@@ -4025,34 +4127,102 @@
     "48": {
       "1": [
         {
-          "action": "show",
-          "node": 384
-        },
-        {
-          "action": "show",
-          "node": 383
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 183,
+              "col": 3,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 384
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 383
+            }
+          ]
         }
       ],
       "2": [
         {
-          "action": "show",
-          "node": 388
-        },
-        {
-          "action": "show",
-          "node": 385
-        },
-        {
-          "action": "show",
-          "node": 389
-        },
-        {
-          "action": "show",
-          "node": 387
-        },
-        {
-          "action": "show",
-          "node": 386
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 180,
+              "col": 47,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 388
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 385
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 1
+                }
+              },
+              "then": [],
+              "else": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "dialog_result": {
+                      "op": "==",
+                      "value": 2
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "show",
+                      "node": 389
+                    }
+                  ],
+                  "else": [
+                    {
+                      "action": "branch",
+                      "condition": {
+                        "have_item": {
+                          "class": 59,
+                          "op": "==",
+                          "value": 1
+                        }
+                      },
+                      "then": [
+                        {
+                          "action": "show",
+                          "node": 387
+                        }
+                      ],
+                      "else": [
+                        {
+                          "action": "show",
+                          "node": 386
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "3": [
@@ -4175,20 +4345,72 @@
           "node": 403
         },
         {
-          "action": "show",
-          "node": 404
-        },
-        {
-          "action": "show",
-          "node": 405
-        },
-        {
-          "action": "show",
-          "node": 414
-        },
-        {
-          "action": "show",
-          "node": 415
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "==",
+              "value": 1
+            }
+          },
+          "then": [],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 183,
+                  "col": 11,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 404
+                }
+              ],
+              "else": [
+                {
+                  "action": "show",
+                  "node": 405
+                },
+                {
+                  "action": "branch",
+                  "condition": {
+                    "dialog_result": {
+                      "op": "==",
+                      "value": 2
+                    }
+                  },
+                  "then": [
+                    {
+                      "action": "branch",
+                      "condition": {
+                        "sdf_eq": {
+                          "row": 183,
+                          "col": 12,
+                          "value": 0
+                        }
+                      },
+                      "then": [
+                        {
+                          "action": "show",
+                          "node": 414
+                        }
+                      ],
+                      "else": [
+                        {
+                          "action": "show",
+                          "node": 415
+                        }
+                      ]
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ]
         }
       ],
       "5": [
@@ -5052,24 +5274,97 @@
       ],
       "6": [
         {
-          "action": "show",
-          "node": 503
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 180,
+              "col": 41,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "set_sdf",
+              "row": 180,
+              "col": 27,
+              "value": 0
+            }
+          ],
+          "else": []
         },
         {
-          "action": "show",
-          "node": 499
-        },
-        {
-          "action": "show",
-          "node": 500
-        },
-        {
-          "action": "show",
-          "node": 501
-        },
-        {
-          "action": "show",
-          "node": 502
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 180,
+              "col": 27,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 503
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 499
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 500
+                }
+              ],
+              "else": [
+                {
+                  "action": "branch",
+                  "condition": {
+                    "dialog_result": {
+                      "op": "==",
+                      "value": 1
+                    }
+                  },
+                  "then": [],
+                  "else": [
+                    {
+                      "action": "branch",
+                      "condition": {
+                        "sdf_eq": {
+                          "row": 183,
+                          "col": 14,
+                          "value": 0
+                        }
+                      },
+                      "then": [
+                        {
+                          "action": "show",
+                          "node": 501
+                        }
+                      ],
+                      "else": [
+                        {
+                          "action": "show",
+                          "node": 502
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ],
       "7": [
@@ -5138,12 +5433,26 @@
       ],
       "11": [
         {
-          "action": "show",
-          "node": 506
-        },
-        {
-          "action": "show",
-          "node": 507
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 183,
+              "col": 5,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 506
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 507
+            }
+          ]
         }
       ],
       "12": [
@@ -5216,12 +5525,26 @@
       ],
       "2": [
         {
-          "action": "show",
-          "node": 529
-        },
-        {
-          "action": "show",
-          "node": 530
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 183,
+              "col": 6,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 529
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 530
+            }
+          ]
         }
       ],
       "3": [
@@ -5650,12 +5973,55 @@
       ],
       "9": [
         {
-          "action": "show",
-          "node": 547
-        },
-        {
-          "action": "show",
-          "node": 548
+          "action": "branch",
+          "condition": {
+            "and": [
+              {
+                "sdf_cmp": {
+                  "row": 183,
+                  "col": 7,
+                  "op": ">",
+                  "value": 0
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 183,
+                  "col": 8,
+                  "op": ">",
+                  "value": 0
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 183,
+                  "col": 9,
+                  "op": ">",
+                  "value": 0
+                }
+              },
+              {
+                "sdf_cmp": {
+                  "row": 183,
+                  "col": 10,
+                  "op": ">",
+                  "value": 0
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 547
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 548
+            }
+          ]
         }
       ],
       "10": [
@@ -5892,12 +6258,51 @@
           "node": 376
         },
         {
-          "action": "show",
-          "node": 378
-        },
-        {
-          "action": "show",
-          "node": 377
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "==",
+              "value": 1
+            }
+          },
+          "then": [],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "or": [
+                  {
+                    "sdf_cmp": {
+                      "row": 180,
+                      "col": 22,
+                      "op": ">",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "sdf_cmp": {
+                      "row": 183,
+                      "col": 13,
+                      "op": ">",
+                      "value": 0
+                    }
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 378
+                }
+              ],
+              "else": [
+                {
+                  "action": "show",
+                  "node": 377
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5924,12 +6329,27 @@
       ],
       "2": [
         {
-          "action": "show",
-          "node": 400
-        },
-        {
-          "action": "show",
-          "node": 401
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 183,
+              "col": 4,
+              "op": ">",
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "show",
+              "node": 400
+            }
+          ],
+          "else": [
+            {
+              "action": "show",
+              "node": 401
+            }
+          ]
         }
       ],
       "3": [
@@ -6122,6 +6542,39 @@
         {
           "action": "show",
           "node": 229
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "==",
+              "value": 1
+            }
+          },
+          "then": [],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              "then": [
+                {
+                  "action": "show",
+                  "node": 231
+                }
+              ],
+              "else": [
+                {
+                  "action": "show",
+                  "node": 230
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -6756,50 +7209,6 @@
             "row": 329,
             "col": 21,
             "value": 32
-          }
-        }
-      ],
-      "3": [
-        {
-          "set_sdf": {
-            "row": 332,
-            "col": 45,
-            "value": 22
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 332,
-            "col": 45,
-            "value": 22
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 181,
-            "col": 1,
-            "value": 2
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 180,
-            "col": 42,
-            "value": 1
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 181,
-            "col": 1,
-            "value": 4
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 181,
-            "col": 1,
-            "value": 7
           }
         }
       ],
@@ -8708,6 +9117,111 @@
       "width": 2,
       "writer": "1080:0568",
       "note": "dialogue custom command 0x6c reward state"
+    },
+    "0010b8:1cec": {
+      "row": 183,
+      "col": 0,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1cec"
+    },
+    "0010b8:252c": {
+      "row": 183,
+      "col": 1,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x252c"
+    },
+    "0010b8:2528": {
+      "row": 183,
+      "col": 2,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2528"
+    },
+    "0010b8:1f2e": {
+      "row": 183,
+      "col": 3,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1f2e"
+    },
+    "0010b8:1f66": {
+      "row": 183,
+      "col": 4,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1f66"
+    },
+    "0010b8:2358": {
+      "row": 183,
+      "col": 5,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2358"
+    },
+    "0010b8:21a4": {
+      "row": 183,
+      "col": 6,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x21a4"
+    },
+    "0010b8:2564": {
+      "row": 183,
+      "col": 7,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2564"
+    },
+    "0010b8:2566": {
+      "row": 183,
+      "col": 8,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2566"
+    },
+    "0010b8:2568": {
+      "row": 183,
+      "col": 9,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2568"
+    },
+    "0010b8:256a": {
+      "row": 183,
+      "col": 10,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x256a"
+    },
+    "0010b8:2532": {
+      "row": 183,
+      "col": 11,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x2532"
+    },
+    "0010b8:1bd6": {
+      "row": 183,
+      "col": 12,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1bd6"
+    },
+    "0010b8:1dba": {
+      "row": 183,
+      "col": 13,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1dba"
+    },
+    "0010b8:1b3a": {
+      "row": 183,
+      "col": 14,
+      "width": 2,
+      "writer": "engine/command",
+      "note": "blocked condition state 0x1b3a"
     }
   },
   "reward_writes": {
