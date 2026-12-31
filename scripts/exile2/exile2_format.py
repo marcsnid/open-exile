@@ -342,6 +342,26 @@ def decode_game_text(text: str) -> str:
     )
 
 
+ITEM_NAME_TABLE_OFFSET = 0x13E12
+ITEM_NAME_RECORD_SIZE = 68
+ITEM_NAME_COUNT = 353
+
+
+def read_exe_item_names(exe_data: bytes) -> list[str]:
+    """Read the 353 item records from the EXE item table (full names)."""
+    _require_min_size(
+        exe_data,
+        ITEM_NAME_TABLE_OFFSET + ITEM_NAME_COUNT * ITEM_NAME_RECORD_SIZE,
+        "EXILE2.EXE item name table",
+    )
+    names: list[str] = []
+    for index in range(ITEM_NAME_COUNT):
+        start = ITEM_NAME_TABLE_OFFSET + index * ITEM_NAME_RECORD_SIZE
+        raw = exe_data[start : start + 25]
+        names.append(c_string(raw))
+    return names
+
+
 def read_terrain_names(exe_data: bytes) -> list[str]:
     """Read terrain names for ids 0..231 from the EXE string pool."""
     return read_exe_string_pool(exe_data)[:TERRAIN_NAME_COUNT]
