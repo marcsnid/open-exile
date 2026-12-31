@@ -981,3 +981,100 @@ def build_monster_map(
             mapping.append(fallback)
             missing.append(name)
     return mapping, missing
+
+
+class ShopRegistry:
+    """Collect scenario-level shops while converting dialogue nodes.
+
+    BoE dialogue shop nodes reference a zero-based index into the scenario's
+    ``<shop>`` list, so shops are created on demand and deduplicated by their
+    contents.  Entries are emitted in the scenario XML outside the ``<game>``
+    block.
+    """
+
+    def __init__(self) -> None:
+        self.shops: list[dict] = []
+        self._index: dict[tuple, int] = {}
+
+    def _add(self, key: tuple, name: str, prompt: str, entries: list[tuple], shop_type: str = "live") -> int:
+        key = (name,) + key
+        if key in self._index:
+            return self._index[key]
+        index = len(self.shops)
+        self._index[key] = index
+        self.shops.append({
+            "name": name,
+            "type": shop_type,
+            "prompt": prompt,
+            "entries": list(entries),
+        })
+        return index
+
+    def item_shop(self, name: str, item_ids: list[int], prompt: str = "shop", shop_type: str = "live") -> int:
+        ids = tuple(sorted(set(item_ids)))
+        return self._add(
+            ("item", prompt, shop_type, ids),
+            name,
+            prompt,
+            [("item", item_id) for item_id in ids],
+            shop_type,
+        )
+
+    def spell_shop(self, name: str, school: str, spell_ids: list[int]) -> int:
+        ids = tuple(sorted(set(spell_ids)))
+        prompt = "mage" if school == "mage" else "priest"
+        tag = "mage-spell" if school == "mage" else "priest-spell"
+        return self._add(
+            ("spell", school, ids),
+            name,
+            prompt,
+            [(tag, spell_id) for spell_id in ids],
+        )
+
+    def recipe_shop(self, name: str, recipe_ids: list[int]) -> int:
+        ids = tuple(sorted(set(recipe_ids)))
+        return self._add(
+            ("recipe", ids),
+            name,
+            "alch",
+            [("recipe", recipe_id) for recipe_id in ids],
+            "dead",
+        )
+
+    def heal_shop(self, name: str = "Healing") -> int:
+        return self._add(
+            ("heal",),
+            name,
+            "heal",
+            [("heal", index) for index in range(10)],
+        )
+
+    def xml(self) -> str:
+        parts: list[str] = []
+        for shop in self.shops:
+            parts.append("  <shop>\n")
+            parts.append(f"    <name>{html.escape(shop['name'], quote=False)}</name>\n")
+            parts.append(f"    <type>{shop['type']}</type>\n")
+            parts.append(f"    <prompt>{shop['prompt']}</prompt>\n")
+            parts.append("    <face>0</face>\n")
+            parts.append("    <entries>\n")
+            for tag, value in shop["entries"]:
+                parts.append(f"      <{tag}>{value}</{tag}>\n")
+            parts.append("    </entries>\n")
+            parts.append("  </shop>\n")
+        return "".join(parts)
+
+
+def write_scenario_shops(path: Path, shops: ShopRegistry) -> None:
+    """Insert collected shops into an already-written scenario XML file."""
+    if not shops.shops:
+        return
+    text = path.read_text(encoding="utf-8")
+    insert_at = text.rfind("</game>")
+    if insert_at < 0:
+        raise ValueError(f"{path}: scenario XML has no <game> element")
+    close_line_start = text.rfind("\n", 0, insert_at) + 1
+    path.write_text(
+        text[:close_line_start] + shops.xml() + text[close_line_start:],
+        encoding="utf-8",
+    )
