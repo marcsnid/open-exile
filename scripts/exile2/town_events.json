@@ -4353,6 +4353,22 @@
         {
           "food": -8
         }
+      ],
+      "122": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 5,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 6,
+            "value": 1
+          }
+        }
       ]
     },
     "47": {
@@ -5603,6 +5619,18 @@
             "ter": 26
           }
         }
+      ],
+      "107": [
+        {
+          "gold": 500
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 0,
+            "value": 2
+          }
+        }
       ]
     },
     "90": {
@@ -5729,6 +5757,18 @@
       "3": [
         {
           "gold": 999
+        }
+      ],
+      "189": [
+        {
+          "gold": 100
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 7,
+            "value": 1
+          }
         }
       ]
     },
@@ -5984,6 +6024,86 @@
       "4": [
         {
           "gold": 50
+        }
+      ]
+    },
+    "4": {
+      "147": [
+        {
+          "inc_sdf": {
+            "row": 344,
+            "col": 2,
+            "delta": 1
+          }
+        }
+      ]
+    },
+    "11": {
+      "157": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 8,
+            "value": 2
+          }
+        }
+      ],
+      "158": [
+        {
+          "gold": 1000
+        },
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 9,
+            "value": 0
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 344,
+            "col": 10,
+            "delta": 1
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 344,
+            "col": 4,
+            "delta": 5
+          }
+        }
+      ]
+    },
+    "41": {
+      "4": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 3,
+            "value": 2
+          }
+        },
+        {
+          "inc_sdf": {
+            "row": 344,
+            "col": 4,
+            "delta": 5
+          }
+        },
+        {
+          "gold": 300
+        }
+      ]
+    },
+    "71": {
+      "119": [
+        {
+          "set_sdf": {
+            "row": 344,
+            "col": 1,
+            "value": 1
+          }
         }
       ]
     }
@@ -6319,6 +6439,12 @@
           "action": "show",
           "node": 103
         }
+      ],
+      "174": [
+        {
+          "action": "give_item",
+          "name": "Staff of the Magi"
+        }
       ]
     },
     "5": {
@@ -6548,7 +6674,8 @@
           "action": "show",
           "node": 121
         }
-      ]
+      ],
+      "189": []
     },
     "9": {
       "11": [
@@ -6706,7 +6833,14 @@
           "action": "message",
           "string_id": 1758
         }
-      ]
+      ],
+      "157": [
+        {
+          "action": "give_item",
+          "name": "Silver Ring of Skill"
+        }
+      ],
+      "158": []
     },
     "12": {
       "1": [
@@ -8678,7 +8812,8 @@
           "action": "show",
           "node": 287
         }
-      ]
+      ],
+      "4": []
     },
     "42": {
       "1": [
@@ -9043,6 +9178,12 @@
         {
           "action": "show",
           "node": 699
+        }
+      ],
+      "122": [
+        {
+          "action": "give_item",
+          "name": "Mithral Helm"
         }
       ]
     },
@@ -9608,6 +9749,12 @@
         {
           "action": "message",
           "string_id": 1715
+        }
+      ],
+      "120": [
+        {
+          "action": "give_item",
+          "name": "Strong Invuln. P."
         }
       ]
     },
@@ -10548,7 +10695,8 @@
           "action": "show",
           "node": 385
         }
-      ]
+      ],
+      "107": []
     },
     "72": {
       "1": [
@@ -11953,6 +12101,12 @@
           "action": "message",
           "string_id": 1345
         }
+      ],
+      "147": [
+        {
+          "action": "give_item",
+          "name": "Knife of Warmth"
+        }
       ]
     },
     "66": {
@@ -12131,6 +12285,14 @@
     },
     "127": {
       "5": []
+    },
+    "71": {
+      "119": [
+        {
+          "action": "give_item",
+          "name": "Ivory Charm"
+        }
+      ]
     }
   },
   "condition_schema": {
@@ -12247,6 +12409,72 @@
       "width": 1,
       "writer": "1078:15fc and 1018:0e0a (engine)",
       "engine_side": true
+    },
+    "1138:05e6": {
+      "row": 344,
+      "col": 0,
+      "width": 2,
+      "writer": "1030:0094 (dialogue reward 100)"
+    },
+    "1138:05f0": {
+      "row": 344,
+      "col": 1,
+      "width": 2,
+      "writer": "1030:0154 (dialogue reward 101)"
+    },
+    "1138:00ba": {
+      "row": 344,
+      "col": 2,
+      "width": 2,
+      "writer": "1030:07a6 (dialogue reward 117)"
+    },
+    "1138:03a2": {
+      "row": 344,
+      "col": 3,
+      "width": 2,
+      "writer": "1030:0851 (dialogue reward 120)"
+    },
+    "1138:001c": {
+      "row": 344,
+      "col": 4,
+      "width": 2,
+      "writer": "1030:085d and 1030:114a (dialogue rewards 120/140)"
+    },
+    "1138:0030": {
+      "row": 344,
+      "col": 5,
+      "width": 2,
+      "writer": "1030:0a64 (dialogue reward 124)"
+    },
+    "1138:0402": {
+      "row": 344,
+      "col": 6,
+      "width": 2,
+      "writer": "1030:0a70 (dialogue reward 124)"
+    },
+    "1138:0e62": {
+      "row": 344,
+      "col": 7,
+      "width": 2,
+      "writer": "1030:0be9 (dialogue reward 128)"
+    },
+    "1138:0148": {
+      "row": 344,
+      "col": 8,
+      "width": 2,
+      "writer": "1030:1084 and 1030:10d0 (dialogue reward 139)"
+    },
+    "1138:0034": {
+      "row": 344,
+      "col": 9,
+      "width": 2,
+      "writer": "1030:1134 (dialogue reward 140)"
+    },
+    "1138:0146": {
+      "row": 344,
+      "col": 10,
+      "width": 2,
+      "writer": "1030:1140 (dialogue reward 140)"
     }
   },
   "reward_calls": {

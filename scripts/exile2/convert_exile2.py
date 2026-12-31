@@ -59,6 +59,22 @@ ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
 FIRST_SCENARIO_SPECIAL_ID = 73
 
+# Custom reward commands with decoded effects, keyed by town and command type.
+# The specials and their reward-path writes are in town_events.json. Other
+# custom commands and branch-specific dialog/helper/state effects stay deferred.
+DIALOGUE_REWARD_SPECIALS = {
+    (70, 100): 107,
+    (71, 101): 119,
+    (3, 114): 174,
+    (4, 117): 147,
+    (41, 120): 4,
+    (46, 124): 122,
+    (8, 128): 189,
+    (54, 133): 120,
+    (11, 139): 157,
+    (11, 140): 158,
+}
+
 # Wandering encounters are converted but disabled while the converted scenarios
 # are being play-tested; flipping this switch re-enables them.
 CONVERT_WANDERING = False
@@ -479,6 +495,11 @@ def _used_special_ids(
         and 0 <= y < dim
     }
     if isinstance(record, ex2.TownRecord):
+        used.update(
+            sid
+            for (town, _command), sid in DIALOGUE_REWARD_SPECIALS.items()
+            if town == record.index
+        )
         # Exit specials are referenced by town XML even when no map tile uses
         # them, so their nodes must be present in the generated specials element.
         used.update(
@@ -967,7 +988,8 @@ def _make_talk_nodes(
         if record.link2 == "stnd":
             skipped["stnd"] += 1
             continue
-        if record.type not in TALK_NODE_TYPE_NAMES:
+        special_id = DIALOGUE_REWARD_SPECIALS.get((town_index, record.type))
+        if record.type not in TALK_NODE_TYPE_NAMES and special_id is None:
             skipped["unknown_type"] += 1
             continue
         keywords = (
@@ -980,12 +1002,15 @@ def _make_talk_nodes(
             continue
         node = {
             "keywords": keywords,
-            "type": TALK_NODE_TYPE_NAMES[record.type],
+            "type": TALK_NODE_TYPE_NAMES.get(record.type, "reg"),
             "params": [],
             "text1": ex2.decode_game_text(record.text1),
             "text2": ex2.decode_game_text(record.text2),
         }
-        if record.type == 1:
+        if special_id is not None:
+            node["type"] = "call-local"
+            node["params"] = [special_id]
+        elif record.type == 1:
             node["params"] = [town_index, int(record.text1), 0]
             node["text1"] = ex2.decode_game_text(record.text2)
             node["text2"] = ex2.decode_game_text(record.text3)
