@@ -97,8 +97,9 @@ DIALOGUE_CUSTOM_COMMANDS = set(range(0x64, 0x79))
 # Raw Exile I state words referenced by decoded dialogue custom commands that
 # are not otherwise mirrored by the town event extractor.
 DIALOGUE_STATE_WORDS = (
-    "1b26", "1b34", "1b36", "1b38", "1b3c", "1b44", "1c8e", "1d42",
-    "1f2e", "1f66", "1f9a", "1f9c", "1fae", "20fc", "2100", "256a",
+    "1b26", "1b2e", "1b30", "1b32", "1b34", "1b36", "1b38", "1b3c",
+    "1b44", "1c8e", "1d42", "1f2e", "1f66", "1f9a", "1f9c", "1fae",
+    "208c", "20fc", "2100", "256a",
 )
 DIALOGUE_BYTE_WORDS = (
     ("d8", "9a28"), ("d8", "9a27"), ("d8", "9901"), ("d8", "99c4"),
@@ -1303,6 +1304,31 @@ def _dialogue_custom_actions(command: int) -> list[dict]:
                 }],
             }],
             "else": [],
+        }]
+    if command == 0x76:
+        words = ("1b2c", "1b2e", "1b30", "1b32", "1b34")
+        positive = [_state_word_cmp(word, ">", 0) for word in words]
+        at_least_four = {
+            "or": [
+                {"and": [positive[j] for j in range(5) if j != skip]}
+                for skip in range(5)
+            ]
+        }
+        return [{
+            "action": "branch",
+            "condition": _state_word_eq("208c", 0),
+            "then": [_state_word_inc("208c", 1)],
+            "else": [{
+                "action": "branch",
+                "condition": _state_word_eq("208c", 1),
+                "then": [{
+                    "action": "branch",
+                    "condition": at_least_four,
+                    "then": [_state_word_inc("208c", 1)],
+                    "else": [],
+                }],
+                "else": [],
+            }],
         }]
     if command == 0x78:
         return [_byte_state_set("d8", "99c4", 0x16)]
