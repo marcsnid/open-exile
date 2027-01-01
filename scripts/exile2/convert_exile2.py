@@ -948,7 +948,39 @@ def write_special_xml(
                 actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
 
         if is_event and not actions and event_writes:
-            actions = [("nop", {"sdf": event_sdf})]
+            for write in event_writes:
+                key, fields = next(iter(write.items()))
+                if key == "set_sdf":
+                    actions.append((
+                        "set-sdf",
+                        {
+                            "sdf": (fields["row"], fields["col"]),
+                            "ex1": (fields["value"], -1, -1),
+                        },
+                    ))
+                elif key == "inc_sdf":
+                    delta = fields["delta"]
+                    actions.append((
+                        "inc-sdf",
+                        {
+                            "sdf": (fields["row"], fields["col"]),
+                            "ex1": (abs(delta), int(delta < 0), -1),
+                        },
+                    ))
+                elif key == "change_ter":
+                    actions.append((
+                        "change-ter",
+                        {
+                            "ex1": (fields["x"], fields["y"], -1),
+                            "ex2": (fields["ter"], -1, -1),
+                        },
+                    ))
+                elif key in ("gold", "food"):
+                    actions.append((
+                        key,
+                        {"ex1": (abs(fields), int(fields < 0), -1)},
+                    ))
+            event_writes = []
         if not actions and not event_writes:
             emit("nop", sid, sdf=event_sdf)
             continue

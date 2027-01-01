@@ -25,6 +25,8 @@ STATE_CELLS = {
     "1140:4655": (347, 9),
     "1140:4657": (347, 10),
     "1140:4598": (347, 11),
+    "1140:40ca": (347, 12),
+    "1138:0a0c": (347, 13),
 }
 
 # (town, sid): list of operations.  "flip" toggles a state cell between two
@@ -39,6 +41,7 @@ FLIPPED = {
 }
 
 SET_VALUES = {
+    ("124", "3"): [("1138:0a0c", 1)],
     ("39", "14"): [("1140:4301", 0xA7)],
     ("26", "8"): [
         ("1138:0274", 0x14),
@@ -50,6 +53,13 @@ SET_VALUES = {
 
 # 92/6: when 1138:0794 is positive and 1140:3e86 is 25, set 1140:3e86 to 22.
 CONDITIONAL_SETS = {
+    ("111", "20"): {
+        "state": "1140:40ca",
+        "state_row": 347,
+        "state_col": 12,
+        "expected": 0x19,
+        "value": 0x16,
+    },
     ("92", "6"): {
         "gate": "1138:0794",
         "state": "1140:3e86",
@@ -58,6 +68,19 @@ CONDITIONAL_SETS = {
         "expected": 0x19,
         "value": 0x16,
     }
+}
+
+
+# Toggling portcullis/wall specials.  Each entry is a list of
+# (x, y, closed, opened) tiles flipped by that special.
+PORTCULLIS_TOGGLES = {
+    ("13", "16"): [(21, 33, 27, 28)],
+    ("13", "17"): [(21, 29, 27, 28), (21, 31, 27, 28)],
+    ("13", "18"): [(21, 29, 27, 28), (21, 33, 27, 28)],
+}
+
+SET_TERRAIN = {
+    ("13", "15"): (41, 15, 27),
 }
 
 
@@ -104,27 +127,34 @@ def apply(data):
 
     for (town, sid), rule in CONDITIONAL_SETS.items():
         ensure_event(events, town, sid)
-        gate_row, gate_col = STATE_CELLS[rule["gate"]]
-        condition = {
-            "and": [
-                {
-                    "sdf_cmp": {
-                        "row": gate_row,
-                        "col": gate_col,
-                        "op": ">",
-                        "value": 0,
-                    }
-                },
-                {
-                    "sdf_eq": {
-                        "row": rule["state_row"],
-                        "col": rule["state_col"],
-                        "value": rule["expected"],
-                    }
-                },
-            ]
+        state_condition = {
+            "sdf_eq": {
+                "row": rule["state_row"],
+                "col": rule["state_col"],
+                "value": rule["expected"],
+            }
         }
+        if "gate" in rule:
+            gate_row, gate_col = STATE_CELLS[rule["gate"]]
+            condition = {
+                "and": [
+                    {
+                        "sdf_cmp": {
+                            "row": gate_row,
+                            "col": gate_col,
+                            "op": ">",
+                            "value": 0,
+                        }
+                    },
+                    state_condition,
+                ]
+            }
+            add_state_map(data, rule["gate"])
+        else:
+            condition = state_condition
         conditions.setdefault(town, {})[sid] = condition
+        if rule["state"] in STATE_CELLS:
+            add_state_map(data, rule["state"])
         target = writes.setdefault(town, {}).setdefault(sid, [])
         write = {
             "set_sdf": {
@@ -136,7 +166,28 @@ def apply(data):
         if write not in target:
             target.append(write)
             added += 1
-        add_state_map(data, rule["gate"])
+
+    for (town, sid), toggles in PORTCULLIS_TOGGLES.items():
+        actions = ensure_event(events, town, sid)
+        for x, y, closed, opened in toggles:
+            action = {
+                "action": "branch",
+                "condition": {
+                    "ter_equals": {"x": x, "y": y, "ter": closed}
+                },
+                "then": [{"action": "change_ter", "x": x, "y": y, "ter": opened}],
+                "else": [{"action": "change_ter", "x": x, "y": y, "ter": closed}],
+            }
+            if action not in actions:
+                actions.append(action)
+                added += 1
+
+    for (town, sid), (x, y, ter) in SET_TERRAIN.items():
+        actions = ensure_event(events, town, sid)
+        action = {"action": "change_ter", "x": x, "y": y, "ter": ter}
+        if action not in actions:
+            actions.append(action)
+            added += 1
 
     return added
 

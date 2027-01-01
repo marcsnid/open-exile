@@ -15,6 +15,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exile2_format
+try:
+    import extract_outdoor_rewards as outdoor_rewards
+except ImportError:
+    outdoor_rewards = None
 
 
 CALL_RE = re.compile(
@@ -195,6 +199,74 @@ def extract(
             branch_stack.pop()
     return results
 
+
+
+def _resolve_goto_body(body, file_text):
+    match = re.search(r"goto\s+([A-Za-z_]\w*)\s*;", body)
+    if not match:
+        return body
+    label = match.group(1)
+    found = re.search(rf"^{re.escape(label)}:\s*$", file_text, re.M)
+    if not found:
+        return body
+    out = []
+    for line in file_text[found.end():].splitlines():
+        if re.match(r"^\s*case\s+", line):
+            break
+        out.append(line)
+        if re.search(r"\bbreak\s*;", line):
+            break
+    return body + "\n" + "\n".join(out)
+
+
+def _static_messages(path):
+    """Resolve static message slots reached through goto labels or
+    param_3 conditionals."""
+    if outdoor_rewards is None:
+        return {}
+    file_text = path.read_text(encoding="utf-8", errors="replace")
+    cases = outdoor_rewards.parse_cases([path])
+    result = {}
+    for (sector, sid), body in cases.items():
+        resolved = _resolve_goto_body(body, file_text)
+        variables = {}
+        for match in re.finditer(
+            r"if\s*\(param_3 == (0x[0-9a-fA-F]+|\d+)\)\s*\{\s*"
+            r"(\w+)\s*=\s*([^;]+);\s*\}\s*else\s*\{\s*"
+            r"(\w+)\s*=\s*([^;]+);\s*\}",
+            resolved,
+            re.S,
+        ):
+            cond = int(match.group(1), 0)
+            if match.group(2) == match.group(4):
+                variables[match.group(2)] = (
+                    match.group(3).strip()
+                    if sid == cond
+                    else match.group(5).strip()
+                )
+        for match in re.finditer(
+            r"^\s*(\w+)\s*=\s*([^;]+);", resolved, re.M
+        ):
+            name, value = match.group(1), match.group(2).strip()
+            if "(" not in value:
+                variables[name] = value
+        for match in re.finditer(
+            r"(?:func_0x102054f6|FUN_1020_54f6)\s*\(([^)]*)\)",
+            resolved,
+        ):
+            args = [arg.strip() for arg in match.group(1).split(",")]
+            if len(args) != 4:
+                continue
+            base = evaluate(args[1], sid, variables)
+            slot = evaluate(args[2], sid, variables)
+            if base is None or slot is None:
+                continue
+            if 2900 <= base < 4000 and 0 <= slot < 200:
+                result.setdefault((sector, sid), []).append(
+                    {"action": "message", "string_id": base + slot}
+                )
+    return result
+
 def apply_messages(path: Path, actions: dict[tuple[int, int], list[dict]]) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
     outdoor = data.setdefault("outdoor_events", {})
@@ -238,6 +310,14 @@ def main() -> None:
             continue
         for sector, sid, action in extract(handler_path, node_index_by_id):
             by_pair.setdefault((sector, sid), []).append(action)
+    for handler_path in OUTDOOR_HANDLER_FILES:
+        if not handler_path.is_file():
+            continue
+        for pair, static_actions in _static_messages(handler_path).items():
+            by_pair.setdefault(pair, [])
+            for action in static_actions:
+                if action not in by_pair[pair]:
+                    by_pair[pair].append(action)
     for actions_list in by_pair.values():
         seen = set()
         unique = []

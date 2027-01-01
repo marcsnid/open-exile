@@ -2792,6 +2792,13 @@
           "col": 4,
           "value": 0
         }
+      },
+      "20": {
+        "sdf_eq": {
+          "row": 347,
+          "col": 12,
+          "value": 25
+        }
       }
     },
     "123": {
@@ -5655,6 +5662,15 @@
             "ter": 77
           }
         }
+      ],
+      "20": [
+        {
+          "set_sdf": {
+            "row": 347,
+            "col": 12,
+            "value": 22
+          }
+        }
       ]
     },
     "124": {
@@ -5671,6 +5687,15 @@
             "x": 11,
             "y": 4,
             "ter": 27
+          }
+        }
+      ],
+      "3": [
+        {
+          "set_sdf": {
+            "row": 347,
+            "col": 13,
+            "value": 1
           }
         }
       ]
@@ -7980,10 +8005,150 @@
         }
       ],
       "113": [],
-      "15": [],
-      "16": [],
-      "17": [],
-      "18": []
+      "15": [
+        {
+          "action": "change_ter",
+          "x": 41,
+          "y": 15,
+          "ter": 27
+        }
+      ],
+      "16": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 33,
+              "ter": 27
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 33,
+              "ter": 28
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 33,
+              "ter": 27
+            }
+          ]
+        }
+      ],
+      "17": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 29,
+              "ter": 27
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 29,
+              "ter": 28
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 29,
+              "ter": 27
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 31,
+              "ter": 27
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 31,
+              "ter": 28
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 31,
+              "ter": 27
+            }
+          ]
+        }
+      ],
+      "18": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 29,
+              "ter": 27
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 29,
+              "ter": 28
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 29,
+              "ter": 27
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 33,
+              "ter": 27
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 33,
+              "ter": 28
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 33,
+              "ter": 27
+            }
+          ]
+        }
+      ]
     },
     "14": {
       "16": [
@@ -14514,6 +14679,12 @@
       "col": 7,
       "width": 1,
       "writer": "converted special state"
+    },
+    "1138:0a0c": {
+      "row": 347,
+      "col": 13,
+      "width": 1,
+      "writer": "converted special state"
     }
   },
   "reward_calls": {
@@ -14893,6 +15064,26 @@
         {
           "action": "show",
           "node": 518
+        },
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
         }
       ]
     },
@@ -15095,6 +15286,26 @@
         {
           "action": "message",
           "string_id": 3038
+        },
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
         }
       ],
       "11": [
@@ -15173,6 +15384,26 @@
         {
           "action": "message",
           "string_id": 3008
+        },
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
         }
       ],
       "7": [
@@ -15235,6 +15466,26 @@
         {
           "action": "show",
           "node": 542
+        },
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
         }
       ]
     },
@@ -15345,6 +15596,26 @@
         {
           "action": "message",
           "string_id": 3057
+        },
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
         }
       ],
       "4": [
@@ -15699,6 +15970,12 @@
         {
           "action": "message",
           "string_id": 3038
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3045
         }
       ]
     },
@@ -16197,12 +16474,20 @@
         {
           "action": "message",
           "string_id": 3032
+        },
+        {
+          "action": "message",
+          "string_id": 3033
         }
       ],
       "4": [
         {
           "action": "message",
           "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
         }
       ],
       "2": [
@@ -16225,6 +16510,10 @@
         {
           "action": "message",
           "string_id": 3019
+        },
+        {
+          "action": "message",
+          "string_id": 3020
         }
       ],
       "5": [
@@ -16294,6 +16583,18 @@
           "action": "message",
           "string_id": 3014
         }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3013
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3015
+        }
       ]
     },
     "40": {
@@ -16359,6 +16660,12 @@
         {
           "action": "show",
           "node": 672
+        }
+      ],
+      "9": [
+        {
+          "action": "message",
+          "string_id": 3057
         }
       ]
     },
@@ -16522,6 +16829,18 @@
           "action": "show",
           "node": 310
         }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3011
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3008
+        }
       ]
     },
     "47": {
@@ -16648,6 +16967,18 @@
           "action": "message",
           "string_id": 3023
         }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3018
+        }
+      ],
+      "11": [
+        {
+          "action": "message",
+          "string_id": 3021
+        }
       ]
     },
     "53": {
@@ -16717,6 +17048,10 @@
         {
           "action": "message",
           "string_id": 3012
+        },
+        {
+          "action": "message",
+          "string_id": 3017
         }
       ],
       "8": [
@@ -16751,6 +17086,12 @@
         {
           "action": "show",
           "node": 729
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3013
         }
       ]
     },
