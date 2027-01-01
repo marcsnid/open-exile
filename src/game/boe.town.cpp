@@ -1707,20 +1707,10 @@ void display_map() {
 		return;
 	}
 
-	// Replays still use the old non-blocking OS window: their recorded action
-	// stream continues with moves/clicks while the map is open, so a blocking
-	// modern dialog would desync them.
+	// Replays continue their recorded action stream without waiting for a
+	// blocking map dialog. The old separate OS minimap window is retired.
 	if(replaying && !std::getenv("BOE_MODERN_MAP")) {
-		if(map_visible) {
-			close_map(false);
-			return;
-		}
-		give_help(62,0);
-		display().minimap().show(true);
-		map_visible = true;
-		draw_map(true);
-		display().raise_above_minimap();
-		set_cursor(sword_curs);
+		map_visible = false;
 		return;
 	}
 

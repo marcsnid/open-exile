@@ -8,6 +8,8 @@
 
 #include "3choice.hpp"
 
+#include "dialogxml/modern/modern.hpp"
+
 #include <sstream>
 #include <functional>
 
@@ -174,6 +176,28 @@ std::string cThreeChoice::show(){
 	return "**ERROR**"; // shouldn't be reached
 }
 
+static short show_modern_choice(const std::vector<std::string>& texts,
+	const std::vector<moddlg::cBtn>& buttons, short pic_num, ePicType pic_type) {
+	moddlg::cSpec spec;
+	spec.id = "choice";
+	spec.paragraphs = texts;
+	spec.pic = {pic_num, static_cast<short>(pic_type), true};
+	spec.buttons = buttons;
+	for(const auto& btn : spec.buttons) {
+		if(btn.role == moddlg::BTN_CANCEL && spec.escape_btn.empty())
+			spec.escape_btn = btn.id;
+		if(btn.role != moddlg::BTN_CANCEL)
+			spec.default_btn = btn.id;
+	}
+	if(spec.default_btn.empty() && !spec.buttons.empty())
+		spec.default_btn = spec.buttons.back().id;
+	std::string hit = moddlg::show(spec);
+	for(short i = 0; i < 3; ++i) {
+		if(hit == "btn" + std::to_string(i + 1)) return i + 1;
+	}
+	return -1;
+}
+
 short custom_choice_dialog(std::array<std::string, 6>& strs,short pic_num,ePicType pic_type,std::array<short, 3>& buttons,bool anim_pict,short anim_loops, int anim_fps, cDialog* parent) {
 	set_cursor(sword_curs);
 
@@ -181,6 +205,23 @@ short custom_choice_dialog(std::array<std::string, 6>& strs,short pic_num,ePicTy
 	// Strip off trailing empty strings
 	while(!vec.empty() && vec.back().empty())
 		vec.pop_back();
+	if(composited_dialogs()) {
+		std::vector<moddlg::cBtn> btns;
+		for(int i = 0; i < 3; i++) {
+			if(buttons[i] < 0 || buttons[i] >= 71) continue;
+			auto& src = basic_buttons[buttons[i]];
+			std::string label = src.label;
+			if(label.empty() || label == " ") label = src.name;
+			if(label.empty()) label = "OK";
+			moddlg::cBtn btn;
+			btn.id = "btn" + std::to_string(i + 1);
+			btn.label = label;
+			btn.role = moddlg::role_for_label(label);
+			btn.key = src.defaultKey;
+			btns.push_back(btn);
+		}
+		return show_modern_choice(vec, btns, pic_num, pic_type);
+	}
 	cThreeChoice customDialog(vec, buttons, pic_num, pic_type, parent);
 	if(anim_pict)
 		setup_dialog_pict_anim(*(customDialog.operator->()), "pict", anim_loops, anim_fps);
@@ -200,6 +241,18 @@ short custom_choice_dialog_labels(const std::vector<std::string>& strs, const st
 	std::vector<std::string> vec(strs);
 	while(!vec.empty() && vec.back().empty())
 		vec.pop_back();
+	if(composited_dialogs()) {
+		std::vector<moddlg::cBtn> btns;
+		for(size_t i = 0; i < 3 && i < labels.size(); ++i) {
+			if(labels[i].empty()) continue;
+			moddlg::cBtn btn;
+			btn.id = "btn" + std::to_string(i + 1);
+			btn.label = labels[i];
+			btn.role = moddlg::role_for_label(labels[i]);
+			btns.push_back(btn);
+		}
+		return show_modern_choice(vec, btns, pic_num, pic_type);
+	}
 	std::array<cBasicButtonType, 3> buttons;
 	cKey no_key{true, key_none, mod_none};
 	for(size_t i = 0; i < 3; ++i) {

@@ -277,12 +277,6 @@ static void handleFatalError(std::string what) {
 	}
 	replaying = false; // Don't try to run replay actions in the fatal error dialog
 	showFatalError(what);
-	if(was_recording){
-		extern fs::path log_file;
-		if(log_file.empty() && cChoiceDlog("ask-save-replay", {"yes", "no"}).show() == "yes") {
-			save_replay_log();
-		}
-	}
 }
 
 static void dialog_lost_focus(ui::RenderWindow&) {

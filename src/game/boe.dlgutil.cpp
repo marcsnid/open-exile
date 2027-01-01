@@ -242,31 +242,6 @@ static bool start_shop_mode_other_pc(bool allow_empty = false, bool already_star
 	return other_pc_can_buy;
 }
 
-void show_choice_async(std::string file, std::vector<std::string> buttons,
-	std::function<void(std::string)> onResult, cDialog* parent,
-	std::function<void(cDialog&)> setup) {
-	auto* dlg = new cDialog(*ResMgr::dialogs.get(file), parent);
-	for(const std::string& id : buttons) {
-		dlg->getControl(id).attachClickHandler([](cDialog& me, std::string clicked, eKeyMod) {
-			me.setResult(clicked);
-			me.toast(true);
-			return true;
-		});
-	}
-	if(setup) setup(*dlg);
-	// The dialog deletes itself once its result callback has run.
-	try {
-		dlg->openAsync([dlg, onResult](cDialog& closed) {
-			std::string result = closed.getResult<std::string>();
-			if(onResult) onResult(result);
-			delete dlg;
-		});
-	} catch(...) {
-		delete dlg;
-		throw;
-	}
-}
-
 static void run_modern_shop();
 
 bool start_shop_mode(short which,short cost_adj,std::string store_name, bool cancel_when_empty, bool already_started) {

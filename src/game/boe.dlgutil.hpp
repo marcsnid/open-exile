@@ -33,11 +33,4 @@ void tip_of_day();
 struct scen_header_type pick_a_scen();
 fs::path fancy_file_picker(bool saving);
 // Pick from the autosaves made while playing in a given save file
-/// Shows a choice dialog without blocking the main loop. `onResult` receives
-/// the id of the clicked button. The dialog deletes itself afterwards; the
-/// host loop must call cDialog::pumpAsync() every frame.
-void show_choice_async(std::string file, std::vector<std::string> buttons,
-	std::function<void(std::string)> onResult, cDialog* parent = nullptr,
-	std::function<void(cDialog&)> setup = nullptr);
-
 #endif

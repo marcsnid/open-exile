@@ -37,15 +37,17 @@ std::string cChoiceDlog::show(){
 		// The modern interface: the XML content is fed into the new engine.
 		// The dialog was constructed from its XML file and customised by the
 		// caller through operator->(); its live controls carry the content.
-		// Dialogs with controls the engine cannot represent (fields, led
-		// groups, stacks, ...) stay on the legacy widget path.
-		if(moddlg::dialog_supported(dlg)) {
-			moddlg::cSpec spec = moddlg::spec_from_dialog(dlg, dlg.getDefnId());
-			if(!spec.buttons.empty())
-				return moddlg::show(spec);
+		moddlg::cSpec spec = moddlg::spec_from_dialog(dlg, dlg.getDefnId());
+		if(spec.buttons.empty()) {
+			moddlg::cBtn okay;
+			okay.id = "okay";
+			okay.label = "OK";
+			okay.role = moddlg::BTN_OK;
+			spec.buttons.push_back(okay);
+			spec.default_btn = "okay";
+			spec.escape_btn = "okay";
 		}
-		if(std::getenv("BOE_DEBUG_MODDLG"))
-			std::cerr << "CHOICE legacy fallback: " << dlg.getDefnId() << std::endl;
+		return moddlg::show(spec);
 	}
 	dlg.run();
 	return dlg.getResult<std::string>();

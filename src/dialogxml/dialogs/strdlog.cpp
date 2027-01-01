@@ -77,22 +77,29 @@ cDialog* cStrDlog::operator->() {
 
 void cStrDlog::show(){
 	if(sound > 0) play_sound(sound);
-	if(composited_dialogs() && moddlg::dialog_supported(dlg)) {
+	if(composited_dialogs()) {
 		// The modern interface: feed the (customised) XML dialog into the new
 		// engine instead of showing the legacy panel.
 		moddlg::cSpec spec = moddlg::spec_from_dialog(dlg, dlg.getDefnId());
-		if(!spec.buttons.empty()) {
-			// The Record button is auxiliary: run its handler and stay open.
-			if(hasRecord) {
-				spec.on_button = [this](moddlg::cSpec&, const std::string& id, long) {
-					if(id != "record") return false;
-					rec_f(dlg);
-					return true;
-				};
-			}
-			moddlg::show(spec);
-			return;
+		if(spec.buttons.empty()) {
+			moddlg::cBtn done;
+			done.id = "done";
+			done.label = "Done";
+			done.role = moddlg::BTN_OK;
+			spec.buttons.push_back(done);
+			spec.default_btn = "done";
+			spec.escape_btn = "done";
 		}
+		// The Record button is auxiliary: run its handler and stay open.
+		if(hasRecord) {
+			spec.on_button = [this](moddlg::cSpec&, const std::string& id, long) {
+				if(id != "record") return false;
+				rec_f(dlg);
+				return true;
+			};
+		}
+		moddlg::show(spec);
+		return;
 	}
 	dlg.run();
 }
