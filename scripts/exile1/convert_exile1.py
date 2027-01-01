@@ -725,6 +725,14 @@ def build_town_event_nodes(
                             "ex2": (event["attitude"], -1, -1),
                         },
                     ))
+                elif event["action"] == "move_party":
+                    converted.append((
+                        "move-party",
+                        {
+                            "ex1": (event["x"], event["y"], -1),
+                            "ex2": (0, -1, -1),
+                        },
+                    ))
                 elif event["action"] == "party_xp":
                     converted.append((
                         "xp",
@@ -917,6 +925,14 @@ def write_special_xml(
                     {
                         "ex1": (event["lo"], event["hi"], -1),
                         "ex2": (event["attitude"], -1, -1),
+                    },
+                ))
+            elif action == "move_party":
+                converted.append((
+                    "move-party",
+                    {
+                        "ex1": (event["x"], event["y"], -1),
+                        "ex2": (0, -1, -1),
                     },
                 ))
             elif action == "party_xp":

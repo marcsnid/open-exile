@@ -578,6 +578,56 @@ for _sid, (_x, _y) in TOWN70_EXPLOSION_SITES.items():
     }
 
 
+# Portal defaults from the town handlers: the destination tables live at
+# DS:0x2316 (town 62) and DS:0x251a (town 73) in the scenario data segment.
+TOWN62_PORTALS = {
+    "15": (21, 1),
+    "16": (6, 19),
+    "17": (46, 19),
+    "18": (24, 40),
+    "19": (41, 29),
+    "20": (18, 20),
+    "21": (46, 1),
+    "22": (16, 8),
+}
+TOWN73_PORTALS = {
+    "15": (24, 40),
+    "16": (5, 38),
+    "17": (6, 6),
+    "18": (35, 25),
+}
+for _sid, (_x, _y) in TOWN62_PORTALS.items():
+    EXTRA_RULES[f"62/{_sid}"] = {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {"action": "show", "node": 479},
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "!=", "value": 1}},
+                "then": [{"action": "move_party", "x": _x, "y": _y}],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    }
+for _sid, (_x, _y) in TOWN73_PORTALS.items():
+    EXTRA_RULES[f"73/{_sid}"] = {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {"action": "show", "node": 29},
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "!=", "value": 1}},
+                "then": [{"action": "move_party", "x": _x, "y": _y}],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    }
+
+
 def apply_rules(data, rules):
     applied = 0
     presets = 0

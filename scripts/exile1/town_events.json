@@ -5287,6 +5287,190 @@
           "action": "show",
           "node": 478
         }
+      ],
+      "15": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 21,
+              "y": 1
+            }
+          ],
+          "else": []
+        }
+      ],
+      "16": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 6,
+              "y": 19
+            }
+          ],
+          "else": []
+        }
+      ],
+      "17": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 46,
+              "y": 19
+            }
+          ],
+          "else": []
+        }
+      ],
+      "18": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 24,
+              "y": 40
+            }
+          ],
+          "else": []
+        }
+      ],
+      "19": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 41,
+              "y": 29
+            }
+          ],
+          "else": []
+        }
+      ],
+      "20": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 18,
+              "y": 20
+            }
+          ],
+          "else": []
+        }
+      ],
+      "21": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 46,
+              "y": 1
+            }
+          ],
+          "else": []
+        }
+      ],
+      "22": [
+        {
+          "action": "show",
+          "node": 479
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 16,
+              "y": 8
+            }
+          ],
+          "else": []
+        }
       ]
     },
     "63": {
@@ -6784,6 +6968,98 @@
         {
           "action": "show",
           "node": 29
+        }
+      ],
+      "15": [
+        {
+          "action": "show",
+          "node": 29
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 24,
+              "y": 40
+            }
+          ],
+          "else": []
+        }
+      ],
+      "16": [
+        {
+          "action": "show",
+          "node": 29
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 5,
+              "y": 38
+            }
+          ],
+          "else": []
+        }
+      ],
+      "17": [
+        {
+          "action": "show",
+          "node": 29
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 6,
+              "y": 6
+            }
+          ],
+          "else": []
+        }
+      ],
+      "18": [
+        {
+          "action": "show",
+          "node": 29
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "move_party",
+              "x": 35,
+              "y": 25
+            }
+          ],
+          "else": []
         }
       ]
     },
@@ -10915,6 +11191,22 @@
       "15",
       "16",
       "17"
+    ],
+    "62": [
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22"
+    ],
+    "73": [
+      "15",
+      "16",
+      "17",
+      "18"
     ]
   },
   "outdoor_repeatable": {
