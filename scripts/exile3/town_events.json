@@ -5877,13 +5877,13 @@
           "node": 117
         },
         {
-          "action": "local_message",
-          "slot": 17
-        },
-        {
           "action": "spell",
           "school": "mage",
           "spell": 41
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ],
       "14": [
@@ -5912,6 +5912,16 @@
         {
           "action": "local_message",
           "slot": 18
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 8
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -6006,6 +6016,16 @@
         {
           "action": "local_message",
           "slot": 44
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 40
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -6105,6 +6125,16 @@
         {
           "action": "local_message",
           "slot": 17
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -6416,6 +6446,14 @@
               "slot": 22
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 27
+        },
+        {
+          "action": "local_message",
+          "slot": 22
         }
       ],
       "9": [
@@ -6563,6 +6601,14 @@
               "slot": 22
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 27
+        },
+        {
+          "action": "local_message",
+          "slot": 22
         }
       ],
       "9": [
@@ -6674,13 +6720,13 @@
           "node": 117
         },
         {
-          "action": "local_message",
-          "slot": 17
-        },
-        {
           "action": "spell",
           "school": "mage",
           "spell": 41
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ],
       "14": [
@@ -6709,6 +6755,16 @@
         {
           "action": "local_message",
           "slot": 18
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 8
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -6804,13 +6860,13 @@
           "node": 117
         },
         {
-          "action": "local_message",
-          "slot": 17
-        },
-        {
           "action": "spell",
           "school": "mage",
           "spell": 41
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ],
       "14": [
@@ -6839,6 +6895,16 @@
         {
           "action": "local_message",
           "slot": 18
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 8
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -6934,13 +7000,13 @@
           "node": 117
         },
         {
-          "action": "local_message",
-          "slot": 17
-        },
-        {
           "action": "spell",
           "school": "mage",
           "spell": 41
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ],
       "14": [
@@ -6969,6 +7035,16 @@
         {
           "action": "local_message",
           "slot": 18
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 8
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -7063,6 +7139,16 @@
         {
           "action": "local_message",
           "slot": 4
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -7164,6 +7250,16 @@
           "action": "local_message",
           "slot": 4
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "15": {
@@ -7263,6 +7359,16 @@
         {
           "action": "local_message",
           "slot": 4
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -7388,6 +7494,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "22": [
@@ -7417,6 +7531,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 12
         }
       ],
       "23": [
@@ -7566,6 +7688,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "22": [
@@ -7595,6 +7725,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 12
         }
       ],
       "23": [
@@ -7744,6 +7882,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "22": [
@@ -7773,6 +7919,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 12
         }
       ],
       "23": [
@@ -7913,6 +8067,10 @@
               "slot": 10
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "16": [
@@ -7927,16 +8085,16 @@
           "node": 87
         },
         {
-          "action": "local_message",
-          "slot": 23
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 23
         }
       ],
       "4": [
@@ -7957,6 +8115,16 @@
         {
           "action": "local_message",
           "slot": 6
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 4
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -8034,6 +8202,14 @@
               "slot": 82
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 82
+        },
+        {
+          "action": "local_message",
+          "slot": 81
         }
       ],
       "16": [
@@ -8042,16 +8218,16 @@
           "node": 152
         },
         {
-          "action": "local_message",
-          "slot": 83
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 150
+        },
+        {
+          "action": "local_message",
+          "slot": 83
         }
       ],
       "17": [
@@ -8088,6 +8264,16 @@
         {
           "action": "local_message",
           "slot": 73
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 72
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -8351,6 +8537,14 @@
               "slot": 22
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 27
+        },
+        {
+          "action": "local_message",
+          "slot": 22
         }
       ],
       "9": [
@@ -8492,6 +8686,14 @@
               "slot": 22
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 27
+        },
+        {
+          "action": "local_message",
+          "slot": 22
         }
       ],
       "9": [
@@ -8596,6 +8798,16 @@
         {
           "action": "local_message",
           "slot": 4
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -8715,6 +8927,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 10
         }
       ],
       "22": [
@@ -8744,6 +8964,14 @@
               "slot": 28
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 12
         }
       ],
       "23": [
@@ -8854,6 +9082,22 @@
               ]
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 31
+        },
+        {
+          "action": "local_message",
+          "slot": 33
+        },
+        {
+          "action": "local_message",
+          "slot": 32
+        },
+        {
+          "action": "local_message",
+          "slot": 31
         }
       ],
       "3": [
@@ -8962,6 +9206,14 @@
               "slot": 51
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 51
+        },
+        {
+          "action": "local_message",
+          "slot": 50
         }
       ],
       "21": [
@@ -9004,6 +9256,16 @@
         {
           "action": "local_message",
           "slot": 47
+        }
+      ],
+      "8": [
+        {
+          "action": "local_message",
+          "slot": 41
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -9132,6 +9394,22 @@
               ]
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 63
+        },
+        {
+          "action": "local_message",
+          "slot": 62
+        },
+        {
+          "action": "local_message",
+          "slot": 61
         }
       ],
       "11": [
@@ -9185,6 +9463,16 @@
           "action": "local_message",
           "slot": 55
         }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 58
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "25": {
@@ -9209,16 +9497,16 @@
           "node": 160
         },
         {
+          "action": "xp",
+          "value": 50
+        },
+        {
           "action": "local_message",
           "slot": 24
         },
         {
           "action": "local_message",
           "slot": 23
-        },
-        {
-          "action": "xp",
-          "value": 50
         }
       ],
       "3": [
@@ -9303,6 +9591,18 @@
               "else": []
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 18
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ],
       "6": [
@@ -9356,6 +9656,14 @@
               "slot": 82
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 82
+        },
+        {
+          "action": "local_message",
+          "slot": 81
         }
       ],
       "11": [
@@ -9634,6 +9942,16 @@
           "action": "local_message",
           "slot": 69
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 65
+        },
+        {
+          "action": "local_message",
+          "slot": 66
+        }
       ]
     },
     "29": {
@@ -9713,6 +10031,14 @@
               "slot": 76
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 76
+        },
+        {
+          "action": "local_message",
+          "slot": 77
         }
       ],
       "15": [
@@ -9880,6 +10206,16 @@
           "action": "local_message",
           "slot": 9
         }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 4
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "32": {
@@ -10017,6 +10353,14 @@
               "slot": 25
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 25
+        },
+        {
+          "action": "local_message",
+          "slot": 23
         }
       ],
       "24": [
@@ -10046,6 +10390,24 @@
               "slot": 25
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 25
+        },
+        {
+          "action": "local_message",
+          "slot": 24
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 26
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -10077,6 +10439,16 @@
         {
           "action": "local_message",
           "slot": 34
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 36
+        },
+        {
+          "action": "local_message",
+          "slot": 37
         }
       ]
     },
@@ -10135,12 +10507,12 @@
           "node": 219
         },
         {
-          "action": "local_message",
-          "slot": 1
-        },
-        {
           "action": "xp",
           "value": 5
+        },
+        {
+          "action": "local_message",
+          "slot": 1
         }
       ],
       "8": [
@@ -10183,16 +10555,16 @@
           "node": 221
         },
         {
-          "action": "local_message",
-          "slot": 11
-        },
-        {
           "action": "hp",
           "value": 70
         },
         {
           "action": "sp",
           "value": 30
+        },
+        {
+          "action": "local_message",
+          "slot": 11
         }
       ],
       "16": [
@@ -10364,13 +10736,13 @@
           "node": 234
         },
         {
-          "action": "local_message",
-          "slot": 39
-        },
-        {
           "action": "spell",
           "school": "mage",
           "spell": 36
+        },
+        {
+          "action": "local_message",
+          "slot": 39
         }
       ],
       "2": [
@@ -10383,6 +10755,36 @@
         {
           "action": "local_message",
           "slot": 40
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 33
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 35
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
+      ],
+      "11": [
+        {
+          "action": "local_message",
+          "slot": 30
+        },
+        {
+          "action": "local_message",
+          "slot": 31
         }
       ]
     },
@@ -10532,6 +10934,16 @@
         {
           "action": "local_message",
           "slot": 52
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 42
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -10757,6 +11169,14 @@
               "slot": 35
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 36
+        },
+        {
+          "action": "local_message",
+          "slot": 35
         }
       ],
       "14": [
@@ -10798,6 +11218,16 @@
           "action": "local_message",
           "slot": 38
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 43
+        },
+        {
+          "action": "local_message",
+          "slot": 44
+        }
       ]
     },
     "43": {
@@ -10818,20 +11248,30 @@
           "node": 255
         },
         {
-          "action": "local_message",
-          "slot": 61
-        },
-        {
-          "action": "local_message",
-          "slot": 62
-        },
-        {
           "action": "hp",
           "value": 30
         },
         {
           "action": "sp",
           "value": 3
+        },
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 62
+        }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 58
+        },
+        {
+          "action": "local_message",
+          "slot": 59
         }
       ]
     },
@@ -10941,6 +11381,24 @@
               "slot": 106
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 106
+        },
+        {
+          "action": "local_message",
+          "slot": 107
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 104
+        },
+        {
+          "action": "local_message",
+          "slot": 105
         }
       ]
     },
@@ -11154,6 +11612,16 @@
           "action": "local_message",
           "slot": 122
         }
+      ],
+      "8": [
+        {
+          "action": "local_message",
+          "slot": 124
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "97": {
@@ -11285,6 +11753,16 @@
           "action": "local_message",
           "slot": 122
         }
+      ],
+      "8": [
+        {
+          "action": "local_message",
+          "slot": 124
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "51": {
@@ -11316,6 +11794,16 @@
           "action": "local_message",
           "slot": 9
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "52": {
@@ -11325,16 +11813,16 @@
           "node": 288
         },
         {
+          "action": "xp",
+          "value": 10
+        },
+        {
           "action": "local_message",
           "slot": 14
         },
         {
           "action": "local_message",
           "slot": 15
-        },
-        {
-          "action": "xp",
-          "value": 10
         }
       ],
       "3": [
@@ -11430,6 +11918,14 @@
               "slot": 19
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 19
+        },
+        {
+          "action": "local_message",
+          "slot": 20
         }
       ],
       "19": [
@@ -11463,6 +11959,24 @@
               "slot": 19
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 19
+        },
+        {
+          "action": "local_message",
+          "slot": 21
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 23
         }
       ]
     },
@@ -11497,6 +12011,16 @@
           "action": "show",
           "node": 292
         }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 29
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "55": {
@@ -11520,6 +12044,14 @@
         {
           "action": "local_message",
           "slot": 11
+        },
+        {
+          "action": "local_message",
+          "slot": 7
+        },
+        {
+          "action": "local_message",
+          "slot": 8
         }
       ],
       "1": [
@@ -11538,6 +12070,16 @@
         {
           "action": "local_message",
           "slot": 35
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 32
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -11687,6 +12229,26 @@
           "action": "local_message",
           "slot": 45
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 43
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 47
+        },
+        {
+          "action": "local_message",
+          "slot": 48
+        }
       ]
     },
     "59": {
@@ -11710,6 +12272,16 @@
         {
           "action": "local_message",
           "slot": 52
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 62
         }
       ]
     },
@@ -11743,12 +12315,12 @@
           "node": 297
         },
         {
-          "action": "local_message",
-          "slot": 65
-        },
-        {
           "action": "hp",
           "value": 200
+        },
+        {
+          "action": "local_message",
+          "slot": 65
         }
       ],
       "15": [
@@ -11787,13 +12359,13 @@
           "node": 297
         },
         {
-          "action": "local_message",
-          "slot": 69
-        },
-        {
           "action": "spell",
           "school": "priest",
           "spell": 54
+        },
+        {
+          "action": "local_message",
+          "slot": 69
         }
       ],
       "19": [
@@ -11802,12 +12374,12 @@
           "node": 297
         },
         {
-          "action": "local_message",
-          "slot": 70
-        },
-        {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 70
         }
       ],
       "1": [
@@ -11877,6 +12449,16 @@
         {
           "action": "local_message",
           "slot": 79
+        }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 78
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -11949,6 +12531,16 @@
         {
           "action": "show",
           "node": 265
+        }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 33
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -12027,6 +12619,16 @@
         {
           "action": "local_message",
           "slot": 38
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 34
+        },
+        {
+          "action": "local_message",
+          "slot": 35
         }
       ]
     },
@@ -12160,6 +12762,16 @@
         {
           "action": "show",
           "node": 323
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 46
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -12320,6 +12932,14 @@
               "slot": 62
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 62
         }
       ],
       "17": [
@@ -12349,6 +12969,24 @@
               "slot": 62
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 63
+        },
+        {
+          "action": "local_message",
+          "slot": 62
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 60
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -12420,6 +13058,16 @@
           "action": "local_message",
           "slot": 5
         }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "63": {
@@ -12483,6 +13131,16 @@
         {
           "action": "local_message",
           "slot": 26
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 23
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -12749,6 +13407,16 @@
           "action": "local_message",
           "slot": 36
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 34
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "89": {
@@ -12806,12 +13474,22 @@
           "node": 344
         },
         {
-          "action": "local_message",
-          "slot": 41
-        },
-        {
           "action": "xp",
           "value": 10
+        },
+        {
+          "action": "local_message",
+          "slot": 41
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 45
+        },
+        {
+          "action": "local_message",
+          "slot": 46
         }
       ]
     },
@@ -12873,6 +13551,16 @@
           "action": "local_message",
           "slot": 3
         }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 5
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "122": {
@@ -12886,6 +13574,16 @@
         {
           "action": "show",
           "node": 383
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 6
+        },
+        {
+          "action": "local_message",
+          "slot": 7
         }
       ]
     },
@@ -12928,6 +13626,16 @@
         {
           "action": "local_message",
           "slot": 49
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 48
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -13552,16 +14260,16 @@
           "node": 345
         },
         {
-          "action": "local_message",
-          "slot": 11
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 11
         }
       ],
       "2": [
@@ -13868,6 +14576,18 @@
               "slot": 12
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 12
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 14
         }
       ]
     },
@@ -13895,6 +14615,16 @@
           "action": "local_message",
           "slot": 20
         }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 21
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "93": {
@@ -13912,6 +14642,16 @@
         {
           "action": "show",
           "node": 350
+        }
+      ],
+      "3": [
+        {
+          "action": "local_message",
+          "slot": 30
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -13941,6 +14681,16 @@
           "action": "local_message",
           "slot": 2
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "139": {
@@ -13969,6 +14719,16 @@
           "action": "local_message",
           "slot": 2
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "140": {
@@ -13996,6 +14756,16 @@
         {
           "action": "local_message",
           "slot": 2
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14026,7 +14796,16 @@
           "slot": 2
         }
       ],
-      "1": []
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
+      ]
     },
     "98": {
       "1": [
@@ -14097,6 +14876,16 @@
         {
           "action": "local_message",
           "slot": 13
+        }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14170,6 +14959,16 @@
           "action": "local_message",
           "slot": 13
         }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "143": {
@@ -14241,6 +15040,16 @@
         {
           "action": "local_message",
           "slot": 13
+        }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14314,6 +15123,16 @@
           "action": "local_message",
           "slot": 13
         }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "145": {
@@ -14385,6 +15204,16 @@
         {
           "action": "local_message",
           "slot": 13
+        }
+      ],
+      "7": [
+        {
+          "action": "local_message",
+          "slot": 61
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14502,6 +15331,16 @@
           "action": "local_message",
           "slot": 19
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "137": {
@@ -14544,6 +15383,16 @@
         {
           "action": "local_message",
           "slot": 19
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14588,6 +15437,16 @@
           "action": "local_message",
           "slot": 19
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "148": {
@@ -14630,6 +15489,16 @@
         {
           "action": "local_message",
           "slot": 19
+        }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14674,6 +15543,16 @@
           "action": "local_message",
           "slot": 19
         }
+      ],
+      "4": [
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "146": {
@@ -14711,6 +15590,16 @@
         {
           "action": "show",
           "node": 413
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 18
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -14762,6 +15651,16 @@
           "action": "local_message",
           "slot": 3
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 1
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        }
       ]
     },
     "102": {
@@ -14777,16 +15676,16 @@
           "node": 360
         },
         {
-          "action": "local_message",
-          "slot": 11
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 11
         }
       ],
       "12": [
@@ -14826,12 +15725,12 @@
           "attitude": 1
         },
         {
-          "action": "local_message",
-          "slot": 21
-        },
-        {
           "action": "xp",
           "value": 25
+        },
+        {
+          "action": "local_message",
+          "slot": 21
         }
       ],
       "2": [
@@ -14914,6 +15813,16 @@
           "action": "local_message",
           "slot": 29
         }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "156": {
@@ -14970,6 +15879,16 @@
         {
           "action": "local_message",
           "slot": 29
+        }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -15028,6 +15947,16 @@
           "action": "local_message",
           "slot": 29
         }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "158": {
@@ -15085,6 +16014,16 @@
           "action": "local_message",
           "slot": 29
         }
+      ],
+      "6": [
+        {
+          "action": "local_message",
+          "slot": 28
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "104": {
@@ -15134,6 +16073,16 @@
         {
           "action": "local_message",
           "slot": 26
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 23
+        },
+        {
+          "action": "local_message",
+          "slot": 24
         }
       ]
     },
@@ -15193,6 +16142,14 @@
               "slot": 40
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 40
+        },
+        {
+          "action": "local_message",
+          "slot": 29
         }
       ],
       "22": [
@@ -15234,6 +16191,14 @@
               "slot": 40
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 40
+        },
+        {
+          "action": "local_message",
+          "slot": 33
         }
       ],
       "25": [
@@ -15280,6 +16245,16 @@
           "action": "show",
           "node": 425
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 1
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "160": {
@@ -15302,6 +16277,16 @@
         {
           "action": "show",
           "node": 425
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 1
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -15326,6 +16311,16 @@
           "action": "show",
           "node": 425
         }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 1
+        },
+        {
+          "action": "local_message",
+          "slot": 0
+        }
       ]
     },
     "162": {
@@ -15348,6 +16343,16 @@
         {
           "action": "show",
           "node": 425
+        }
+      ],
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 1
+        },
+        {
+          "action": "local_message",
+          "slot": 0
         }
       ]
     },
@@ -15375,10 +16380,6 @@
       ],
       "2": [
         {
-          "action": "local_message",
-          "slot": 13
-        },
-        {
           "action": "branch",
           "condition": {
             "skill": {
@@ -15404,6 +16405,18 @@
               "slot": 15
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 15
+        },
+        {
+          "action": "local_message",
+          "slot": 14
         }
       ]
     },
@@ -15431,10 +16444,6 @@
       ],
       "2": [
         {
-          "action": "local_message",
-          "slot": 13
-        },
-        {
           "action": "branch",
           "condition": {
             "skill": {
@@ -15460,6 +16469,18 @@
               "slot": 15
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 15
+        },
+        {
+          "action": "local_message",
+          "slot": 14
         }
       ]
     },
@@ -15487,10 +16508,6 @@
       ],
       "2": [
         {
-          "action": "local_message",
-          "slot": 13
-        },
-        {
           "action": "branch",
           "condition": {
             "skill": {
@@ -15516,6 +16533,18 @@
               "slot": 15
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 13
+        },
+        {
+          "action": "local_message",
+          "slot": 15
+        },
+        {
+          "action": "local_message",
+          "slot": 14
         }
       ]
     },
@@ -15538,16 +16567,16 @@
           "node": 426
         },
         {
-          "action": "local_message",
-          "slot": 18
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 18
         }
       ],
       "4": [
@@ -15583,6 +16612,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 3
         }
       ],
       "15": [
@@ -15612,6 +16649,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 4
         }
       ],
       "16": [
@@ -15641,6 +16686,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 5
         }
       ],
       "17": [
@@ -15680,6 +16733,24 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 7
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 16
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ]
     },
@@ -15702,16 +16773,16 @@
           "node": 426
         },
         {
-          "action": "local_message",
-          "slot": 18
-        },
-        {
           "action": "hp",
           "value": 200
         },
         {
           "action": "sp",
           "value": 100
+        },
+        {
+          "action": "local_message",
+          "slot": 18
         }
       ],
       "4": [
@@ -15747,6 +16818,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 3
         }
       ],
       "15": [
@@ -15776,6 +16855,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 4
         }
       ],
       "16": [
@@ -15805,6 +16892,14 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 5
         }
       ],
       "17": [
@@ -15844,6 +16939,24 @@
               "slot": 2
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 2
+        },
+        {
+          "action": "local_message",
+          "slot": 7
+        }
+      ],
+      "5": [
+        {
+          "action": "local_message",
+          "slot": 16
+        },
+        {
+          "action": "local_message",
+          "slot": 17
         }
       ]
     },
@@ -15923,6 +17036,14 @@
               "slot": 14
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 13
         }
       ],
       "3": [
@@ -15996,6 +17117,14 @@
               "slot": 14
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 13
         }
       ],
       "3": [
@@ -16069,6 +17198,14 @@
               "slot": 14
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 13
         }
       ],
       "3": [
@@ -16142,6 +17279,14 @@
               "slot": 14
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 14
+        },
+        {
+          "action": "local_message",
+          "slot": 13
         }
       ],
       "3": [
@@ -16225,6 +17370,14 @@
               "value": 500
             }
           ]
+        },
+        {
+          "action": "local_message",
+          "slot": 22
+        },
+        {
+          "action": "local_message",
+          "slot": 23
         }
       ],
       "4": [

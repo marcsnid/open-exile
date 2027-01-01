@@ -20,6 +20,7 @@ from typing import Any
 INPUT_PATH = Path("/tmp/exile3-handler-ins.json")
 MESSAGE_CALL = "1008:37de"
 OTHER_MESSAGE_CALL = "1008:3812"
+GATED_MESSAGE_CALL = "10d8:0044"
 
 # A call's arguments belong to the basic block immediately preceding it.  Do
 # not collect pushes from before a branch, return, or another call: those may
@@ -99,6 +100,31 @@ def extract_handlers(
 
         for index, instruction in enumerate(instructions):
             call = instruction.get("call")
+            if call == GATED_MESSAGE_CALL:
+                counts["calls_0044"] += 1
+                pushes = nearby_pushes(instructions, index)
+                if len(pushes) != 6:
+                    counts["skipped_dynamic"] += 1
+                    continue
+                slot1 = literal_number(pushes[5])
+                slot2 = literal_number(pushes[4])
+                if (
+                    slot1 is None
+                    or slot2 is None
+                    or not 0 <= slot1 <= 299
+                    or not 0 <= slot2 <= 299
+                ):
+                    counts["skipped_dynamic"] += 1
+                    continue
+                sid = target_to_id.get(instruction.get("case_target"))
+                if sid is None:
+                    counts["skipped_unattributed"] += 1
+                    continue
+                counts["extracted_0044"] += 1
+                for town in towns:
+                    records.append((town, sid, slot1))
+                    records.append((town, sid, slot2))
+                continue
             if call == OTHER_MESSAGE_CALL:
                 counts["calls_3812"] += 1
                 pushes = nearby_pushes(instructions, index)
@@ -242,7 +268,9 @@ def main() -> None:
             f"skipped_dynamic={counts['skipped_dynamic']} "
             f"skipped_unattributed={counts['skipped_unattributed']} "
             f"calls_3812={counts['calls_3812']} "
-            f"extracted_3812={counts['extracted_3812']}"
+            f"extracted_3812={counts['extracted_3812']} "
+            f"calls_0044={counts['calls_0044']} "
+            f"extracted_0044={counts['extracted_0044']}"
         )
         return
 
