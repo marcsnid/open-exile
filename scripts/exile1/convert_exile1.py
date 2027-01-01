@@ -304,6 +304,24 @@ def normalize_terrain(record, terrain_names: list[str]) -> int:
     return replaced
 
 
+# Exile I has no open-door artwork.  Reuse the base Blades of Exile door
+# pairs so the step-change transition has a real open tile to land on.
+DOOR_CLOSED_OVERRIDES = {
+    22: (90, 129),
+    23: (90, 129),
+    24: (90, 129),
+    111: (90, 129),
+    80: (102, 130),
+    109: (102, 130),
+    110: (102, 130),
+    112: (102, 130),
+}
+DOOR_OPEN_OVERRIDES = {
+    129: (91, "Open Door", 22),
+    130: (103, "Basalt Wall w. Open Door", 80),
+}
+
+
 def build_terrain_xml(
     template_dir: Path, out_xml: Path, exile_names: list[str],
     terrain_pictures: list[int] | None = None,
@@ -331,7 +349,11 @@ def build_terrain_xml(
     blockage_map: dict[int, str] = {}
     unknown_names = 0
     for terrain_id in range(256):
-        if terrain_id < len(exile_names) and exile_names[terrain_id].strip():
+        if terrain_id in DOOR_OPEN_OVERRIDES:
+            source_name = DOOR_OPEN_OVERRIDES[terrain_id][1]
+            name = "Open Door"
+            source = blocks_by_name.get(normalize_terrain_name(source_name), floor)
+        elif terrain_id < len(exile_names) and exile_names[terrain_id].strip():
             name = exile_names[terrain_id].strip()
             source = blocks_by_name.get(normalize_terrain_name(name), floor)
         else:
@@ -371,6 +393,25 @@ def build_terrain_xml(
             special.clear()
             ET.SubElement(special, "type").text = "none"
             for flag in (-1, 0, 0):
+                ET.SubElement(special, "flag").text = str(flag)
+
+        if terrain_id in DOOR_CLOSED_OVERRIDES:
+            pic, open_id = DOOR_CLOSED_OVERRIDES[terrain_id]
+            set_child_text(block, "pic", str(pic))
+            set_child_text(block, "map", str(pic))
+            set_child_text(block, "blockage", "move-and-sight")
+            special.clear()
+            ET.SubElement(special, "type").text = "step-change"
+            for flag in (open_id, 58, 0):
+                ET.SubElement(special, "flag").text = str(flag)
+        elif terrain_id in DOOR_OPEN_OVERRIDES:
+            pic, _source_name, closed_id = DOOR_OPEN_OVERRIDES[terrain_id]
+            set_child_text(block, "pic", str(pic))
+            set_child_text(block, "map", str(pic))
+            set_child_text(block, "blockage", "none")
+            special.clear()
+            ET.SubElement(special, "type").text = "use-change"
+            for flag in (closed_id, 59, 0):
                 ET.SubElement(special, "flag").text = str(flag)
 
         blockage = block.findtext("blockage") or "none"
