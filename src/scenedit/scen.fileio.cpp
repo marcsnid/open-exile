@@ -989,12 +989,15 @@ void writeTownToXml(xml::Printer&& data, cTown& town) {
 }
 
 void writeDialogueToXml(xml::Printer&& data, cSpeech& talk, int town_num) {
+	size_t stride = talk.stride();
 	data.OpenElement("dialogue");
 	data.PushAttribute("boes", scenario.format_ed_version());
-	for(size_t i = 0; i < 10; i++) {
+	if(stride != 10)
+		data.PushAttribute("stride", stride);
+	for(size_t i = 0; i < stride; i++) {
 		cPersonality& who = talk.people[i];
 		data.OpenElement("personality");
-		data.PushAttribute("id", i + 10 * town_num);
+		data.PushAttribute("id", i + stride * town_num);
 		data.PushElement("title", who.title);
 		data.PushElement("look", who.look, !who.look.empty());
 		data.PushElement("name", who.name, !who.look.empty());

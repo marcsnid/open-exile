@@ -112,6 +112,14 @@ TEST_CASE("Loading a town dialogue definition") {
 		REQUIRE_THROWS_AS(readDialogueFromXml(move(doc), talk, 0), xBadNode);
 	}
 	
+	SECTION("With a custom personality stride") {
+		fin.open("files/talk/stride.xml");
+		doc = xmlDocFromStream(fin, "stride.xml");
+		REQUIRE_NOTHROW(readDialogueFromXml(move(doc), talk, 1));
+		REQUIRE(talk.people.size() == 20);
+		CHECK(talk.people[1].title == "Billy Kumquat");
+		CHECK(talk.stride() == 20);
+	}
 	SECTION("With the minimal required information for a personality") {
 		fin.open("files/talk/minimal.xml");
 		doc = xmlDocFromStream(fin, "minimal.xml");

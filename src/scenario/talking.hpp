@@ -102,8 +102,10 @@ public:
 		}
 		bool operator!=(const cNode& other) const { return !(*this == other); }
 	};
-	std::array<cPersonality, 10> people;
+	std::vector<cPersonality> people = std::vector<cPersonality>(10);
 	std::vector<cNode> talk_nodes;
+
+	size_t stride() const { return people.empty() ? 10 : people.size(); }
 	
 	void import_legacy(legacy::talking_record_type& old, std::vector<shop_info_t>& shops);
 	void writeTo(std::ostream& file) const;

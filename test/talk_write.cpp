@@ -46,6 +46,16 @@ TEST_CASE("Saving dialogue") {
 	talk.people[0].look = "You see a person. What an amazing sight!";
 	talk.people[0].name = "\"My name is John Smith. How do you do?\"";
 	talk.people[0].job = "\"Isn't it obvious? I test things!\"";
+	SECTION("With a custom personality stride") {
+		talk.people.resize(20);
+		talk.people[3].title = "Stride Person";
+		talk.people[3].look = "A test look.";
+		talk.people[3].name = "A test name.";
+		talk.people[3].job = "A test job.";
+		in_and_out("stride", talk, 1);
+		REQUIRE(talk.people.size() == 20);
+		CHECK(talk.people[3].title == "Stride Person");
+	}
 	SECTION("With the minimal required information for a personality") {
 		in_and_out("basic", talk);
 		CHECK(talk.people[0].title == "Test Person");

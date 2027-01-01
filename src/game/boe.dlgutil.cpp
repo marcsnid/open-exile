@@ -1095,10 +1095,11 @@ void start_talk_mode(short m_num,short personality,mon_num_t monst_type,short st
 	store_talk_face_pic = store_face_pic; ////
 
 	// Set the current town for talk strings
-	univ.town.prep_talk(personality / 10);
+	size_t talk_stride = univ.scenario.towns[univ.party.town_num]->talking.stride();
+	univ.town.prep_talk(personality / talk_stride);
 
 	// Dredge up critter's name
-	title_string = std::string(univ.town.cur_talk().people[personality % 10].title) + ":";
+	title_string = std::string(univ.town.cur_talk().people[personality % talk_stride].title) + ":";
 
 	store_pre_talk_mode = overall_mode;
 	overall_mode = MODE_TALKING;
@@ -1110,7 +1111,7 @@ void start_talk_mode(short m_num,short personality,mon_num_t monst_type,short st
 	current_talk_node = TALK_LOOK;
 	
 	// Bring up and place first strings.
-	save_talk_str1 = univ.town.cur_talk().people[personality % 10].look;
+	save_talk_str1 = univ.town.cur_talk().people[personality % talk_stride].look;
 	save_talk_str2 = "";
 	
 	dialog_history.push_back({true, false, -1, {save_talk_str1, save_talk_str2}});
@@ -1568,7 +1569,7 @@ void handle_talk_node(int which_talk_entry, bool is_redo) {
 	switch(which_talk_entry) {
 		case TALK_DUNNO:
 		SPECIAL_DUNNO:
-			save_talk_str1 = univ.town.cur_talk().people[store_personality % 10].dunno;
+			save_talk_str1 = univ.town.cur_talk().people[store_personality % univ.town.cur_talk().stride()].dunno;
 			save_talk_str2 = "";
 			if(save_talk_str1.length() < 2) save_talk_str1 = "You get no response.";
 			goto FINISH_TALK_NODE;
@@ -1579,17 +1580,17 @@ void handle_talk_node(int which_talk_entry, bool is_redo) {
 			goto FINISH_TALK_NODE;
 		case TALK_LOOK:
 		SPECIAL_LOOK:
-			save_talk_str1 = univ.town.cur_talk().people[store_personality % 10].look;
+			save_talk_str1 = univ.town.cur_talk().people[store_personality % univ.town.cur_talk().stride()].look;
 			save_talk_str2 = "";
 			goto FINISH_TALK_NODE;
 		case TALK_NAME:
 		SPECIAL_NAME:
-			save_talk_str1 = univ.town.cur_talk().people[store_personality % 10].name;
+			save_talk_str1 = univ.town.cur_talk().people[store_personality % univ.town.cur_talk().stride()].name;
 			save_talk_str2 = "";
 			goto FINISH_TALK_NODE;
 		case TALK_JOB:
 		SPECIAL_JOB:
-			save_talk_str1 = univ.town.cur_talk().people[store_personality % 10].job;
+			save_talk_str1 = univ.town.cur_talk().people[store_personality % univ.town.cur_talk().stride()].job;
 			save_talk_str2 = "";
 			goto FINISH_TALK_NODE;
 		case TALK_BUY:
@@ -1608,7 +1609,7 @@ void handle_talk_node(int which_talk_entry, bool is_redo) {
 			if(which_talk_entry == -1) goto SPECIAL_DUNNO;
 			break;
 		case TALK_RECORD:
-			if(univ.party.save_talk(univ.town.cur_talk().people[store_personality%10].title, univ.town->name, save_talk_str1, save_talk_str2)) {
+			if(univ.party.save_talk(univ.town.cur_talk().people[store_personality % univ.town.cur_talk().stride()].title, univ.town->name, save_talk_str1, save_talk_str2)) {
 				give_help(57,0);
 				play_sound(0);
 				ASB("Added to conversation notes.");

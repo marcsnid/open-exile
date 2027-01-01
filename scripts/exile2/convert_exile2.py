@@ -1501,6 +1501,7 @@ def write_town_xml(
 
 
 TALK_WILDCARD = 25
+TALK_STRIDE = 80
 
 TALK_NODE_TYPE_NAMES = {
     0: "reg",
@@ -1749,32 +1750,24 @@ def build_talk_personalities(
         for pair, records in records_by_pair.items()
     }
 
-    # BoE stores ten personalities per town, read from towns/talk<N>.xml as
-    # global ids N*10..N*10+9 and indexed by id % 10. When a town has more
-    # than ten talking slots, keep the ten with the most dialogue nodes.
+    # Each talk file declares its personality stride. The engine defaults to
+    # 10 for existing scenarios, and Exile II uses the 80 creature slots.
     pid_by_pair: dict[tuple[int, int], int] = {}
     assigned_pairs: set[tuple[int, int]] = set()
     fallback_pid: dict[int, int] = {}
     fallback_used: dict[int, bool] = {}
     for town in range(NUM_TOWNS):
-        link_ids = sorted(
-            pairs_by_town.get(town, set()),
-            key=lambda link1: (
-                -len(nodes_by_pair.get((town, link1), [])),
-                link1,
-            ),
-        )
-        for index, link1 in enumerate(link_ids[:10]):
-            pid_by_pair[(town, link1)] = town * 10 + index
+        link_ids = sorted(pairs_by_town.get(town, set()))
+        for index, link1 in enumerate(link_ids[:TALK_STRIDE]):
+            pid_by_pair[(town, link1)] = town * TALK_STRIDE + index
             assigned_pairs.add((town, link1))
-        if len(link_ids) < 10:
-            fallback_pid[town] = town * 10 + len(link_ids)
+        if len(link_ids) < TALK_STRIDE:
+            fallback_pid[town] = town * TALK_STRIDE + len(link_ids)
             fallback_used[town] = False
         else:
-            # No spare slot; unmatched creatures fall back to the first talk.
-            fallback_pid[town] = town * 10
+            fallback_pid[town] = town * TALK_STRIDE
             fallback_used[town] = True
-        for link1 in link_ids[10:]:
+        for link1 in link_ids[TALK_STRIDE:]:
             pid_by_pair[(town, link1)] = fallback_pid[town]
 
     personalities_by_town: dict[int, dict[int, dict]] = {}
@@ -1784,7 +1777,7 @@ def build_talk_personalities(
         records = records_by_pair[(town, link1)]
         person = _make_talk_personality(records)
         person["nodes"] = nodes_by_pair[(town, link1)]
-        personalities_by_town.setdefault(pid // 10, {})[pid] = person
+        personalities_by_town.setdefault(pid // TALK_STRIDE, {})[pid] = person
 
     wildcard_nodes_by_town: dict[int, list[dict]] = {}
     for town in range(NUM_TOWNS):
@@ -1796,7 +1789,7 @@ def build_talk_personalities(
             # personality is still needed by creatures using this fallback.
             person["nodes"] = []
             pid = fallback_pid[town]
-            personalities_by_town.setdefault(pid // 10, {})[pid] = person
+            personalities_by_town.setdefault(pid // TALK_STRIDE, {})[pid] = person
         if nodes:
             wildcard_nodes_by_town.setdefault(town, []).extend(nodes)
 
@@ -1825,6 +1818,10 @@ def write_talk_xml(
     wildcard_nodes: list[dict] | None = None,
 ) -> tuple[int, int]:
     text = xml_header("dialogue", "2.0.0")
+    if TALK_STRIDE != 10:
+        text = text.replace(
+            'boes="2.0.0"', f'boes="2.0.0" stride="{TALK_STRIDE}"'
+        )
     personality_count = 0
     node_count = 0
 
@@ -1853,7 +1850,7 @@ def write_talk_xml(
         text += "  </personality>\n"
         personality_count += 1
         for node in person.get("nodes", []):
-            emit_node(pid % 10, node)
+            emit_node(pid, node)
     for node in wildcard_nodes or []:
         emit_node(-2, node)
     text += "</dialogue>\n"

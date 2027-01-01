@@ -778,7 +778,7 @@ static void readTimerFromXml(xml::Element& data, cTimer& timer) {
 	data.GetText(&timer.node);
 }
 
-static void initialXmlRead(xml::Document& data, std::string root_tag, int& maj, int& min, int& rev, std::string& fname) {
+static void initialXmlRead(xml::Document& data, std::string root_tag, int& maj, int& min, int& rev, std::string& fname, int* stride_out = nullptr) {
 	// This checks that the root tag is correct and reads the format version from the boes attribute.
 	using namespace xml;
 	maj = -1; min = -1; rev = -1; // These are currently unused, but eventually might be used if the format changes
@@ -797,6 +797,8 @@ static void initialXmlRead(xml::Document& data, std::string root_tag, int& maj, 
 				maj = 2;
 				min = rev = 0;
 			}
+		} else if(name == "stride" && stride_out != nullptr) {
+			*stride_out = std::stoi(val);
 		} else throw xBadAttr(type, name, attr->Row(), attr->Column(), fname);
 	}
 	if(maj < 0 || min < 0 || rev < 0)
@@ -2152,7 +2154,11 @@ void readDialogueFromXml(xml::Document&& data, cSpeech& talk, int town_num) {
 	using namespace xml;
 	int maj, min, rev;
 	std::string fname, type, name, val;
-	initialXmlRead(data, "dialogue", maj, min, rev, fname);
+	int stride = 10;
+	initialXmlRead(data, "dialogue", maj, min, rev, fname, &stride);
+	if(stride <= 0)
+		throw xBadVal("dialogue", "stride", std::to_string(stride), data.FirstChildElement()->Row(), data.FirstChildElement()->Column(), fname);
+	talk.people.resize(stride);
 	int num_nodes = 0;
 	Iterator<Attribute> attr;
 	Iterator<Element> elem;
@@ -2161,9 +2167,9 @@ void readDialogueFromXml(xml::Document&& data, cSpeech& talk, int town_num) {
 		if(type == "personality") {
 			int id;
 			elem->GetAttribute("id", &id);
-			if(id < town_num * 10 || id >= (town_num + 1) * 10)
+			if(id < town_num * stride || id >= (town_num + 1) * stride)
 				throw xBadVal(type, "id", std::to_string(id), elem->Row(), elem->Column(), fname);
-			id %= 10;
+			id %= stride;
 			std::set<std::string> reqs = {"title", "look", "name", "job"};
 			Iterator<Element> who;
 			for(who = who.begin(elem.Get()); who != who.end(); who++) {

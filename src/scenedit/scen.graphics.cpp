@@ -561,7 +561,7 @@ static void apply_mode_buttons() {
 			char s[15] = "    ,      ";
 			for(short i = 0; i < 10; i++) {
 				std::ostringstream strb;
-				strb << "Personality " << (i + cur_town * 10) << " - " << town->talking.people[i].title;
+				strb << "Personality " << (i + cur_town * town->talking.stride()) << " - " << town->talking.people[i].title;
 				set_rb(i,RB_PERSONALITY, i, strb.str());
 			}
 			size_t n_nodes = town->talking.talk_nodes.size();
