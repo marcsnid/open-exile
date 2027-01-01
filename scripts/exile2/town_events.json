@@ -13827,5 +13827,955 @@
         "gold": 100
       }
     }
+  },
+  "outdoor_events": {
+    "0": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3064
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3068
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3067
+        },
+        {
+          "action": "message",
+          "string_id": 3066
+        }
+      ]
+    },
+    "1": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3060
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3058
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3054
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3055
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3056
+        }
+      ],
+      "8": [
+        {
+          "action": "message",
+          "string_id": 3053
+        }
+      ]
+    },
+    "2": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3047
+        },
+        {
+          "action": "message",
+          "string_id": 3048
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3049
+        },
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3050
+        }
+      ],
+      "11": [
+        {
+          "action": "message",
+          "string_id": 3046
+        }
+      ],
+      "12": [
+        {
+          "action": "message",
+          "string_id": 3052
+        }
+      ],
+      "14": [
+        {
+          "action": "message",
+          "string_id": 3052
+        }
+      ]
+    },
+    "3": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3028
+        },
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3032
+        },
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3034
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3033
+        },
+        {
+          "action": "message",
+          "string_id": 3037
+        }
+      ],
+      "8": [
+        {
+          "action": "message",
+          "string_id": 3029
+        }
+      ],
+      "9": [
+        {
+          "action": "message",
+          "string_id": 3039
+        },
+        {
+          "action": "message",
+          "string_id": 3038
+        }
+      ],
+      "11": [
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ]
+    },
+    "5": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3006
+        },
+        {
+          "action": "message",
+          "string_id": 3007
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3005
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3008
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3003
+        }
+      ]
+    },
+    "6": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3011
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3013
+        },
+        {
+          "action": "message",
+          "string_id": 3014
+        }
+      ]
+    },
+    "10": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3061
+        }
+      ],
+      "14": [
+        {
+          "action": "message",
+          "string_id": 3049
+        }
+      ]
+    },
+    "11": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3049
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3051
+        },
+        {
+          "action": "message",
+          "string_id": 3052
+        },
+        {
+          "action": "message",
+          "string_id": 3057
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3053
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3054
+        }
+      ]
+    },
+    "12": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3021
+        },
+        {
+          "action": "message",
+          "string_id": 3025
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3039
+        },
+        {
+          "action": "message",
+          "string_id": 3040
+        },
+        {
+          "action": "message",
+          "string_id": 3038
+        }
+      ]
+    },
+    "13": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3002
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3006
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3003
+        }
+      ]
+    },
+    "15": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3018
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3017
+        }
+      ]
+    },
+    "18": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3064
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3065
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3066
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3067
+        }
+      ]
+    },
+    "19": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3030
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3032
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        },
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ]
+    },
+    "20": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3046
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3039
+        },
+        {
+          "action": "message",
+          "string_id": 3040
+        },
+        {
+          "action": "message",
+          "string_id": 3038
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3044
+        },
+        {
+          "action": "message",
+          "string_id": 3043
+        },
+        {
+          "action": "message",
+          "string_id": 3047
+        }
+      ]
+    },
+    "22": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3015
+        },
+        {
+          "action": "message",
+          "string_id": 3014
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3008
+        },
+        {
+          "action": "message",
+          "string_id": 3009
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3011
+        }
+      ]
+    },
+    "24": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3065
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3066
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3066
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3067
+        }
+      ]
+    },
+    "26": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3054
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3058
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3059
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3055
+        }
+      ],
+      "8": [
+        {
+          "action": "message",
+          "string_id": 3061
+        },
+        {
+          "action": "message",
+          "string_id": 3057
+        },
+        {
+          "action": "message",
+          "string_id": 3062
+        }
+      ],
+      "11": [
+        {
+          "action": "message",
+          "string_id": 3060
+        },
+        {
+          "action": "message",
+          "string_id": 3063
+        }
+      ]
+    },
+    "27": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3048
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3050
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3051
+        },
+        {
+          "action": "message",
+          "string_id": 3052
+        }
+      ]
+    },
+    "28": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3034
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3036
+        },
+        {
+          "action": "message",
+          "string_id": 3035
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3037
+        }
+      ]
+    },
+    "29": {
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3018
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3020
+        },
+        {
+          "action": "message",
+          "string_id": 3019
+        }
+      ]
+    },
+    "30": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3024
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3015
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3028
+        }
+      ]
+    },
+    "31": {
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3005
+        },
+        {
+          "action": "message",
+          "string_id": 3006
+        },
+        {
+          "action": "message",
+          "string_id": 3009
+        }
+      ]
+    },
+    "32": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3055
+        },
+        {
+          "action": "message",
+          "string_id": 3056
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3059
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3058
+        }
+      ]
+    },
+    "33": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3049
+        }
+      ],
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3050
+        },
+        {
+          "action": "message",
+          "string_id": 3051
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3052
+        },
+        {
+          "action": "message",
+          "string_id": 3053
+        }
+      ]
+    },
+    "36": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3032
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3035
+        }
+      ]
+    },
+    "38": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3020
+        },
+        {
+          "action": "message",
+          "string_id": 3019
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3021
+        },
+        {
+          "action": "message",
+          "string_id": 3022
+        }
+      ]
+    },
+    "39": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3017
+        },
+        {
+          "action": "message",
+          "string_id": 3016
+        },
+        {
+          "action": "message",
+          "string_id": 3014
+        }
+      ]
+    },
+    "40": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3051
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3052
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3053
+        }
+      ],
+      "11": [
+        {
+          "action": "message",
+          "string_id": 3054
+        },
+        {
+          "action": "message",
+          "string_id": 3055
+        }
+      ]
+    },
+    "43": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3027
+        },
+        {
+          "action": "message",
+          "string_id": 3028
+        }
+      ],
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3036
+        }
+      ]
+    },
+    "44": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3021
+        }
+      ],
+      "3": [
+        {
+          "action": "message",
+          "string_id": 3024
+        },
+        {
+          "action": "message",
+          "string_id": 3023
+        }
+      ]
+    },
+    "45": {
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3019
+        }
+      ]
+    },
+    "46": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3009
+        },
+        {
+          "action": "message",
+          "string_id": 3010
+        },
+        {
+          "action": "message",
+          "string_id": 3013
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3012
+        }
+      ]
+    },
+    "47": {
+      "8": [
+        {
+          "action": "message",
+          "string_id": 3005
+        }
+      ]
+    },
+    "51": {
+      "1": [
+        {
+          "action": "message",
+          "string_id": 3030
+        },
+        {
+          "action": "message",
+          "string_id": 3031
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3033
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3034
+        }
+      ],
+      "7": [
+        {
+          "action": "message",
+          "string_id": 3036
+        }
+      ]
+    },
+    "52": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3023
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3027
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3024
+        },
+        {
+          "action": "message",
+          "string_id": 3026
+        },
+        {
+          "action": "message",
+          "string_id": 3025
+        }
+      ],
+      "9": [
+        {
+          "action": "message",
+          "string_id": 3028
+        }
+      ]
+    },
+    "53": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3008
+        },
+        {
+          "action": "message",
+          "string_id": 3007
+        },
+        {
+          "action": "message",
+          "string_id": 3009
+        }
+      ],
+      "5": [
+        {
+          "action": "message",
+          "string_id": 3010
+        }
+      ]
+    },
+    "54": {
+      "2": [
+        {
+          "action": "message",
+          "string_id": 3006
+        }
+      ]
+    },
+    "55": {
+      "4": [
+        {
+          "action": "message",
+          "string_id": 3014
+        }
+      ],
+      "6": [
+        {
+          "action": "message",
+          "string_id": 3012
+        }
+      ],
+      "8": [
+        {
+          "action": "message",
+          "string_id": 3016
+        }
+      ]
+    }
   }
 }

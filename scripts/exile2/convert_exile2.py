@@ -201,6 +201,7 @@ TOWN_EVENT_DATA = json.loads(
 TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
+OUTDOOR_EVENTS = TOWN_EVENT_DATA.get("outdoor_events", {})
 
 # Match Exile III's encounter markers, which start above party-status rows.
 ENCOUNTER_SDF_ROW = 310
@@ -560,7 +561,7 @@ def _town_event_table(
     record: ex2.TownRecord | ex2.OutdoorRecord,
 ) -> dict[str, list[dict]]:
     if not isinstance(record, ex2.TownRecord):
-        return {}
+        return dict(OUTDOOR_EVENTS.get(str(record.index), {}))
     events = dict(TOWN_EVENTS.get(str(record.index), {}))
     for (town, command), spec in DYNAMIC_DIALOGUE_COMMANDS.items():
         if town != record.index:
@@ -681,8 +682,12 @@ def build_special_nodes(
     strings: list[str] = []
     special_nodes: dict[int, dict] = {}
     events = _town_event_table(record)
-    conditions = TOWN_EVENT_CONDITIONS.get(str(record.index), {})
-    writes = TOWN_EVENT_WRITES.get(str(record.index), {})
+    if isinstance(record, ex2.TownRecord):
+        conditions = TOWN_EVENT_CONDITIONS.get(str(record.index), {})
+        writes = TOWN_EVENT_WRITES.get(str(record.index), {})
+    else:
+        conditions = {}
+        writes = {}
     keys = ("messages", "buttons", "set_sdfs", "give_items", "text_controls")
     for sid in sorted(_used_special_ids(record, dim)):
         event_actions = events.get(str(sid))
