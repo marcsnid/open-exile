@@ -163,7 +163,7 @@ if-sdf-mask
 if-dialog-result
 if-spot
 if-free-slot
-
+if-sector
 
 
 
@@ -202,7 +202,7 @@ spell-pat-field
 spell-pat-boom
 relocate
 label
-
+spawn-random
 
 
 

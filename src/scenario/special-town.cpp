@@ -9,7 +9,7 @@
 #include "special-conditions.hpp"
 
 // Note: If adding a new node type below, be sure to adjust the end point here too.
-node_category_info_t CAT_TOWN{eSpecType::MAKE_TOWN_HOSTILE, eSpecType::TOWN_PLACE_LABEL};
+node_category_info_t CAT_TOWN{eSpecType::MAKE_TOWN_HOSTILE, eSpecType::TOWN_SPAWN_RANDOM};
 
 namespace {
 	node_properties_t S_ATTITUDE = node_builder_t(eSpecType::MAKE_TOWN_HOSTILE)
@@ -166,5 +166,13 @@ namespace {
 		.msg1(eSpecPicker::MSG_SINGLE)
 		.loc(eSpecField::EX1A, eSpecField::EX1B, eLocType::ACTIVE_TOWN)
 		.ex2a(STRT_LABEL_ALIGN)
+		.no_preview();
+	node_properties_t S_SPAWN_RANDOM = node_builder_t(eSpecType::TOWN_SPAWN_RANDOM)
+		.msg()
+		.ex1a(eSpecPicker::NONE)
+		.ex1b(eSpecPicker::NONE)
+		.ex1c(STRT_MONST)
+		.ex2a(eSpecPicker::NONE)
+		.ex2b(eSpecPicker::NONE)
 		.no_preview();
 }

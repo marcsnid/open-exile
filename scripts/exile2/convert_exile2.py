@@ -208,6 +208,12 @@ OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
 ENCOUNTER_SDF_ROW = 310
 ENCOUNTER_SDF_COLUMNS = 50
 ENCOUNTER_SDF_SLOT = 0
+# Marker SDF cells for Exile II map_b bit-2 specials that clear themselves.
+# Rows 330..338 are unused by native state, town flags, and converter
+# bookkeeping (which uses 339..347).
+CLEARED_SDF_ROW = 330
+CLEARED_SDF_COLUMNS = 50
+CLEARED_SDF_SLOT = 0
 
 
 def esc(text: str) -> str:
@@ -674,6 +680,30 @@ def _used_special_ids(
     return used
 
 
+
+def _event_action_names(event_list) -> set[str]:
+    if isinstance(event_list, dict):
+        event_list = [event_list]
+    names: set[str] = set()
+    for event in event_list:
+        if not isinstance(event, dict):
+            continue
+        action = event.get("action")
+        if action:
+            names.add(action)
+        if action == "branch":
+            names.update(_event_action_names(event.get("then", [])))
+            names.update(_event_action_names(event.get("else", [])))
+    return names
+
+
+def _allocate_cleared_sdf() -> tuple[int, int]:
+    global CLEARED_SDF_SLOT
+    slot = CLEARED_SDF_SLOT
+    CLEARED_SDF_SLOT += 1
+    return CLEARED_SDF_ROW + slot // CLEARED_SDF_COLUMNS, slot % CLEARED_SDF_COLUMNS
+
+
 def build_special_nodes(
     record: ex2.TownRecord | ex2.OutdoorRecord,
     dim: int,
@@ -704,6 +734,9 @@ def build_special_nodes(
                 ENCOUNTER_SDF_ROW + slot // ENCOUNTER_SDF_COLUMNS,
                 slot % ENCOUNTER_SDF_COLUMNS,
             )
+            clear_marker = None
+            if "clear_special" in _event_action_names(event_actions):
+                clear_marker = _allocate_cleared_sdf()
             # Each one-shot node checks its own SDF, so the whole chain must
             # share one marker to keep the event from running again.
             def convert_event_actions(event_list):
@@ -800,6 +833,110 @@ def build_special_nodes(
                                 "ex2": (0, -1, -1),
                             },
                         ))
+                    elif event["action"] == "damage":
+                        converted.append((
+                            "damage",
+                            {
+                                "ex1": (event["amount"], 1, -1),
+                                "ex2": (0, event.get("type", 4), -1),
+                            },
+                        ))
+                    elif event["action"] == "status":
+                        converted.append((
+                            "status",
+                            {
+                                "ex1": (
+                                    event["strength"],
+                                    1 if event.get("harm", True) else 0,
+                                    event["status"],
+                                ),
+                            },
+                        ))
+                    elif event["action"] == "heal":
+                        converted.append((
+                            "hp",
+                            {"ex1": (event["amount"], 0, -1)},
+                        ))
+                    elif event["action"] == "gold":
+                        amount = event["amount"]
+                        converted.append((
+                            "gold",
+                            {"ex1": (abs(amount), int(amount < 0), -1)},
+                        ))
+                    elif event["action"] == "food":
+                        amount = event["amount"]
+                        converted.append((
+                            "food",
+                            {"ex1": (abs(amount), int(amount < 0), -1)},
+                        ))
+                    elif event["action"] == "sp":
+                        converted.append((
+                            "sp",
+                            {"ex1": (event["amount"], 0, -1)},
+                        ))
+                    elif event["action"] == "select_random_pc":
+                        converted.append((
+                            "select-pc",
+                            {
+                                "ex1": (0, -1, -1),
+                                "ex2": (1, -1, -1),
+                            },
+                        ))
+                    elif event["action"] == "move_party":
+                        converted.append((
+                            "move-party",
+                            {
+                                "ex1": (event["x"], event["y"], -1),
+                                "ex2": (0, -1, -1),
+                            },
+                        ))
+                    elif event["action"] == "set_sector":
+                        converted.append((
+                            "set-sector",
+                            {
+                                "ex1": (event["sector_x"], event["sector_y"], -1),
+                                "ex2": (event["x"], event["y"], -1),
+                            },
+                        ))
+                    elif event["action"] == "force_town":
+                        converted.append((
+                            "force-town",
+                            {
+                                "ex1": (event["town"], -1, -1),
+                                "ex2": (event["x"], event["y"], -1),
+                            },
+                        ))
+                    elif event["action"] == "create_wandering":
+                        converted.append(("make-out-wandering", {}))
+                    elif event["action"] == "spawn_random":
+                        converted.append((
+                            "spawn-random",
+                            {
+                                "ex1": (
+                                    event["x1"],
+                                    event["y1"],
+                                    event["monster"],
+                                ),
+                                "ex2": (event["x2"], event["y2"], -1),
+                            },
+                        ))
+                    elif event["action"] == "clear_special":
+                        if clear_marker is not None:
+                            converted.append((
+                                "set-sdf",
+                                {
+                                    "sdf": clear_marker,
+                                    "ex1": (1, -1, -1),
+                                },
+                            ))
+                    elif event["action"] == "set_sdf":
+                        converted.append((
+                            "set-sdf",
+                            {
+                                "sdf": (event["row"], event["col"]),
+                                "ex1": (event["value"], -1, -1),
+                            },
+                        ))
                     elif event["action"] == "branch":
                         converted.append((
                             "branch",
@@ -821,6 +958,20 @@ def build_special_nodes(
             event_condition = (
                 normalized if _supported_event_condition(normalized) else None
             )
+            if clear_marker is not None:
+                marker_condition = {
+                    "sdf_eq": {
+                        "row": clear_marker[0],
+                        "col": clear_marker[1],
+                        "value": 0,
+                    }
+                }
+                if event_condition is None:
+                    event_condition = marker_condition
+                else:
+                    event_condition = {
+                        "and": [event_condition, marker_condition]
+                    }
             # Complex time expressions retain the existing time-only guard.
             event_time = (
                 normalized.get("time")
@@ -1583,24 +1734,26 @@ def build_talk_personalities(
                 pairs_by_town.setdefault(dialogue.index, set()).add(record.link1)
             records_by_pair.setdefault(pair, []).append(record)
 
-    next_pid = 0
-
-    def allocate_pid() -> int:
-        nonlocal next_pid
-        if next_pid >= NUM_TOWNS * 10:
-            raise ValueError("Not enough BoE personality slots")
-        pid = next_pid
-        next_pid += 1
-        return pid
-
+    # BoE stores ten personalities per town, read from towns/talk<N>.xml as
+    # global ids N*10..N*10+9 and indexed by id % 10.
     pid_by_pair: dict[tuple[int, int], int] = {}
+    assigned_pairs: set[tuple[int, int]] = set()
     fallback_pid: dict[int, int] = {}
+    fallback_used: dict[int, bool] = {}
     for town in range(NUM_TOWNS):
-        for link1 in sorted(pairs_by_town.get(town, set())):
-            pid_by_pair[(town, link1)] = allocate_pid()
-        # Keep a real fallback personality so every converted creature has a
-        # valid BoE people entry, even when its town has no dialogue records.
-        fallback_pid[town] = allocate_pid()
+        link_ids = sorted(pairs_by_town.get(town, set()))
+        for index, link1 in enumerate(link_ids[:10]):
+            pid_by_pair[(town, link1)] = town * 10 + index
+            assigned_pairs.add((town, link1))
+        if len(link_ids) < 10:
+            fallback_pid[town] = town * 10 + len(link_ids)
+            fallback_used[town] = False
+        else:
+            # No spare slot; unmatched creatures fall back to the first talk.
+            fallback_pid[town] = town * 10
+            fallback_used[town] = True
+        for link1 in link_ids[10:]:
+            pid_by_pair[(town, link1)] = fallback_pid[town]
 
     skipped = {
         key: 0
@@ -1619,6 +1772,8 @@ def build_talk_personalities(
 
     personalities_by_town: dict[int, dict[int, dict]] = {}
     for (town, link1), pid in pid_by_pair.items():
+        if (town, link1) not in assigned_pairs:
+            continue
         records = records_by_pair[(town, link1)]
         person = _make_talk_personality(records)
         person["nodes"] = nodes_by_pair[(town, link1)]
@@ -1627,15 +1782,16 @@ def build_talk_personalities(
     wildcard_nodes_by_town: dict[int, list[dict]] = {}
     for town in range(NUM_TOWNS):
         records = records_by_pair.get((town, TALK_WILDCARD), [])
-        person = _make_talk_personality(records)
-        # Wildcard nodes are emitted separately with for=-2. The allocated
-        # personality is still needed by creatures using this fallback.
-        person["nodes"] = []
-        pid = fallback_pid[town]
-        personalities_by_town.setdefault(pid // 10, {})[pid] = person
         nodes = nodes_by_pair.get((town, TALK_WILDCARD), [])
+        if not fallback_used[town]:
+            person = _make_talk_personality(records)
+            # Wildcard nodes are emitted separately with for=-2. The allocated
+            # personality is still needed by creatures using this fallback.
+            person["nodes"] = []
+            pid = fallback_pid[town]
+            personalities_by_town.setdefault(pid // 10, {})[pid] = person
         if nodes:
-            wildcard_nodes_by_town.setdefault(pid // 10, []).extend(nodes)
+            wildcard_nodes_by_town.setdefault(town, []).extend(nodes)
 
     creature_pids: dict[int, dict[int, int]] = {}
     for town in range(NUM_TOWNS):
@@ -1761,9 +1917,10 @@ def write_outdoor_xml(
 
 
 def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
-    global ENCOUNTER_SDF_SLOT
+    global ENCOUNTER_SDF_SLOT, CLEARED_SDF_SLOT
 
     ENCOUNTER_SDF_SLOT = 0
+    CLEARED_SDF_SLOT = 0
     data = ex2.load_exile2(game_dir)
     string_resources = ex2.read_ne_string_resources(data.exe_bytes)
     dialogue_data = ex2.read_town_dialogue(data.exe_bytes)

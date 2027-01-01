@@ -3549,6 +3549,11 @@ void ifthen_spec(const runtime_state& ctx) {
 						break;
 					}
 			break;
+		case eSpecType::IF_SECTOR:
+			if((spec.ex1a < 0 || spec.ex1a == univ.party.outdoor_corner.x)
+			   && (spec.ex1b < 0 || spec.ex1b == univ.party.outdoor_corner.y))
+				ctx.next_spec = spec.ex1c;
+			break;
 		case eSpecType::IF_FIELDS:
 			if(is_out()) break;
 			if(!isValidField(spec.m1, false)) {
@@ -4002,6 +4007,25 @@ void townmode_spec(const runtime_state& ctx) {
 			place_monster(spec.ex2a,l,spec.ex2b);
 			*ctx.redraw = true;
 			break;
+		case eSpecType::TOWN_SPAWN_RANDOM: {
+			short x1 = min(spec.ex1a, spec.ex2a), x2 = max(spec.ex1a, spec.ex2a);
+			short y1 = min(spec.ex1b, spec.ex2b), y2 = max(spec.ex1b, spec.ex2b);
+			for(short tries = 0; tries < 100; tries++) {
+				location spot(get_ran(1, x1, x2), get_ran(1, y1, y2));
+				if(!univ.town.is_on_map(spot.x, spot.y) || is_blocked(spot)) continue;
+				bool occupied = univ.party.town_loc == spot;
+				for(const cCreature& monst : univ.town.monst)
+					if(monst.is_alive() && monst.cur_loc == spot) {
+						occupied = true;
+						break;
+					}
+				if(occupied) continue;
+				place_monster(spec.ex1c, spot, 0);
+				break;
+			}
+			*ctx.redraw = true;
+			break;
+		}
 		case eSpecType::TOWN_DESTROY_MONST:
 			if(spec.ex1a >= 0 && spec.ex1b >= 0) {
 				iLiving* monst = univ.target_there(l, TARG_MONST);

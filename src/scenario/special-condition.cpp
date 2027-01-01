@@ -9,7 +9,7 @@
 #include "special-conditions.hpp"
 
 // Note: If adding a new node type below, be sure to adjust the end point here too.
-node_category_info_t CAT_COND{eSpecType::IF_SDF, eSpecType::IF_HAVE_FREE_SLOT};
+node_category_info_t CAT_COND{eSpecType::IF_SDF, eSpecType::IF_SECTOR};
 
 namespace {
 	node_properties_t S_SDF = node_builder_t(eSpecType::IF_SDF)
@@ -110,6 +110,11 @@ namespace {
 		.no_preview();
 	node_properties_t S_HAVE_FREE_SLOT = node_builder_t(eSpecType::IF_HAVE_FREE_SLOT)
 		.ex1b(eSpecPicker::NODE)
+		.no_preview();
+	node_properties_t S_SECTOR = node_builder_t(eSpecType::IF_SECTOR)
+		.ex1a(eSpecPicker::NONE)
+		.ex1b(eSpecPicker::NONE)
+		.ex1c(eSpecPicker::NODE)
 		.no_preview();
 	node_properties_t S_FIELDS = node_builder_t(eSpecType::IF_FIELDS)
 		.rect(eLocType::ACTIVE_TOWN)

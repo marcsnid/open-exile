@@ -8,6 +8,7 @@
 
 #include "strdlog.hpp"
 
+#include <iostream>
 #include <sstream>
 #include "tools/winutil.hpp"
 #include "dialogxml/modern/modern.hpp"
@@ -97,9 +98,13 @@ void cStrDlog::show(){
 }
 
 static void giveError(pic_num_t pic, std::string title, std::string str1, std::string str2, cDialog* parent) {
-	// If giveError() is called before UI is initialized, print to console
+	// Always mirror the message to the console so headless runs and tests see it.
+	std::cerr << title << std::endl << str1 << std::endl;
+	if(!str2.empty()) std::cerr << str2 << std::endl;
+	std::cerr.flush();
+
+	// If giveError() is called before UI is initialized, the console line is all we can do
 	if (!cDialog::wasInitCalled()) {
-		std::cout << title << std::endl << str1 << std::endl << str2 << std::endl;
 		return;
 	}
 

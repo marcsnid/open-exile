@@ -673,6 +673,56 @@ def _lower_condition(
             )
         ]
 
+    if "party_size" in cond:
+        fields = cond["party_size"]
+        op = fields["op"]
+        value = fields["value"]
+        only = fields.get("only_living", True)
+        if op == "==":
+            return [
+                serialize_special_node(
+                    "if-party-size",
+                    node_id,
+                    ex1=(0 if only else 1, true_id, -1),
+                    ex2=(0, value, -1),
+                    jump=false_id,
+                )
+            ]
+        if op in (">", ">="):
+            threshold = value + 1 if op == ">" else value
+            return [
+                serialize_special_node(
+                    "if-party-size",
+                    node_id,
+                    ex1=(0 if only else 1, true_id, -1),
+                    ex2=(1, threshold, -1),
+                    jump=false_id,
+                )
+            ]
+        raise ValueError(f"unsupported party size comparison: {op}")
+
+    if "sector_x" in cond or "sector_y" in cond:
+        if "sector_x" in cond:
+            fields = cond["sector_x"]
+            x, y = fields["value"], -1
+            op = fields["op"]
+        else:
+            fields = cond["sector_y"]
+            x, y = -1, fields["value"]
+            op = fields["op"]
+        if op not in ("==", "!="):
+            raise ValueError(f"unsupported sector comparison: {op}")
+        if op == "!=":
+            true_id, false_id = false_id, true_id
+        return [
+            serialize_special_node(
+                "if-sector",
+                node_id,
+                ex1=(x, y, true_id),
+                jump=false_id,
+            )
+        ]
+
     if "ter_equals" in cond:
         fields = cond["ter_equals"]
         if fields.get("not", False):

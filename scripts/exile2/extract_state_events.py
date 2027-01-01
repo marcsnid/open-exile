@@ -474,6 +474,303 @@ def apply(data):
     writes.get("39", {}).pop("15", None)
     conditions.get("39", {}).pop("15", None)
 
+
+    # --- Remaining decoded handler cases (2027-01-01 pass) ---
+    # These rules are hardcoded in the original EXE handlers or recover helper
+    # side effects that the generic extractors could not infer.
+
+    def set_event(town, sid, actions):
+        events.setdefault(str(town), {})[str(sid)] = actions
+
+    def drop_condition(town, sid):
+        conditions.get(str(town), {}).pop(str(sid), None)
+
+    def drop_writes(town, sid):
+        writes.get(str(town), {}).pop(str(sid), None)
+
+    # Town 6 sid 4: a one-shot trap that inflicts dumbfound and disease on
+    # every PC while SDF(6,4) is unset and SDF(6,5) is positive.
+    set_event(6, 4, [
+        {"action": "status", "status": 9, "strength": 7, "harm": True},
+        {"action": "status", "status": 7, "strength": 8, "harm": True},
+    ])
+    conditions.setdefault("6", {})["4"] = {
+        "all": [
+            {"sdf_eq": {"row": 6, "col": 4, "value": 0}},
+            {"sdf_cmp": {"row": 6, "col": 5, "op": ">", "value": 0}},
+        ]
+    }
+    writes.setdefault("6", {})["4"] = [
+        {"set_sdf": {"row": 6, "col": 4, "value": 20}}
+    ]
+
+    # Town 9 sid 17: message slot is SDF(106,7) + 0x38 under message bank 2007.
+    # Lower the dynamic slot as a chain over the populated message slots.
+    chain = []
+    for value in range(0, 41):
+        branch_actions = [{"action": "message", "string_id": 1656 + value}]
+        node = {
+            "action": "branch",
+            "condition": {"sdf_eq": {"row": 106, "col": 7, "value": value}},
+            "then": branch_actions,
+            "else": chain,
+        }
+        chain = [node]
+    set_event(9, 17, chain)
+
+    # Town 16 default branch: all unlisted special ids share the floor-rune
+    # behavior. The event word 21 gate and dialog result select damage and
+    # whether the rune is permanently disarmed.
+    default_16 = [1, 2, 3, 4, 5, 7, 10, 11, 13, 15] + list(range(30, 43))
+    rune_actions = [
+        {
+            "action": "branch",
+            "condition": {"event_word": {"index": 21, "op": "==", "value": 0}},
+            "then": [
+                {"action": "message", "string_id": 2201},
+                {"action": "damage", "amount": 100, "type": 4},
+            ],
+            "else": [
+                {"action": "show", "node": 166},
+                {
+                    "action": "branch",
+                    "condition": {"dialog_result": {"op": "==", "value": 3}},
+                    "then": [
+                        {"action": "message", "string_id": 2201},
+                        {"action": "damage", "amount": 100, "type": 4},
+                    ],
+                    "else": [
+                        {
+                            "action": "branch",
+                            "condition": {"dialog_result": {"op": "==", "value": 2}},
+                            "then": [
+                                {"action": "message", "string_id": 2202},
+                                {"action": "damage", "amount": 10, "type": 4},
+                                {"action": "clear_special"},
+                            ],
+                            "else": [],
+                        }
+                    ],
+                },
+            ],
+        }
+    ]
+    for sid in default_16:
+        set_event(16, sid, rune_actions)
+        drop_condition(16, sid)
+
+    # Town 16 sid 6: set the state flag after the message.
+    set_event(16, 6, [
+        {"action": "message", "string_id": 2206},
+        {"action": "set_sdf", "row": 16, "col": 6, "value": 1},
+    ])
+
+    # Town 16 sid 8: the glowing portal goes to the Tower of Magi (town 3).
+    set_event(16, 8, [
+        {"action": "show", "node": 35},
+        {
+            "action": "branch",
+            "condition": {"dialog_result": {"op": "==", "value": 2}},
+            "then": [
+                {"action": "set_sector", "sector_x": 6, "sector_y": 5, "x": 36, "y": 43},
+                {"action": "force_town", "town": 3, "x": 36, "y": 35},
+            ],
+            "else": [],
+        },
+    ])
+
+    # Town 16 sid 14: lever dialog then message and portcullis terrain toggle.
+    set_event(16, 14, [
+        {"action": "show", "node": 277},
+        {
+            "action": "branch",
+            "condition": {"dialog_result": {"op": "==", "value": 2}},
+            "then": [
+                {"action": "message", "string_id": 2205},
+                {
+                    "action": "branch",
+                    "condition": {"ter_equals": {"x": 4, "y": 35, "ter": 50}},
+                    "then": [{"action": "change_ter", "x": 4, "y": 35, "ter": 51}],
+                    "else": [{"action": "change_ter", "x": 4, "y": 35, "ter": 50}],
+                },
+            ],
+            "else": [],
+        },
+    ])
+
+    # Town 16 sids 16..20: fixed in-town portal destinations from the
+    # handler's location table at 1158:3b80.
+    portal_dest_16 = {
+        16: (55, 49),
+        17: (55, 34),
+        18: (35, 26),
+        19: (21, 55),
+        20: (49, 27),
+    }
+    for sid, (x, y) in portal_dest_16.items():
+        set_event(16, sid, [
+            {"action": "show", "node": 35},
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [{"action": "move_party", "x": x, "y": y}],
+                "else": [],
+            },
+        ])
+
+    # Town 35 sid 11: spawn a Ghast in the room at a random unoccupied tile.
+    # The original chooses x in 4..11 and y in 37..43.
+    set_event(35, 11, [
+        {"action": "spawn_random", "x1": 4, "x2": 11, "y1": 37, "y2": 43,
+         "monster": 62},
+    ])
+
+    # Town 45 sids 17..19 and town 101 sids 21..26: create a wandering
+    # monster and disarm the special tile.
+    for town, sids in ((45, (17, 18, 19)), (101, (21, 22, 23, 24, 25, 26))):
+        for sid in sids:
+            set_event(town, sid, [
+                {"action": "create_wandering"},
+                {"action": "clear_special"},
+            ])
+
+    # Town 93 sids 1 and 8: the Barrier Tunnel sends the party to the other
+    # side of the barrier depending on the outdoor sector they entered from.
+    set_event(93, 1, [
+        {
+            "action": "branch",
+            "condition": {"sector_x": {"op": "==", "value": 0}},
+            "then": [
+                {"action": "set_sector", "sector_x": 3, "sector_y": 6, "x": 4, "y": 5},
+            ],
+            "else": [],
+        }
+    ])
+    set_event(93, 8, [
+        {
+            "action": "branch",
+            "condition": {"sector_x": {"op": "!=", "value": 0}},
+            "then": [
+                {"action": "set_sector", "sector_x": 0, "sector_y": 1, "x": 31, "y": 12},
+            ],
+            "else": [],
+        }
+    ])
+
+    # Town 127 sids 1..4: the credits room log lines and the return portal.
+    credits = {
+        1: [
+            "Those graphics are us, in our",
+            "best SCA garb. So we do appear",
+            "in the game, in a sense.",
+        ],
+        2: [
+            "The world of Exile II was ",
+            "completed 3:51 AM, October 21,",
+            "1995. And it took a LONG time.",
+        ],
+        3: [
+            "As a reward for your diligence,",
+            "you get to battle the creators",
+            "of Exile II!",
+        ],
+    }
+    for sid, lines in credits.items():
+        set_event(127, sid, [
+            {"action": "log_message", "text": line} for line in lines
+        ])
+    set_event(127, 4, [
+        {"action": "log_message", "text": "Back to reality."},
+        {"action": "set_sector", "sector_x": 6, "sector_y": 5, "x": 36, "y": 43},
+        {"action": "force_town", "town": 3, "x": 36, "y": 35},
+    ])
+
+    # Remaining if/else handler reward dialogs (2027-01-01 pass two).
+    # Each of these handlers uses if/else rather than switch(param_2), so the
+    # switch-based reward extractor missed them. The state word, dialog
+    # resource index, and (for item rewards) the 80-byte item template are
+    # read from the decompiled handler and its template source.
+    def native_cell(offset):
+        word = (offset - 0x5C) // 2
+        return word // 10, word % 10
+
+    def reward_event(town, sid, offset, node, on_take, guard_state=True):
+        take = list(on_take)
+        if guard_state:
+            row, col = native_cell(offset)
+            conditions.setdefault(str(town), {})[str(sid)] = {
+                "sdf_eq": {"row": row, "col": col, "value": 0}
+            }
+            take.append({"action": "set_sdf", "row": row, "col": col, "value": 20})
+        actions = [{"action": "show", "node": node}]
+        if take:
+            actions.append({
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "!=", "value": 1}},
+                "then": take,
+                "else": [],
+            })
+        set_event(town, sid, actions)
+
+    # Town 4 sid 2: search shelves, take Scroll: Fireball (template 1158:380c).
+    reward_event(4, 2, 0xB0, 105, [
+        {"action": "give_item", "name": "Scroll: Fireball"},
+    ])
+    # Town 24 sid 3: dresser reward (shared zero template, counter 307).
+    reward_event(24, 3, 0x242, 192, [])
+    # Town 33 sids 1/2: tripwire trap, dialog 0x91a, selector 0x14 (level 2).
+    for sid, offset in ((1, 0x2F2), (2, 0x2F4)):
+        reward_event(33, sid, offset, 255, [
+            {"action": "trap", "trap_type": 0, "level": 2},
+        ])
+    # Town 65 sid 2: scroll tube, Scroll: Charm (template 1158:346a).
+    reward_event(65, 2, 0x574, 375, [
+        {"action": "give_item", "name": "Scroll: Charm"},
+    ])
+    # Town 72 sid 3: message 929 then activates monster 200.
+    row, col = native_cell(0x5FC)
+    conditions.setdefault("72", {})["3"] = {
+        "sdf_eq": {"row": row, "col": col, "value": 0}
+    }
+    set_event(72, 3, [
+        {"action": "message", "string_id": 929},
+        {"action": "activate", "code": 200},
+        {"action": "set_sdf", "row": row, "col": col, "value": 20},
+    ])
+    # Town 83 sid 2: iron pile, Hexagonal Bar (template 1158:16e4). The
+    # handler resets the state word to zero after the reward, so the dialog
+    # is repeatable and has no one-shot guard.
+    set_event(83, 2, [
+        {"action": "show", "node": 411},
+        {
+            "action": "branch",
+            "condition": {"dialog_result": {"op": "!=", "value": 1}},
+            "then": [{"action": "give_item", "name": "Hexagonal Bar"}],
+            "else": [],
+        },
+    ])
+    # Town 86 sids 1/2: hydra eggs/feeding, food rewards (shared zero template).
+    reward_event(86, 1, 0x716, 414, [{"action": "food", "amount": 10}])
+    reward_event(86, 2, 0x718, 415, [{"action": "food", "amount": 12}])
+    # Town 98 sid 1: desk documents, counter 303 (shared zero template).
+    reward_event(98, 1, 0x806, 462, [])
+    # Town 98 sid 2: bookshelf, Wand of Nullity (template 1158:1906).
+    reward_event(98, 2, 0x808, 463, [
+        {"action": "give_item", "name": "Wand of Nullity"},
+    ])
+    # Town 103 sid 1: altar statue, message 1553 after taking (counter 318).
+    reward_event(103, 1, 0x86A, 474, [
+        {"action": "message", "string_id": 1553},
+    ])
+    # Town 103 sid 3: chest, counter none (shared zero template).
+    reward_event(103, 3, 0x86E, 475, [])
+    # Town 113 sid 2: message only while state 0x942 is positive.
+    row, col = native_cell(0x942)
+    conditions.setdefault("113", {})["2"] = {
+        "sdf_cmp": {"row": row, "col": col, "op": ">", "value": 0}
+    }
+    set_event(113, 2, [{"action": "message", "string_id": 2023}])
+
     return added
 
 
