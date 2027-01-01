@@ -744,6 +744,14 @@ def build_special_nodes(
                             "once-town-encounter",
                             {"sdf": sdf, "ex1": (event["code"], -1, -1)},
                         ))
+                    elif event["action"] == "change_ter":
+                        converted.append((
+                            "change-ter",
+                            {
+                                "ex1": (event["x"], event["y"], -1),
+                                "ex2": (event["ter"], -1, -1),
+                            },
+                        ))
                     elif event["action"] == "branch":
                         converted.append((
                             "branch",
@@ -813,16 +821,62 @@ def build_special_nodes(
 
         if not isinstance(record, ex2.TownRecord):
             # Outdoor ids >= 100 use the sector's 0x3000 string bank; the
-            # 0x8005 node table is only valid for town specials.
+            # 0x8005 node table is only valid for town specials. The handler
+            # also clears a non-special terrain tile when state 0x1138:0e86
+            # is zero.
             if sid >= 100:
                 string_id = 3000 + record.index // 10 + (sid - 100)
                 text = string_resources.get(string_id, "")
-                if text:
-                    msg = convert_common.intern_scenario_string(
-                        strings, decode_special_text(text)
-                    )
-                    special_nodes[sid] = {key: [] for key in keys}
-                    special_nodes[sid]["messages"] = [msg]
+                if not text:
+                    continue
+                msg = convert_common.intern_scenario_string(
+                    strings, decode_special_text(text)
+                )
+                sdf = (
+                    ENCOUNTER_SDF_ROW
+                    + ENCOUNTER_SDF_SLOT // ENCOUNTER_SDF_COLUMNS,
+                    ENCOUNTER_SDF_SLOT % ENCOUNTER_SDF_COLUMNS,
+                )
+                ENCOUNTER_SDF_SLOT += 1
+                actions = [("disp-msg", {"msg": (msg, -1, -1), "sdf": sdf})]
+                clear_actions = []
+                for (x, y), placed_sid in zip(
+                    record.special_locs, record.special_ids
+                ):
+                    if placed_sid != sid or (x, y) == (0, 0):
+                        continue
+                    if not (0 <= x < dim and 0 <= y < dim):
+                        continue
+                    if record.terrain[x][y] < 0xD1:
+                        clear_actions.append((
+                            "change-ter",
+                            {
+                                "ex1": (x, y, -1),
+                                "ex2": (0, -1, -1),
+                            },
+                        ))
+                if clear_actions:
+                    actions.append((
+                        "branch",
+                        {
+                            "condition": {
+                                "sdf_eq": {
+                                    "row": 181,
+                                    "col": 3,
+                                    "value": 0,
+                                }
+                            },
+                            "then": clear_actions,
+                            "else": [],
+                        },
+                    ))
+                special_nodes[sid] = {
+                    "actions": actions,
+                    "event_sdf": sdf,
+                    "event_time": None,
+                    "event_condition": None,
+                    "event_writes": [],
+                }
             continue
 
         node = node_table[sid] if sid < len(node_table) else {}
