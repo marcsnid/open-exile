@@ -1734,27 +1734,6 @@ def build_talk_personalities(
                 pairs_by_town.setdefault(dialogue.index, set()).add(record.link1)
             records_by_pair.setdefault(pair, []).append(record)
 
-    # BoE stores ten personalities per town, read from towns/talk<N>.xml as
-    # global ids N*10..N*10+9 and indexed by id % 10.
-    pid_by_pair: dict[tuple[int, int], int] = {}
-    assigned_pairs: set[tuple[int, int]] = set()
-    fallback_pid: dict[int, int] = {}
-    fallback_used: dict[int, bool] = {}
-    for town in range(NUM_TOWNS):
-        link_ids = sorted(pairs_by_town.get(town, set()))
-        for index, link1 in enumerate(link_ids[:10]):
-            pid_by_pair[(town, link1)] = town * 10 + index
-            assigned_pairs.add((town, link1))
-        if len(link_ids) < 10:
-            fallback_pid[town] = town * 10 + len(link_ids)
-            fallback_used[town] = False
-        else:
-            # No spare slot; unmatched creatures fall back to the first talk.
-            fallback_pid[town] = town * 10
-            fallback_used[town] = True
-        for link1 in link_ids[10:]:
-            pid_by_pair[(town, link1)] = fallback_pid[town]
-
     skipped = {
         key: 0
         for key in (
@@ -1769,6 +1748,34 @@ def build_talk_personalities(
         )
         for pair, records in records_by_pair.items()
     }
+
+    # BoE stores ten personalities per town, read from towns/talk<N>.xml as
+    # global ids N*10..N*10+9 and indexed by id % 10. When a town has more
+    # than ten talking slots, keep the ten with the most dialogue nodes.
+    pid_by_pair: dict[tuple[int, int], int] = {}
+    assigned_pairs: set[tuple[int, int]] = set()
+    fallback_pid: dict[int, int] = {}
+    fallback_used: dict[int, bool] = {}
+    for town in range(NUM_TOWNS):
+        link_ids = sorted(
+            pairs_by_town.get(town, set()),
+            key=lambda link1: (
+                -len(nodes_by_pair.get((town, link1), [])),
+                link1,
+            ),
+        )
+        for index, link1 in enumerate(link_ids[:10]):
+            pid_by_pair[(town, link1)] = town * 10 + index
+            assigned_pairs.add((town, link1))
+        if len(link_ids) < 10:
+            fallback_pid[town] = town * 10 + len(link_ids)
+            fallback_used[town] = False
+        else:
+            # No spare slot; unmatched creatures fall back to the first talk.
+            fallback_pid[town] = town * 10
+            fallback_used[town] = True
+        for link1 in link_ids[10:]:
+            pid_by_pair[(town, link1)] = fallback_pid[town]
 
     personalities_by_town: dict[int, dict[int, dict]] = {}
     for (town, link1), pid in pid_by_pair.items():
