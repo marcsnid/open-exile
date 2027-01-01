@@ -261,10 +261,28 @@ def set_child_text(block: ET.Element, tag: str, text: str) -> None:
     elem.text = text
 
 
+TERRAIN_BLOCKAGE_BY_CLASS = {
+    0: "none",
+    1: "sight",
+    2: "monsters",
+    3: "move",
+    4: "move-and-shoot",
+    5: "move-and-sight",
+    9: "none",
+}
+
+
 def build_terrain_xml(
-    template_dir: Path, out_xml: Path, exile_names: list[str]
+    template_dir: Path,
+    out_xml: Path,
+    exile_names: list[str],
+    terrain_flags: list[int],
 ) -> dict[int, str]:
-    """Build Exile II terrain names, presentation, and explicit behaviour."""
+    """Build Exile II terrain names, presentation, and behaviour.
+
+    Blockage comes from the decoded EXILE2.EXE terrain class table. The
+    remaining special-node fields are still explicit per terrain id.
+    """
     if len(exile_names) < 232:
         raise ValueError("Exile II terrain name table is incomplete")
 
@@ -383,8 +401,14 @@ def build_terrain_xml(
         blockage, special_type, flags = behaviour.get(
             terrain_id, ("none", "none", (-1, 0, 0))
         )
-        if terrain_id > 232:
+        if terrain_id < 232:
+            blockage = TERRAIN_BLOCKAGE_BY_CLASS.get(
+                terrain_flags[terrain_id], "none"
+            )
+        elif terrain_id > 232:
             blockage, special_type, flags = "none", "none", (-1, 0, 0)
+        else:
+            blockage = "none"
         set_child_text(block, "blockage", blockage)
         blockage_map[terrain_id] = blockage
         special = block.find("special")
@@ -2032,7 +2056,8 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
     )
 
     blockage_map = build_terrain_xml(
-        template_dir, out_dir / "terrain.xml", data.terrain_names
+        template_dir, out_dir / "terrain.xml", data.terrain_names,
+        data.terrain_flags,
     )
     walkable = {
         tid

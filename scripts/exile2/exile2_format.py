@@ -112,6 +112,29 @@ TERRAIN_STATIC_TILE_MAX = 164
 TERRAIN_ANIM_BASE = 250
 TERRAIN_ANIM_STRIP_COUNT = 10
 
+# Exile II's 256-entry terrain movement/obstacle class table lives in the
+# initialized data segment (file offset below). Values are the original
+# engine's obstruction classes: 0/2 clear, 1 secret/transparent wall,
+# 3 blocks movement, 4 blocks movement and missiles, 5 blocks movement and
+# sight, 9 unused.
+TERRAIN_FLAGS_OFFSET = 0x51F60
+TERRAIN_FLAGS_COUNT = 256
+TERRAIN_FLAGS_ANCHORS = {
+    0: 0,
+    2: 5,
+    4: 1,
+    21: 1,
+    22: 5,
+    26: 0,
+    27: 4,
+    76: 0,
+    180: 3,
+    181: 0,
+    187: 2,
+    189: 4,
+    207: 5,
+}
+
 # NE executable resource layout, verified from EXILE2.EXE. RT_STRING blocks
 # use the Windows LoadString id mapping (resource id - 1) * 16 + slot.
 NE_HEADER_POINTER_OFFSET = 0x3C
@@ -371,6 +394,22 @@ def read_monster_names(exe_data: bytes) -> list[str]:
     """Read monster names for ids 0..168 from the EXE string pool."""
     start = TERRAIN_NAME_COUNT
     return read_exe_string_pool(exe_data)[start : start + MONSTER_NAME_COUNT]
+
+
+def read_terrain_flags(exe_data: bytes) -> list[int]:
+    """Read Exile II's 256-entry terrain movement/obstacle class table."""
+    need = TERRAIN_FLAGS_OFFSET + TERRAIN_FLAGS_COUNT
+    if len(exe_data) < need:
+        raise ValueError("EXILE2.EXE is too short for the terrain flag table")
+    flags = list(exe_data[TERRAIN_FLAGS_OFFSET:need])
+    for terrain_id, expected in TERRAIN_FLAGS_ANCHORS.items():
+        if flags[terrain_id] != expected:
+            raise ValueError(
+                "Unexpected Exile II terrain flag table "
+                f"(terrain {terrain_id} = {flags[terrain_id]}, expected {expected}); "
+                "this EXILE2.EXE build may use a different offset"
+            )
+    return flags
 
 
 def read_terrain_pictures(exe_data: bytes) -> list[int]:
@@ -905,6 +944,7 @@ class Exile2Data:
     terrain_names: list[str]
     monster_names: list[str]
     terrain_pictures: list[int]
+    terrain_flags: list[int]
     town_texts: list[TownText]
     special_nodes: list[dict]
 
@@ -928,5 +968,6 @@ def load_exile2(game_dir: str | Path = DEFAULT_GAME_DIR) -> Exile2Data:
         terrain_names=read_terrain_names(exe_bytes),
         monster_names=read_monster_names(exe_bytes),
         terrain_pictures=read_terrain_pictures(exe_bytes),
+        terrain_flags=read_terrain_flags(exe_bytes),
         special_nodes=read_exe_special_nodes(exe_bytes),
     )
