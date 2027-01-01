@@ -26,6 +26,35 @@ IF_SID_RE = re.compile(
     r"\b(?:else\s+)?if\s*\([^)]*\bparam_3\s*==\s*"
     r"(0[xX][0-9a-fA-F]+|\d+)"
 )
+ASSIGN_RE = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*([^;,)]+);")
+CONST_RE = re.compile(r"^(0x[0-9a-fA-F]+|\d+)$")
+
+
+def evaluate(expr, sid, variables):
+    expr = expr.strip()
+    for _ in range(5):
+        names = set(re.findall(r"\b[A-Za-z_]\w*\b", expr))
+        changed = False
+        for name in names:
+            if name == "param_3":
+                expr = re.sub(r"\bparam_3\b", f"({sid})", expr)
+                changed = True
+            elif name in variables:
+                expr = re.sub(
+                    r"\b" + re.escape(name) + r"\b",
+                    f"({variables[name]})",
+                    expr,
+                )
+                changed = True
+        if not changed:
+            break
+    expr = expr.replace("/", "//")
+    try:
+        return int(eval(expr, {"__builtins__": {}}, {}))
+    except Exception:
+        return None
+
+
 OUTDOOR_HANDLER_FILES = (
     Path("/tmp/exile2-outdoor-handler-1048.c"),
     Path("/tmp/exile2-outdoor-handler-1050.c"),
@@ -42,6 +71,8 @@ def extract(
     pending_sids: list[int] = []
     depth = 0
     branch_stack: list[tuple[int, int]] = []
+    variables: dict[str, str] = {}
+    body_depth: int | None = None
 
     def flush_labels(line_text: str, labels: list[int], indent: int) -> None:
         nonlocal active_sectors, pending_sectors, active_sids, pending_sids
@@ -58,6 +89,8 @@ def extract(
         elif labels and indent == 4:
             if not pending_sids:
                 active_sids = []
+                variables.clear()
+                body_depth = depth
             pending_sids.extend(labels)
             rest = line_text.split(":", 1)[1] if ":" in line_text else ""
             if rest.strip():
@@ -84,6 +117,18 @@ def extract(
                 branch_stack.pop()
             branch_stack.append((branch_depth, int(branch_match.group(1), 0)))
 
+        if (
+            "=" in line
+            and "==" not in line
+            and body_depth is not None
+            and depth == body_depth
+        ):
+            rhs = line.split("=", 1)[1]
+            if "(" not in rhs:
+                for assign in ASSIGN_RE.finditer(line):
+                    name, value = assign.group(1), assign.group(2).strip()
+                    if CONST_RE.match(value) or "param_3" in value:
+                        variables[name] = value
         calls = []
         for match in CALL_RE.finditer(line):
             calls.append((match.start(), "message", match))
@@ -100,6 +145,32 @@ def extract(
             try:
                 values = [int(arg, 0) for arg in args]
             except ValueError:
+                values = None
+            if values is None:
+                for sid in sids:
+                    if kind == "message" and len(args) == 4:
+                        base = evaluate(args[1], sid, variables)
+                        offset = evaluate(args[2], sid, variables)
+                        if base is None or offset is None:
+                            continue
+                        if not (2900 <= base < 4000 and 0 <= offset < 200):
+                            continue
+                        action = {
+                            "action": "message",
+                            "string_id": base + offset,
+                        }
+                    elif kind == "show" and len(args) == 2:
+                        dialog = evaluate(args[1], sid, variables)
+                        if dialog is None:
+                            continue
+                        node_index = node_index_by_id.get(dialog)
+                        if node_index is None:
+                            continue
+                        action = {"action": "show", "node": node_index}
+                    else:
+                        continue
+                    for sector in active_sectors:
+                        results.append((sector, sid, action))
                 continue
             if kind == "message":
                 if len(values) != 4:
@@ -131,7 +202,15 @@ def apply_messages(path: Path, actions: dict[tuple[int, int], list[dict]]) -> No
         sector_key = str(sector)
         sid_key = str(sid)
         events = outdoor.setdefault(sector_key, {})
-        events[sid_key] = event_actions
+        existing = events.get(sid_key, [])
+        seen = {json.dumps(action, sort_keys=True) for action in existing}
+        merged = list(existing)
+        for action in event_actions:
+            key = json.dumps(action, sort_keys=True)
+            if key not in seen:
+                merged.append(action)
+                seen.add(key)
+        events[sid_key] = merged
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 

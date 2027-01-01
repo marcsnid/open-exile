@@ -16,6 +16,34 @@ IF_RE = re.compile(
 )
 CASE_RE = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:")
 DEFAULT_RE = re.compile(r"\s*default\s*:")
+ASSIGN_RE = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*([^;,)]+);")
+CONST_RE = re.compile(r"^(0x[0-9a-fA-F]+|\d+)$")
+
+
+def evaluate(expr, sid, variables):
+    expr = expr.strip()
+    for _ in range(5):
+        names = set(re.findall(r"\b[A-Za-z_]\w*\b", expr))
+        changed = False
+        for name in names:
+            if name == "param_2":
+                expr = re.sub(r"\bparam_2\b", f"({sid})", expr)
+                changed = True
+            elif name in variables:
+                expr = re.sub(
+                    r"\b" + re.escape(name) + r"\b",
+                    f"({variables[name]})",
+                    expr,
+                )
+                changed = True
+        if not changed:
+            break
+    expr = expr.replace("/", "//")
+    try:
+        return int(eval(expr, {"__builtins__": {}}, {}))
+    except Exception:
+        return None
+
 
 
 def extract(directory, messages=None):
@@ -33,6 +61,7 @@ def extract(directory, messages=None):
         pending = []
         active = []
         branch_stack = []
+        variables = {}
         with path.open(encoding="utf-8") as source:
             for line_number, line in enumerate(source, 1):
                 if switch_depth is None and SWITCH_RE.search(line):
@@ -45,6 +74,7 @@ def extract(directory, messages=None):
                     if labels:
                         if not pending:
                             active.clear()
+                            variables.clear()
                         pending.extend(
                             int(label.group(1), 0) for label in labels
                         )
@@ -77,19 +107,49 @@ def extract(directory, messages=None):
                 attribution = (
                     [branch_stack[-1][1]] if branch_stack else active
                 )
+                assign_text = line.split("=", 1)[1] if "=" in line else ""
+                if "=" in line and "(" not in assign_text and "==" not in line:
+                    for assign in ASSIGN_RE.finditer(line):
+                        name, value = assign.group(1), assign.group(2).strip()
+                        if CONST_RE.match(value) or "param_" in value:
+                            variables[name] = value
                 for match in CALL_RE.finditer(line):
                     args = [arg.strip() for arg in match.group(1).split(",")]
-                    try:
-                        if len(args) != 4:
-                            raise ValueError
-                        values = [int(arg, 0) for arg in args]
-                    except ValueError:
+                    if len(args) != 4:
                         skipped_dynamic += 1
                         continue
-                    _, b, c, _ = values
-                    if not 2000 <= b < 2100 or not 0 <= c < 100:
+                    try:
+                        values = [int(arg, 0) for arg in args]
+                        base, slot = values[1], values[2]
+                    except ValueError:
+                        evaluated = None
+                        for sid in attribution or [None]:
+                            if sid is None:
+                                continue
+                            base = evaluate(args[1], sid, variables)
+                            slot = evaluate(args[2], sid, variables)
+                            if base is not None and slot is not None:
+                                evaluated = (sid, base, slot)
+                                break
+                        if evaluated is None:
+                            skipped_dynamic += 1
+                            continue
+                        sid_eval, base, slot = evaluated
+                        if not 2000 <= base < 2100 or not 0 <= slot < 100:
+                            continue
+                        string_id = (base - 2000) * 100 + 900 + slot
+                        calls += 1
+                        print(
+                            f"{town} {line_number} sid={sid_eval} "
+                            f"string_id={string_id}"
+                        )
+                        if messages is not None:
+                            messages.append((town, sid_eval, string_id))
                         continue
-                    string_id = (b - 2000) * 100 + 900 + c
+                    base, slot = values[1], values[2]
+                    if not 2000 <= base < 2100 or not 0 <= slot < 100:
+                        continue
+                    string_id = (base - 2000) * 100 + 900 + slot
                     for sid in attribution or [None]:
                         calls += 1
                         sid_text = "?" if sid is None else str(sid)
