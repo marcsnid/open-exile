@@ -57,6 +57,67 @@ GROUND_ZERO = {0, 1, 177, 198, 199, 200, 201, 202, 203, 204, 224, 231}
 ROAD_UNDERLAY = {204: 0}
 ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
+def _potion_strength(level: int) -> int:
+    if level <= 0:
+        return 2
+    if level == 1:
+        return 5
+    return 8
+
+
+def _exile2_item_ability(code: int, strength: int, level: int) -> dict | None:
+    if code == 0:
+        return None
+    spell_strength = 15
+    mappings = {
+        3: ("use-hp", strength or _potion_strength(level), 0, "help-one"),
+        5: ("use-spell", spell_strength, 11, "help-one"),
+        6: ("use-spell", spell_strength, 22, "help-one"),
+        8: ("use-poison", strength or max(1, level), 0, "help-one"),
+        9: ("save-life", strength, 0, "help-one"),
+        12: ("use-light", strength or level + 3, 0, "help-all"),
+        14: ("weap-weak", 0, 0, "help-one"),
+        16: ("prot-dmg", max(4, level), 1, "help-one"),
+        18: ("use-status", strength or _potion_strength(level), 1, "help-one"),
+        19: ("use-spell", spell_strength, 30, "help-one"),
+        20: ("use-sp", strength or _potion_strength(level), 0, "help-one"),
+        21: ("use-spell", spell_strength, 38, "help-one"),
+        22: ("use-spell", spell_strength, 40, "help-one"),
+        23: ("use-spell", spell_strength, 48, "help-one"),
+        24: ("use-hp", 10, 0, "help-one"),
+        26: ("speed", max(1, level), 0, "help-one"),
+        27: ("use-status", 4, 4, "help-one"),
+        31: ("use-skillpt", 2, 0, "help-one"),
+        33: ("weap-dmg", strength or max(1, level), 1, "help-one"),
+        36: ("prot-dmg", max(4, level), 5, "help-one"),
+        37: ("use-spell", spell_strength, 54, "help-one"),
+        39: ("use-spell", spell_strength, 12, "help-one"),
+        44: ("use-spell", spell_strength, 132, "help-one"),
+        46: ("regen", 0, 0, "help-one"),
+        49: ("poison-aug", 3, 0, "help-one"),
+        52: ("holly", 0, 0, "help-one"),
+        53: ("comfrey", 0, 0, "help-one"),
+        54: ("nettle", 0, 0, "help-one"),
+        55: ("wormgrass", 0, 0, "help-one"),
+        56: ("asptongue", 0, 0, "help-one"),
+        57: ("ember", 0, 0, "help-one"),
+        58: ("graymold", 0, 0, "help-one"),
+        61: ("lockpick", 3, 0, "help-one"),
+        68: ("smoky", 0, 0, "help-one"),
+        92: ("weap-explode", 0, 0, "help-one"),
+    }
+    entry = mappings.get(code)
+    if entry is None:
+        return None
+    kind, strength_out, data, use_flag = entry
+    return {
+        "type": kind,
+        "strength": strength_out,
+        "data": data,
+        "use_flag": use_flag,
+    }
+
+
 ITEM_VARIETY_NAMES = (
     "none", "weapon-1hand", "weapon-2hand", "gold", "bow", "arrow",
     "thrown-missile", "potion", "scroll", "wand", "tool", "food",
@@ -1467,15 +1528,20 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         for item in town.items:
             if not item.full_name:
                 continue
+            ability = _exile2_item_ability(item.ability, item.ability_strength, item.level)
             key = (
                 item.variety, item.level, item.awkward, item.bonus,
                 item.protection, item.charges, item.value,
+                item.ability, item.ability_strength,
             )
             votes = stat_votes.setdefault(item.full_name, {})
             votes[key] = votes.get(key, 0) + 1
     for name, votes in stat_votes.items():
         best = max(votes.items(), key=lambda pair: pair[1])[0]
-        variety, level, awkward, bonus, protection, charges, value = best
+        (
+            variety, level, awkward, bonus, protection, charges, value,
+            ability_code, ability_strength,
+        ) = best
         override = {
             "level": level,
             "awkward": awkward,
@@ -1486,6 +1552,9 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         }
         if 0 <= variety < len(ITEM_VARIETY_NAMES):
             override["variety"] = ITEM_VARIETY_NAMES[variety]
+        ability = _exile2_item_ability(ability_code, ability_strength, level)
+        if ability is not None:
+            override["ability"] = ability
         item_overrides[name] = override
     convert_common.build_item_xml(
         template_dir / "items.xml", out_dir / "items.xml", item_names,
