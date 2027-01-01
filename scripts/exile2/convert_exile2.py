@@ -753,6 +753,23 @@ def build_special_nodes(
                                 "ex2": (event["ter"], -1, -1),
                             },
                         ))
+                    elif event["action"] == "change_ter_here":
+                        for (x, y), placed_sid in zip(
+                            record.special_locs, record.special_ids
+                        ):
+                            if (
+                                placed_sid != sid
+                                or (x, y) == (0, 0)
+                                or not (0 <= x < dim and 0 <= y < dim)
+                            ):
+                                continue
+                            converted.append((
+                                "change-ter",
+                                {
+                                    "ex1": (x, y, -1),
+                                    "ex2": (event["ter"], -1, -1),
+                                },
+                            ))
                     elif event["action"] == "flip_sdf":
                         converted.append((
                             "flip-sdf",

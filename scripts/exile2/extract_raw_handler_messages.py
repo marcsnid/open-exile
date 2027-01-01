@@ -101,8 +101,9 @@ def reachable_messages(block, target):
                     messages.append(((base - 2000) * 100 + 900 + slot, off))
         mnemonic = text.split(None, 1)[0]
         if mnemonic in (
-            "JMP", "JE", "JNE", "JG", "JGE", "JL", "JLE", "JA", "JAE",
-            "JB", "JBE", "JS", "JNS",
+            "JMP", "JE", "JZ", "JNE", "JNZ", "JG", "JGE", "JL", "JLE",
+            "JA", "JAE", "JB", "JBE", "JC", "JNC", "JS", "JNS", "JO",
+            "JNO", "JP", "JPE", "JNP", "JPO",
         ):
             match = re.search(r"0x[0-9a-fA-F]+:([0-9a-fA-F]+)", text)
             if match:

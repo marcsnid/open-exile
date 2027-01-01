@@ -7785,6 +7785,18 @@
       ],
       "7": [
         {
+          "action": "message",
+          "string_id": 1949
+        },
+        {
+          "action": "message",
+          "string_id": 1979
+        },
+        {
+          "action": "message",
+          "string_id": 1980
+        },
+        {
           "action": "trap",
           "trap_type": 0,
           "level": 2
@@ -8413,6 +8425,10 @@
         }
       ],
       "14": [
+        {
+          "action": "message",
+          "string_id": 2205
+        },
         {
           "action": "show",
           "node": 277
@@ -11602,8 +11618,62 @@
           "node": 71
         }
       ],
-      "11": [],
-      "12": [],
+      "11": [
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 347,
+              "col": 14,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "message",
+              "string_id": 1817
+            }
+          ],
+          "else": [
+            {
+              "action": "message",
+              "string_id": 1818
+            },
+            {
+              "action": "change_ter_here",
+              "ter": 45
+            }
+          ]
+        }
+      ],
+      "12": [
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 347,
+              "col": 15,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "message",
+              "string_id": 1819
+            }
+          ],
+          "else": [
+            {
+              "action": "message",
+              "string_id": 1820
+            },
+            {
+              "action": "change_ter_here",
+              "ter": 45
+            }
+          ]
+        }
+      ],
       "14": [
         {
           "action": "message",
@@ -11939,6 +12009,14 @@
       ],
       "11": [
         {
+          "action": "message",
+          "string_id": 1922
+        },
+        {
+          "action": "message",
+          "string_id": 1923
+        },
+        {
           "action": "show",
           "node": 277
         }
@@ -11985,6 +12063,10 @@
       ],
       "3": [
         {
+          "action": "message",
+          "string_id": 1931
+        },
+        {
           "action": "show",
           "node": 365
         },
@@ -11994,6 +12076,14 @@
         }
       ],
       "4": [
+        {
+          "action": "message",
+          "string_id": 1920
+        },
+        {
+          "action": "message",
+          "string_id": 1928
+        },
         {
           "action": "show",
           "node": 367
@@ -12005,6 +12095,14 @@
         }
       ],
       "5": [
+        {
+          "action": "message",
+          "string_id": 1920
+        },
+        {
+          "action": "message",
+          "string_id": 1928
+        },
         {
           "action": "show",
           "node": 367
@@ -12047,11 +12145,19 @@
       ],
       "21": [
         {
+          "action": "message",
+          "string_id": 1921
+        },
+        {
           "action": "show",
           "node": 370
         }
       ],
       "22": [
+        {
+          "action": "message",
+          "string_id": 1921
+        },
         {
           "action": "show",
           "node": 370
@@ -12059,11 +12165,19 @@
       ],
       "23": [
         {
+          "action": "message",
+          "string_id": 1921
+        },
+        {
           "action": "show",
           "node": 370
         }
       ],
       "24": [
+        {
+          "action": "message",
+          "string_id": 1921
+        },
         {
           "action": "show",
           "node": 370
@@ -12075,8 +12189,18 @@
           "string_id": 1913
         }
       ],
-      "25": [],
-      "26": []
+      "25": [
+        {
+          "action": "message",
+          "string_id": 1921
+        }
+      ],
+      "26": [
+        {
+          "action": "message",
+          "string_id": 1921
+        }
+      ]
     },
     "64": {
       "1": [
@@ -13343,6 +13467,18 @@
     "99": {
       "1": [
         {
+          "action": "message",
+          "string_id": 1526
+        },
+        {
+          "action": "message",
+          "string_id": 1525
+        },
+        {
+          "action": "message",
+          "string_id": 1524
+        },
+        {
           "action": "show",
           "node": 468
         }
@@ -13359,6 +13495,14 @@
       ],
       "3": [
         {
+          "action": "message",
+          "string_id": 1529
+        },
+        {
+          "action": "message",
+          "string_id": 1528
+        },
+        {
           "action": "show",
           "node": 469
         },
@@ -13369,6 +13513,14 @@
         }
       ],
       "11": [
+        {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1545
+        },
         {
           "action": "show",
           "node": 277
@@ -13401,11 +13553,19 @@
     "100": {
       "2": [
         {
+          "action": "message",
+          "string_id": 1549
+        },
+        {
           "action": "show",
           "node": 277
         }
       ],
       "3": [
+        {
+          "action": "message",
+          "string_id": 1549
+        },
         {
           "action": "show",
           "node": 277
@@ -13443,11 +13603,27 @@
       ],
       "21": [
         {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
+        {
           "action": "show",
           "node": 277
         }
       ],
       "22": [
+        {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
         {
           "action": "show",
           "node": 277
@@ -13455,11 +13631,27 @@
       ],
       "23": [
         {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
+        {
           "action": "show",
           "node": 277
         }
       ],
       "24": [
+        {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
         {
           "action": "show",
           "node": 277
@@ -13467,17 +13659,41 @@
       ],
       "25": [
         {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
+        {
           "action": "show",
           "node": 277
         }
       ],
       "26": [
         {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
+        {
           "action": "show",
           "node": 277
         }
       ],
       "27": [
+        {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1547
+        },
         {
           "action": "show",
           "node": 277
@@ -13543,6 +13759,14 @@
     "102": {
       "11": [
         {
+          "action": "message",
+          "string_id": 1546
+        },
+        {
+          "action": "message",
+          "string_id": 1536
+        },
+        {
           "action": "show",
           "node": 277
         }
@@ -13561,17 +13785,53 @@
       ],
       "20": [
         {
+          "action": "message",
+          "string_id": 1540
+        },
+        {
+          "action": "message",
+          "string_id": 1539
+        },
+        {
+          "action": "message",
+          "string_id": 1538
+        },
+        {
           "action": "show",
           "node": 473
         }
       ],
       "21": [
         {
+          "action": "message",
+          "string_id": 1540
+        },
+        {
+          "action": "message",
+          "string_id": 1539
+        },
+        {
+          "action": "message",
+          "string_id": 1538
+        },
+        {
           "action": "show",
           "node": 473
         }
       ],
       "22": [
+        {
+          "action": "message",
+          "string_id": 1540
+        },
+        {
+          "action": "message",
+          "string_id": 1539
+        },
+        {
+          "action": "message",
+          "string_id": 1538
+        },
         {
           "action": "show",
           "node": 473
@@ -13839,6 +14099,10 @@
         }
       ],
       "15": [
+        {
+          "action": "message",
+          "string_id": 2106
+        },
         {
           "action": "show",
           "node": 277
@@ -14683,6 +14947,24 @@
     "1138:0a0c": {
       "row": 347,
       "col": 13,
+      "width": 1,
+      "writer": "converted special state"
+    },
+    "1140:40ca": {
+      "row": 347,
+      "col": 12,
+      "width": 1,
+      "writer": "converted special state"
+    },
+    "1138:0e4a": {
+      "row": 347,
+      "col": 14,
+      "width": 1,
+      "writer": "converted special state"
+    },
+    "1138:0e4c": {
+      "row": 347,
+      "col": 15,
       "width": 1,
       "writer": "converted special state"
     }

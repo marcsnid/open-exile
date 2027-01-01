@@ -27,6 +27,8 @@ STATE_CELLS = {
     "1140:4598": (347, 11),
     "1140:40ca": (347, 12),
     "1138:0a0c": (347, 13),
+    "1138:0e4a": (347, 14),
+    "1138:0e4c": (347, 15),
 }
 
 # (town, sid): list of operations.  "flip" toggles a state cell between two
@@ -70,6 +72,23 @@ CONDITIONAL_SETS = {
     }
 }
 
+
+# A state switch selecting one of two messages; the second message also
+# changes the terrain under the special.
+CONDITIONAL_MESSAGES = {
+    ("59", "11"): {
+        "state": "1138:0e4a",
+        "zero_message": 1817,
+        "nonzero_message": 1818,
+        "ter": 0x2D,
+    },
+    ("59", "12"): {
+        "state": "1138:0e4c",
+        "zero_message": 1819,
+        "nonzero_message": 1820,
+        "ter": 0x2D,
+    },
+}
 
 # Toggling portcullis/wall specials.  Each entry is a list of
 # (x, y, closed, opened) tiles flipped by that special.
@@ -166,6 +185,23 @@ def apply(data):
         if write not in target:
             target.append(write)
             added += 1
+
+    for (town, sid), rule in CONDITIONAL_MESSAGES.items():
+        row, col = STATE_CELLS[rule["state"]]
+        add_state_map(data, rule["state"])
+        actions = ensure_event(events, town, sid)
+        actions[:] = [
+            {
+                "action": "branch",
+                "condition": {"sdf_eq": {"row": row, "col": col, "value": 0}},
+                "then": [{"action": "message", "string_id": rule["zero_message"]}],
+                "else": [
+                    {"action": "message", "string_id": rule["nonzero_message"]},
+                    {"action": "change_ter_here", "ter": rule["ter"]},
+                ],
+            }
+        ]
+        added += 1
 
     for (town, sid), toggles in PORTCULLIS_TOGGLES.items():
         actions = ensure_event(events, town, sid)
