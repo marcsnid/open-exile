@@ -202,6 +202,7 @@ TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
 OUTDOOR_EVENTS = TOWN_EVENT_DATA.get("outdoor_events", {})
+OUTDOOR_EVENT_WRITES = TOWN_EVENT_DATA.get("outdoor_writes", {})
 
 # Match Exile III's encounter markers, which start above party-status rows.
 ENCOUNTER_SDF_ROW = 310
@@ -692,7 +693,7 @@ def build_special_nodes(
         writes = TOWN_EVENT_WRITES.get(str(record.index), {})
     else:
         conditions = {}
-        writes = {}
+        writes = OUTDOOR_EVENT_WRITES.get(str(record.index), {})
     keys = ("messages", "buttons", "set_sdfs", "give_items", "text_controls")
     for sid in sorted(_used_special_ids(record, dim)):
         event_actions = events.get(str(sid))
@@ -750,6 +751,14 @@ def build_special_nodes(
                             {
                                 "ex1": (event["x"], event["y"], -1),
                                 "ex2": (event["ter"], -1, -1),
+                            },
+                        ))
+                    elif event["action"] == "trap":
+                        converted.append((
+                            "once-trap",
+                            {
+                                "ex1": (event["trap_type"], event["level"], -1),
+                                "ex2": (0, -1, -1),
                             },
                         ))
                     elif event["action"] == "branch":
