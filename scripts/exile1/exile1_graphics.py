@@ -51,7 +51,7 @@ ANIMATED_TERRAIN_STRIPS = {
     53: 8,    # Waterfall
 }
 
-ANIM_SLOT_BASE = 125
+ANIM_SLOT_BASE = 131
 ANIM_SLOT_COUNT = ANIM_ROWS * 4
 
 Pixel = tuple[int, int, int]
@@ -156,10 +156,33 @@ def terrain_picture_value(terrain_id: int) -> int:
     return 1000 + terrain_id
 
 
+# Exile II TERRAIN.BMP picture indices for the two open-door tiles that pair
+# with Exile I's reused door artwork (pictures 14 and 57 in Exile II too).
+EXILE2_OPEN_DOOR_PICTURES = (16, 26)
+EXILE2_TERRAIN_COLUMNS = 15
+
+
+def _exile2_static_tiles(game_dir: Path) -> list[Tile]:
+    path = Path(game_dir) / "TERRAIN.BMP"
+    width, height, palette, rows = read_indexed_bmp(path)
+    if width % TILE_W or height % TILE_H:
+        raise ValueError(f"{path}: unexpected terrain sheet dimensions {width}x{height}")
+    tiles = []
+    for tile_y in range(height // TILE_H):
+        for tile_x in range(width // TILE_W):
+            tiles.append(
+                _extract_tile(
+                    palette, rows, tile_x * TILE_W, tile_y * TILE_H
+                )
+            )
+    return tiles
+
+
 def build_terrain_sheets(
     game_dir: Path,
     out_dir: Path,
     terrain_pictures: list[int] | None = None,
+    exile2_game_dir: Path | None = None,
 ) -> int:
     game_dir = Path(game_dir)
     out_dir = Path(out_dir)
@@ -178,6 +201,21 @@ def build_terrain_sheets(
                     f"terrain {terrain_id}: picture {picture} outside 0..{len(static) - 1}"
                 )
             tiles.append(static[picture])
+    floor_tile = tiles[0] if tiles else static[0]
+    if len(tiles) < 129:
+        tiles.extend([floor_tile] * (129 - len(tiles)))
+    open_tiles = None
+    if exile2_game_dir is not None:
+        try:
+            e2_tiles = _exile2_static_tiles(Path(exile2_game_dir))
+            open_tiles = [e2_tiles[i] for i in EXILE2_OPEN_DOOR_PICTURES]
+        except (OSError, ValueError):
+            open_tiles = None
+    if open_tiles is None:
+        open_tiles = [floor_tile, floor_tile]
+    tiles.extend(open_tiles[:2])
+    while len(tiles) < ANIM_SLOT_BASE:
+        tiles.append(floor_tile)
     for strip in range(ANIM_ROWS):
         tiles.extend(anim[strip])
     graphics_dir = out_dir / "graphics"

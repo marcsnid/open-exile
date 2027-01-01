@@ -307,18 +307,18 @@ def normalize_terrain(record, terrain_names: list[str]) -> int:
 # Exile I has no open-door artwork.  Reuse the base Blades of Exile door
 # pairs so the step-change transition has a real open tile to land on.
 DOOR_CLOSED_OVERRIDES = {
-    22: (90, 129),
-    23: (90, 129),
-    24: (90, 129),
-    111: (90, 129),
-    80: (102, 130),
-    109: (102, 130),
-    110: (102, 130),
-    112: (102, 130),
+    22: 129,
+    23: 129,
+    24: 129,
+    111: 129,
+    80: 130,
+    109: 130,
+    110: 130,
+    112: 130,
 }
 DOOR_OPEN_OVERRIDES = {
-    129: (91, "Open Door", 22),
-    130: (103, "Basalt Wall w. Open Door", 80),
+    129: (22,),
+    130: (80,),
 }
 
 
@@ -350,9 +350,8 @@ def build_terrain_xml(
     unknown_names = 0
     for terrain_id in range(256):
         if terrain_id in DOOR_OPEN_OVERRIDES:
-            source_name = DOOR_OPEN_OVERRIDES[terrain_id][1]
             name = "Open Door"
-            source = blocks_by_name.get(normalize_terrain_name(source_name), floor)
+            source = blocks_by_name.get(normalize_terrain_name("Open Door"), floor)
         elif terrain_id < len(exile_names) and exile_names[terrain_id].strip():
             name = exile_names[terrain_id].strip()
             source = blocks_by_name.get(normalize_terrain_name(name), floor)
@@ -396,18 +395,15 @@ def build_terrain_xml(
                 ET.SubElement(special, "flag").text = str(flag)
 
         if terrain_id in DOOR_CLOSED_OVERRIDES:
-            pic, open_id = DOOR_CLOSED_OVERRIDES[terrain_id]
-            set_child_text(block, "pic", str(pic))
-            set_child_text(block, "map", str(pic))
+            open_id = DOOR_CLOSED_OVERRIDES[terrain_id]
             set_child_text(block, "blockage", "move-and-sight")
             special.clear()
             ET.SubElement(special, "type").text = "step-change"
             for flag in (open_id, 58, 0):
                 ET.SubElement(special, "flag").text = str(flag)
         elif terrain_id in DOOR_OPEN_OVERRIDES:
-            pic, _source_name, closed_id = DOOR_OPEN_OVERRIDES[terrain_id]
-            set_child_text(block, "pic", str(pic))
-            set_child_text(block, "map", str(pic))
+            closed_id = DOOR_OPEN_OVERRIDES[terrain_id][0]
+            set_child_text(block, "pic", str(1000 + terrain_id))
             set_child_text(block, "blockage", "none")
             special.clear()
             ET.SubElement(special, "type").text = "use-change"
@@ -2588,7 +2584,12 @@ def write_outdoor_xml(
     path.write_text(text, encoding="utf-8")
 
 
-def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]:
+def convert(
+    game_dir: Path,
+    out_dir: Path,
+    template_dir: Path,
+    exile2_game_dir: Path | None = None,
+) -> dict[str, int]:
     global ENCOUNTER_SDF_SLOT
 
     ENCOUNTER_SDF_SLOT = 0
@@ -2656,7 +2657,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
     tile_count = ex1g.build_terrain_sheets(
-        game_dir, out_dir, data.terrain_pictures
+        game_dir, out_dir, data.terrain_pictures, exile2_game_dir
     )
     blockage_map, unknown_names = build_terrain_xml(
         template_dir, out_dir / "terrain.xml", data.terrain_names,
@@ -2915,6 +2916,10 @@ def main(argv: list[str] | None = None) -> int:
         "--template", type=Path, default=default_template(),
         help="BoE scenario directory supplying terrain/items/monsters",
     )
+    parser.add_argument(
+        "--exile2-game", type=Path, default=None,
+        help="Optional Exile II game directory supplying open-door art",
+    )
     args = parser.parse_args(argv)
     if not args.game_dir.is_dir():
         print(f"error: game directory not found: {args.game_dir}", file=sys.stderr)
@@ -2926,8 +2931,17 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
+    exile2_game = args.exile2_game
+    if exile2_game is None:
+        for candidate in (
+            args.game_dir.parent / "exile2-game",
+            args.game_dir.parent / "Exile 2",
+        ):
+            if (candidate / "TERRAIN.BMP").is_file():
+                exile2_game = candidate
+                break
     try:
-        convert(args.game_dir, args.out, args.template)
+        convert(args.game_dir, args.out, args.template, exile2_game)
     except (OSError, ValueError, ET.ParseError) as exc:
         print(f"convert_exile1: error: {exc}", file=sys.stderr)
         return 1
