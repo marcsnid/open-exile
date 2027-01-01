@@ -17,6 +17,10 @@ CALL_RE = re.compile(
     r"(?:FUN_1020_54f6|func_0x102054f6)\s*\(([^)]*)\)"
 )
 CASE_RE = re.compile(r"\bcase\s+(0[xX][0-9a-fA-F]+|\d+)\s*:")
+IF_SID_RE = re.compile(
+    r"\b(?:else\s+)?if\s*\([^)]*\bparam_3\s*==\s*"
+    r"(0[xX][0-9a-fA-F]+|\d+)"
+)
 OUTDOOR_HANDLER_FILES = (
     Path("/tmp/exile2-outdoor-handler-1048.c"),
     Path("/tmp/exile2-outdoor-handler-1050.c"),
@@ -27,6 +31,8 @@ def extract(path: Path) -> list[tuple[int, int, int]]:
     results: list[tuple[int, int, int]] = []
     sector = None
     sid = None
+    depth = 0
+    branch_stack: list[tuple[int, int]] = []
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         indent = len(line) - len(line.lstrip())
         labels = [int(match.group(1), 0) for match in CASE_RE.finditer(line)]
@@ -35,6 +41,14 @@ def extract(path: Path) -> list[tuple[int, int, int]]:
             sid = None
         elif labels and indent == 4:
             sid = labels[0]
+        branch_match = IF_SID_RE.search(line)
+        if branch_match:
+            prefix = line[: branch_match.start()]
+            branch_depth = depth + prefix.count("{") - prefix.count("}") + 1
+            while branch_stack and branch_stack[-1][0] > branch_depth - 1:
+                branch_stack.pop()
+            branch_stack.append((branch_depth, int(branch_match.group(1), 0)))
+        active_sid = branch_stack[-1][1] if branch_stack else sid
         for match in CALL_RE.finditer(line):
             args = [arg.strip() for arg in match.group(1).split(",")]
             try:
@@ -46,9 +60,12 @@ def extract(path: Path) -> list[tuple[int, int, int]]:
             _, base, offset, _ = values
             if not (2900 <= base < 4000 and 0 <= offset < 200):
                 continue
-            if sector is None or sid is None:
+            if sector is None or active_sid is None:
                 continue
-            results.append((sector, sid, base + offset))
+            results.append((sector, active_sid, base + offset))
+        depth += line.count("{") - line.count("}")
+        while branch_stack and depth < branch_stack[-1][0]:
+            branch_stack.pop()
     return results
 
 
