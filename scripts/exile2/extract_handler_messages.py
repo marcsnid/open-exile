@@ -46,6 +46,94 @@ def evaluate(expr, sid, variables):
 
 
 
+CASE_BLOCK_RE = re.compile(r"^  case\s+(0x[0-9a-fA-F]+|\d+)\s*:")
+GOTO_RE = re.compile(r"goto\s+([A-Za-z_]\w*)\s*;")
+SIMPLE_ASSIGN_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*([^;]+);")
+
+
+def _case_blocks(path):
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    blocks = {}
+    pending = []
+    body = []
+    in_switch = False
+    for line in lines:
+        if not in_switch:
+            if "switch(param_2)" in line:
+                in_switch = True
+            continue
+        match = CASE_BLOCK_RE.match(line)
+        if match:
+            if body:
+                for sid in pending:
+                    blocks[sid] = "\n".join(body)
+                pending = []
+                body = []
+            pending.append(int(match.group(1), 0))
+            continue
+        if re.match(r"^  default\s*:", line):
+            if body:
+                for sid in pending:
+                    blocks[sid] = "\n".join(body)
+            pending = []
+            body = []
+            continue
+        if line.startswith("  }"):
+            if body:
+                for sid in pending:
+                    blocks[sid] = "\n".join(body)
+            break
+        if pending or body:
+            body.append(line)
+    if body:
+        for sid in pending:
+            blocks[sid] = "\n".join(body)
+    return blocks, "\n".join(lines)
+
+
+def extract_goto_messages(directory):
+    """Resolve messages reached through a shared goto label."""
+    records = []
+    for path in sorted(directory.glob("exile2-handler-*.c.txt")):
+        town_match = TOWN_RE.search(path.name)
+        if town_match is None:
+            continue
+        town = town_match.group(1)
+        blocks, function_text = _case_blocks(path)
+        for sid, body in sorted(blocks.items()):
+            if "FUN_1020_54f6" not in body and "goto " not in body:
+                continue
+            resolved = body
+            goto = GOTO_RE.search(body)
+            if goto:
+                label = goto.group(1)
+                found = re.search(rf"^{label}:\s*$", function_text, re.M)
+                if found:
+                    tail = function_text[found.end():]
+                    stop = re.search(r"\bbreak\s*;", tail)
+                    if stop:
+                        tail = tail[: stop.start() + len("break;")]
+                    resolved = body + "\n" + tail
+            variables = {}
+            for line in resolved.splitlines():
+                assign = SIMPLE_ASSIGN_RE.match(line)
+                if assign:
+                    variables[assign.group(1)] = assign.group(2).strip()
+            for call in CALL_RE.finditer(resolved):
+                args = [arg.strip() for arg in call.group(1).split(",")]
+                if len(args) != 4:
+                    continue
+                values = [evaluate(arg, sid, variables) for arg in args]
+                if any(v is None for v in values):
+                    continue
+                _, base, slot, _ = values
+                if not 2000 <= base < 2100 or not 0 <= slot < 100:
+                    continue
+                records.append((town, sid, (base - 2000) * 100 + 900 + slot))
+                break
+    return records
+
+
 def extract(directory, messages=None):
     calls = 0
     skipped_dynamic = 0
@@ -244,6 +332,11 @@ def main():
     calls, skipped_dynamic, skipped_unattributed = extract(
         args.decomp_dir, messages
     )
+    existing = {(town, sid) for town, sid, _ in messages}
+    for town, sid, string_id in extract_goto_messages(args.decomp_dir):
+        if (town, sid) not in existing:
+            messages.append((town, sid, string_id))
+            existing.add((town, sid))
     if not args.apply:
         print(
             f"summary: calls={calls} skipped_dynamic={skipped_dynamic} "

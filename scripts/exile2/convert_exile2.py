@@ -753,6 +753,11 @@ def build_special_nodes(
                                 "ex2": (event["ter"], -1, -1),
                             },
                         ))
+                    elif event["action"] == "flip_sdf":
+                        converted.append((
+                            "flip-sdf",
+                            {"sdf": (event["row"], event["col"])},
+                        ))
                     elif event["action"] == "trap":
                         converted.append((
                             "once-trap",
