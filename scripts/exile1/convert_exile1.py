@@ -162,6 +162,7 @@ class Exile1Data:
     magic_shop_names: list[str]
     item_stats: dict[str, dict]
     string_resources: dict[int, str]
+    intro_text: str
 
 
 def esc(text: str) -> str:
@@ -286,6 +287,7 @@ def load_exile1(game_dir: Path) -> Exile1Data:
         magic_shop_names=ex1.read_magic_shop_names(exe_data),
         item_stats=ex1.read_shop_item_stats(exe_data),
         string_resources=ex1.read_ne_string_resources(exe_data),
+        intro_text=ex1.read_intro_text(exe_data),
     )
 
 
@@ -454,7 +456,9 @@ def insert_specials(path: Path, nodes: list[str]) -> None:
 
 
 def write_scenario_xml(
-    out_dir: Path, shops: convert_common.ShopRegistry | None = None
+    out_dir: Path,
+    shops: convert_common.ShopRegistry | None = None,
+    intro_text: str = "",
 ) -> None:
     text = xml_header("scenario", "3.0.0")
     text += "  <title>Exile I: Escape From the Pit (converted)</title>\n"
@@ -470,9 +474,8 @@ def write_scenario_xml(
     text += "    <teaser>Exile I: Escape From the Pit, converted from the original game data.</teaser>\n"
     text += "    <teaser>Maps, towns and outdoor sectors are from the original game.</teaser>\n"
     text += (
-        "    <intro-msg><![CDATA[Welcome to the converted Exile I world. "
-        "Maps, terrain, dialogue, shops, and converted special events are "
-        "from the original game.]]></intro-msg>\n"
+        f"    <intro-msg><![CDATA[{intro_text.replace(']]>', ']]]]><![CDATA[>')}"
+        "]]></intro-msg>\n"
     )
     text += "  </text>\n"
     text += "  <ratings>\n"
@@ -2655,7 +2658,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> dict[str, int]
         data
     )
     shops = convert_common.ShopRegistry()
-    write_scenario_xml(out_dir, shops)
+    write_scenario_xml(out_dir, shops, data.intro_text)
 
     stats = {
         "towns": len(data.towns),

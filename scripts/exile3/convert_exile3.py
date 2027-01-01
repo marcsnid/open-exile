@@ -1162,6 +1162,7 @@ def write_scenario_xml(
     start_sector: tuple[int, int],
     start_sector_loc: tuple[int, int],
     shops: convert_common.ShopRegistry | None = None,
+    intro_text: str = "",
 ) -> None:
     text = xml_header("scenario", "3.0.0")
     text += "  <title>Exile III: Ruined World (converted)</title>\n"
@@ -1176,7 +1177,10 @@ def write_scenario_xml(
     text += "  <text>\n"
     text += "    <teaser>Exile III: Ruined World, converted from the original game data.</teaser>\n"
     text += "    <teaser>Maps, towns and outdoor sectors are from the original game.</teaser>\n"
-    text += "    <intro-msg><![CDATA[Welcome to the converted Exile III world.  This is a work in progress: the maps are original, but specials, dialogue and the game-specific monster/item data are not converted yet.]]></intro-msg>\n"
+    text += (
+        f"    <intro-msg><![CDATA[{intro_text.replace(']]>', ']]]]><![CDATA[>')}"
+        "]]></intro-msg>\n"
+    )
     text += "  </text>\n"
     text += "  <ratings>\n"
     text += "    <content>PG</content>\n"
@@ -2967,7 +2971,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
     shops = convert_common.ShopRegistry()
     write_scenario_xml(
         out_dir, len(real_towns), start_town, start_loc, start_sector,
-        start_sector_loc, shops
+        start_sector_loc, shops, data.intro_text
     )
 
     # Town level pairing: "Slime Pit (L2)" pairs with "Slime Pit"; the

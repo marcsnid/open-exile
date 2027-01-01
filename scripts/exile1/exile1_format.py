@@ -235,6 +235,35 @@ MAGIC_SHOP_OFFSET = 0x370CA
 MAGIC_SHOP_COUNT = 2
 
 
+INTRO_MARKERS = (
+    "The trial was completed",
+    "After all, you had not committed",
+    "No, your crime was one of not fitting in",
+    "Well, at least it was considered lenient",
+    "Living in the light of the sun",
+    "You come to in a giant cave",
+    "The cave goes on for what looks",
+    "It is especially difficult to see things",
+    "There are people too",
+)
+
+
+def read_intro_text(exe_data: bytes) -> str:
+    """Return the original opening narrative stored in EXILE.EXE."""
+    paragraphs = []
+    for marker in INTRO_MARKERS:
+        start = exe_data.find(marker.encode("ascii"))
+        if start < 0:
+            continue
+        end = exe_data.find(b"\0", start)
+        if end < 0:
+            continue
+        text = exe_data[start:end].decode("latin-1", errors="replace").strip()
+        if text:
+            paragraphs.append(text)
+    return "\n\n".join(paragraphs)
+
+
 def read_exe_string_pool(exe_data: bytes, offset: int, count: int) -> list[str]:
     """Read exactly count NUL-terminated Latin-1 strings, including empty ones."""
     _require_min_size(exe_data, offset + 1, "EXILE.EXE string pool")

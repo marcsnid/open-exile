@@ -1181,6 +1181,22 @@ def town_special_messages(
     return messages
 
 
+def read_intro_text(exe_data: bytes) -> str:
+    """Return the original Exile III opening narrative."""
+    start = exe_data.find(b"You were sent up to Fort Emergence")
+    if start < 0:
+        return ""
+    end = exe_data.find(b"Good luck.", start)
+    if end < 0:
+        return ""
+    end = exe_data.find(b"\0", end)
+    if end < 0:
+        end = len(exe_data)
+    raw = exe_data[start:end]
+    lines = [part.strip() for part in raw.split(b"\0") if part.strip()]
+    return " ".join(line.decode("latin-1", errors="replace") for line in lines)
+
+
 def read_exe_outdoor_text_blocks(exe_data: bytes) -> list[list[str]]:
     """Read Exile's per-outdoor-sector length-prefixed text blocks.
 
@@ -1583,6 +1599,7 @@ class Exile3Data:
     talk_table: list[int]
     talk_nodes: dict[int, list[dict]]
     exe_towns: list[ExeTownStrings]
+    intro_text: str
 
 
 def load_exile3(game_dir: str | Path) -> Exile3Data:
@@ -1617,4 +1634,5 @@ def load_exile3(game_dir: str | Path) -> Exile3Data:
         talk_table=read_exe_talk_table(exe_bytes),
         talk_nodes=read_exe_talk_nodes(exe_bytes, used_talk_ids),
         exe_towns=read_exe_town_strings(exe_bytes),
+        intro_text=read_intro_text(exe_bytes),
     )
