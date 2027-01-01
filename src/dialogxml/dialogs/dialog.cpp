@@ -530,6 +530,8 @@ bool cDialog::sendInput(cKey key) {
 }
 
 void cDialog::begin(const std::function<void(cDialog&)>& onopen) {
+	if(composited_dialogs())
+		throw std::runtime_error("Legacy dialog rendering is disabled while composited dialogs are enabled.");
 	// Record where this dialog sits in the async stack before it can open any
 	// nested dialogs of its own, so pumpAsyncChild() can tell them apart from
 	// dialogs that were already open when this one began.
