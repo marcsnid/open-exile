@@ -36,18 +36,46 @@ def extract(
     path: Path, node_index_by_id: dict[int, int]
 ) -> list[tuple[int, int, dict]]:
     results: list[tuple[int, int, dict]] = []
-    sector = None
-    sid = None
+    active_sectors: list[int] = []
+    pending_sectors: list[int] = []
+    active_sids: list[int] = []
+    pending_sids: list[int] = []
     depth = 0
     branch_stack: list[tuple[int, int]] = []
+
+    def flush_labels(line_text: str, labels: list[int], indent: int) -> None:
+        nonlocal active_sectors, pending_sectors, active_sids, pending_sids
+        if labels and indent == 2:
+            if not pending_sectors:
+                active_sectors = []
+                active_sids = []
+                pending_sids = []
+            pending_sectors.extend(labels)
+            rest = line_text.split(":", 1)[1] if ":" in line_text else ""
+            if rest.strip():
+                active_sectors = pending_sectors[:]
+                pending_sectors = []
+        elif labels and indent == 4:
+            if not pending_sids:
+                active_sids = []
+            pending_sids.extend(labels)
+            rest = line_text.split(":", 1)[1] if ":" in line_text else ""
+            if rest.strip():
+                active_sids = pending_sids[:]
+                pending_sids = []
+        elif line_text.strip():
+            if pending_sectors:
+                active_sectors = pending_sectors[:]
+                pending_sectors = []
+            if pending_sids:
+                active_sids = pending_sids[:]
+                pending_sids = []
+
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         indent = len(line) - len(line.lstrip())
         labels = [int(match.group(1), 0) for match in CASE_RE.finditer(line)]
-        if labels and indent == 2:
-            sector = labels[0]
-            sid = None
-        elif labels and indent == 4:
-            sid = labels[0]
+        flush_labels(line, labels, indent)
+
         branch_match = IF_SID_RE.search(line)
         if branch_match:
             prefix = line[: branch_match.start()]
@@ -55,20 +83,23 @@ def extract(
             while branch_stack and branch_stack[-1][0] > branch_depth - 1:
                 branch_stack.pop()
             branch_stack.append((branch_depth, int(branch_match.group(1), 0)))
-        active_sid = branch_stack[-1][1] if branch_stack else sid
+
         calls = []
         for match in CALL_RE.finditer(line):
             calls.append((match.start(), "message", match))
         for match in DIALOG_RE.finditer(line):
             calls.append((match.start(), "show", match))
         calls.sort(key=lambda item: item[0])
-        for _, kind, match in calls:
+
+        if branch_stack:
+            sids = [branch_stack[-1][1]]
+        else:
+            sids = active_sids
+        for match_pos, kind, match in calls:
             args = [arg.strip() for arg in match.group(1).split(",")]
             try:
                 values = [int(arg, 0) for arg in args]
             except ValueError:
-                continue
-            if sector is None or active_sid is None:
                 continue
             if kind == "message":
                 if len(values) != 4:
@@ -76,27 +107,22 @@ def extract(
                 _, base, offset, _ = values
                 if not (2900 <= base < 4000 and 0 <= offset < 200):
                     continue
-                results.append((
-                    sector,
-                    active_sid,
-                    {"action": "message", "string_id": base + offset},
-                ))
+                action = {"action": "message", "string_id": base + offset}
             else:
                 if len(values) != 2:
                     continue
                 node_index = node_index_by_id.get(values[1])
                 if node_index is None:
                     continue
-                results.append((
-                    sector,
-                    active_sid,
-                    {"action": "show", "node": node_index},
-                ))
+                action = {"action": "show", "node": node_index}
+            for sector in active_sectors:
+                for sid in sids:
+                    results.append((sector, sid, action))
+
         depth += line.count("{") - line.count("}")
         while branch_stack and depth < branch_stack[-1][0]:
             branch_stack.pop()
     return results
-
 
 def apply_messages(path: Path, actions: dict[tuple[int, int], list[dict]]) -> None:
     data = json.loads(path.read_text(encoding="utf-8"))
