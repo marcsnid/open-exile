@@ -156,10 +156,12 @@ def terrain_picture_value(terrain_id: int) -> int:
     return 1000 + terrain_id
 
 
-# Exile II TERRAIN.BMP picture indices for the two open-door tiles that pair
-# with Exile I's reused door artwork (pictures 14 and 57 in Exile II too).
-EXILE2_OPEN_DOOR_PICTURES = (16, 26)
-EXILE2_TERRAIN_COLUMNS = 15
+EXILE2_OPEN_DOOR_COLUMNS = 15
+# terrain_id: (Exile II closed picture, Exile II open picture, Exile I closed terrain)
+EXILE2_DOOR_PAIRS = {
+    129: (14, 16, 22),
+    130: (25, 26, 80),
+}
 
 
 def _exile2_static_tiles(game_dir: Path) -> list[Tile]:
@@ -171,11 +173,38 @@ def _exile2_static_tiles(game_dir: Path) -> list[Tile]:
     for tile_y in range(height // TILE_H):
         for tile_x in range(width // TILE_W):
             tiles.append(
-                _extract_tile(
-                    palette, rows, tile_x * TILE_W, tile_y * TILE_H
-                )
+                _extract_tile(palette, rows, tile_x * TILE_W, tile_y * TILE_H)
             )
     return tiles
+
+
+def _remap_door_tile(e2_closed, e1_closed, e2_open):
+    """Recolor an Exile II open-door tile with the Exile I palette mapping
+    learned from the matching closed-door pair."""
+    mapping = {}
+    for y in range(TILE_H):
+        for x in range(TILE_W):
+            mapping[e2_closed[y][x]] = e1_closed[y][x]
+    known = list(set(mapping.values()))
+
+    def nearest(color):
+        return min(
+            known,
+            key=lambda p: (color[0] - p[0]) ** 2
+            + (color[1] - p[1]) ** 2
+            + (color[2] - p[2]) ** 2,
+        )
+
+    cache = {}
+    out = []
+    for row in e2_open:
+        new_row = []
+        for color in row:
+            if color not in cache:
+                cache[color] = mapping.get(color, nearest(color))
+            new_row.append(cache[color])
+        out.append(new_row)
+    return out
 
 
 def build_terrain_sheets(
@@ -204,16 +233,19 @@ def build_terrain_sheets(
     floor_tile = tiles[0] if tiles else static[0]
     if len(tiles) < 129:
         tiles.extend([floor_tile] * (129 - len(tiles)))
-    open_tiles = None
-    if exile2_game_dir is not None:
+    open_tiles = {}
+    if exile2_game_dir is not None and Path(exile2_game_dir).is_dir():
         try:
             e2_tiles = _exile2_static_tiles(Path(exile2_game_dir))
-            open_tiles = [e2_tiles[i] for i in EXILE2_OPEN_DOOR_PICTURES]
+            for terrain_id, (closed_pic, open_pic, e1_closed_id) in EXILE2_DOOR_PAIRS.items():
+                e1_closed = static[terrain_pictures[e1_closed_id]]
+                open_tiles[terrain_id] = _remap_door_tile(
+                    e2_tiles[closed_pic], e1_closed, e2_tiles[open_pic]
+                )
         except (OSError, ValueError):
-            open_tiles = None
-    if open_tiles is None:
-        open_tiles = [floor_tile, floor_tile]
-    tiles.extend(open_tiles[:2])
+            open_tiles = {}
+    for terrain_id in (129, 130):
+        tiles.append(open_tiles.get(terrain_id, floor_tile))
     while len(tiles) < ANIM_SLOT_BASE:
         tiles.append(floor_tile)
     for strip in range(ANIM_ROWS):

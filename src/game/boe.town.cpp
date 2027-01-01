@@ -449,7 +449,20 @@ void start_town_mode(short which_town, short entry_dir, bool debug_enter) {
 //	make_town_trim(0);
 	
 	
-	univ.party.town_loc = (entry_dir < 9) ? univ.town->start_locs[entry_dir] : town_force_loc;
+	location entry_loc = (entry_dir < 9) ? univ.town->start_locs[entry_dir] : town_force_loc;
+	if(!univ.town->is_on_map(entry_loc)) {
+		entry_loc = univ.scenario.where_start;
+		if(!univ.town->is_on_map(entry_loc)) {
+			entry_loc = location(univ.town->max_dim() / 2, univ.town->max_dim() / 2);
+			for(const location& start: univ.town->start_locs) {
+				if(univ.town->is_on_map(start)) {
+					entry_loc = start;
+					break;
+				}
+			}
+		}
+	}
+	univ.party.town_loc = entry_loc;
 	center = univ.party.town_loc;
 	if(univ.party.in_boat >= 0) {
 		univ.party.boats[univ.party.in_boat].which_town = which_town;

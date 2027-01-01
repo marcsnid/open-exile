@@ -304,9 +304,8 @@ def normalize_terrain(record, terrain_names: list[str]) -> int:
     return replaced
 
 
-# Exile I has no open-door artwork.  Reuse the base Blades of Exile door
-# pairs so the step-change transition has a real open tile to land on.
-DOOR_CLOSED_OVERRIDES = {
+# Closed doors step into one of the two open-door terrain slots.
+DOOR_OPEN_TARGET = {
     22: 129,
     23: 129,
     24: 129,
@@ -316,10 +315,7 @@ DOOR_CLOSED_OVERRIDES = {
     110: 130,
     112: 130,
 }
-DOOR_OPEN_OVERRIDES = {
-    129: (22,),
-    130: (80,),
-}
+DOOR_OPEN_TERRAIN = {129: 22, 130: 80}
 
 
 def build_terrain_xml(
@@ -344,14 +340,16 @@ def build_terrain_xml(
         floor = blocks_by_name.get(normalize_terrain_name("Cave Floor"))
     if floor is None:
         raise ValueError("template terrain.xml has no Cave Floor block")
-
     new_root = ET.Element(root.tag, dict(root.attrib))
     blockage_map: dict[int, str] = {}
     unknown_names = 0
     for terrain_id in range(256):
-        if terrain_id in DOOR_OPEN_OVERRIDES:
+        original_pic = None
+        if terrain_pictures is not None and terrain_id < len(terrain_pictures):
+            original_pic = terrain_pictures[terrain_id]
+        if terrain_id in (129, 130):
             name = "Open Door"
-            source = blocks_by_name.get(normalize_terrain_name("Open Door"), floor)
+            source = blocks_by_name.get("open door", floor)
         elif terrain_id < len(exile_names) and exile_names[terrain_id].strip():
             name = exile_names[terrain_id].strip()
             source = blocks_by_name.get(normalize_terrain_name(name), floor)
@@ -366,6 +364,8 @@ def build_terrain_xml(
         if terrain_pictures is not None:
             if terrain_id < len(terrain_pictures):
                 set_child_text(block, "pic", str(ex1g.terrain_picture_value(terrain_id)))
+            elif terrain_id in (129, 130):
+                set_child_text(block, "pic", str(1000 + terrain_id))
             else:
                 set_child_text(block, "pic", "1000")
             set_child_text(block, "map", "-1")
@@ -394,16 +394,14 @@ def build_terrain_xml(
             for flag in (-1, 0, 0):
                 ET.SubElement(special, "flag").text = str(flag)
 
-        if terrain_id in DOOR_CLOSED_OVERRIDES:
-            open_id = DOOR_CLOSED_OVERRIDES[terrain_id]
-            set_child_text(block, "blockage", "move-and-sight")
+        if terrain_id in DOOR_OPEN_TARGET:
+            open_id = DOOR_OPEN_TARGET[terrain_id]
             special.clear()
             ET.SubElement(special, "type").text = "step-change"
             for flag in (open_id, 58, 0):
                 ET.SubElement(special, "flag").text = str(flag)
-        elif terrain_id in DOOR_OPEN_OVERRIDES:
-            closed_id = DOOR_OPEN_OVERRIDES[terrain_id][0]
-            set_child_text(block, "pic", str(1000 + terrain_id))
+        elif terrain_id in DOOR_OPEN_TERRAIN:
+            closed_id = DOOR_OPEN_TERRAIN[terrain_id]
             set_child_text(block, "blockage", "none")
             special.clear()
             ET.SubElement(special, "type").text = "use-change"
@@ -2292,18 +2290,39 @@ def nearest_walkable(
 
 def sanitized_start_locs(
     town, walkable: set[int], start_town: int, start_loc: tuple[int, int]
-) -> list[tuple[int, int] | None]:
+) -> list[tuple[int, int]]:
     raw = list(getattr(town, "start_locs", None) or [])
-    result: list[tuple[int, int] | None] = []
+
+    def usable(loc: tuple[int, int]) -> bool:
+        return (
+            valid_loc(loc, town.dim)
+            and town.terrain[loc[0]][loc[1]] in walkable
+        )
+
+    fallback = None
+    if town.index == start_town and usable(start_loc):
+        fallback = start_loc
+    if fallback is None:
+        for loc in raw:
+            if usable(loc):
+                fallback = loc
+                break
+    if fallback is None:
+        fallback = nearest_walkable(
+            town.terrain, town.dim, (town.dim // 2, town.dim // 2), walkable
+        )
+    if fallback is None:
+        fallback = (1, 1)
+
+    result: list[tuple[int, int]] = []
     for i in range(4):
         loc = raw[i] if i < len(raw) else (0, 0)
         if town.index == start_town and i == 0:
             loc = start_loc
         if not valid_loc(loc, town.dim):
-            result.append(None)
-            continue
-        if town.terrain[loc[0]][loc[1]] not in walkable:
-            loc = nearest_walkable(town.terrain, town.dim, loc, walkable)
+            loc = fallback
+        elif town.terrain[loc[0]][loc[1]] not in walkable:
+            loc = nearest_walkable(town.terrain, town.dim, loc, walkable) or fallback
         result.append(loc)
     return result
 
@@ -2408,6 +2427,7 @@ def write_town_xml(
     spec_strings: list[str],
     creature_pids: dict[int, int] | None = None,
     creature_onkill: dict[int, int] | None = None,
+    exit_loc: tuple[int, int] | None = None,
 ) -> int:
     dim = town.dim
     top, left, bottom, right = town_bounds(town)
@@ -2431,6 +2451,8 @@ def write_town_xml(
     # the same N,E,S,W order as the four start markers.
     exit_locs = getattr(town, "exit_locs", None) or []
     exit_specs = getattr(town, "exit_specs", None) or []
+    if not exit_locs and exit_loc is not None:
+        exit_locs = [exit_loc, exit_loc, exit_loc, exit_loc]
     for i, direction in enumerate(("n", "e", "s", "w")):
         if i < len(exit_locs):
             loc = exit_locs[i]
@@ -2684,6 +2706,34 @@ def convert(
         for x, y, _ in entrances:
             sector.terrain[x][y] = town_terrain
 
+    # Exile I towns have no stored exit coordinates.  Place the party on a
+    # walkable neighbour of the outdoor town entrance instead of the entrance
+    # tile itself so leaving the town does not immediately re-enter it.
+    town_exit_locs: dict[int, tuple[int, int]] = {}
+    for sector in data.outdoors:
+        entrance_locs = {
+            (x, y): dest for x, y, dest in entrances_by_sector[sector.index]
+        }
+        entrance_cells = set(entrance_locs)
+        for dest in entrance_locs.values():
+            if dest in town_exit_locs:
+                continue
+            for (ex, ey), _dest in entrance_locs.items():
+                if _dest != dest:
+                    continue
+                candidates = []
+                for dx, dy in ((-1, 0), (0, 1), (0, -1), (1, 0)):
+                    nx, ny = ex + dx, ey + dy
+                    if not (0 <= nx < OUTDOOR_DIM and 0 <= ny < OUTDOOR_DIM):
+                        continue
+                    if (nx, ny) in entrance_cells:
+                        continue
+                    if sector.terrain[nx][ny] in walkable:
+                        candidates.append((nx, ny))
+                if candidates:
+                    town_exit_locs[dest] = candidates[0]
+                    break
+
     starts: dict[int, list[tuple[int, int] | None]] = {}
     for town in data.towns:
         starts[town.index] = sanitized_start_locs(
@@ -2788,6 +2838,7 @@ def convert(
             len(item_names), monster_map, spec_strings,
             creature_pids_by_town[town.index],
             creature_onkill=town_onkill_by_creature,
+            exit_loc=town_exit_locs.get(town.index),
         )
         # Count directly to keep the report independent of optional item APIs.
         stats["creatures"] += sum(
