@@ -95,6 +95,29 @@ BLOCKED_STATE_WORDS = {
 }
 
 
+EXTRA_STATE_WORDS = {
+    "1e54": (197, 0),
+    "207a": (197, 1),
+    "207c": (197, 2),
+    "207e": (197, 3),
+    "2080": (197, 4),
+}
+
+
+def ensure_extra_state_words(data):
+    state_map = data.setdefault("state_word_map", {})
+    for address, (row, col) in EXTRA_STATE_WORDS.items():
+        key = f"0010b8:{address}"
+        if key not in state_map:
+            state_map[key] = {
+                "row": row,
+                "col": col,
+                "width": 2,
+                "writer": "1030 handler",
+                "note": f"dialog handler state 0x{address}",
+            }
+
+
 def occupied_cells(data):
     cells = set()
 
@@ -293,7 +316,266 @@ EXTRA_RULES = {
         "actions": [{"action": "show", "node": 57}],
         "writes": [],
     },
+    "37/7": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 197, "col": 0, "value": 0}
+                },
+                "then": [{"action": "show", "node": 318}],
+                "else": [{"action": "show", "node": 319}],
+            },
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {"row": 197, "col": 0, "value": 0}
+                        },
+                        "then": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 0, "value": 1,
+                            }
+                        ],
+                        "else": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 0, "value": 0,
+                            }
+                        ],
+                    }
+                ],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    },
+    "61/11": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 468}],
+        "writes": [],
+    },
+    "61/12": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 469}],
+        "writes": [],
+    },
+    "61/14": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 471}],
+        "writes": [],
+    },
+    "61/15": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 472}],
+        "writes": [],
+    },
+    "67/12": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 518}],
+        "writes": [],
+    },
+    "67/11": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [{"action": "show", "node": 517}],
+        "writes": [],
+    },
+    "65/14": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 197, "col": 1, "value": 0}
+                },
+                "then": [{"action": "show", "node": 497}],
+                "else": [{"action": "show", "node": 498}],
+            },
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {"row": 197, "col": 1, "value": 0}
+                        },
+                        "then": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 1, "value": 1,
+                            }
+                        ],
+                        "else": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 1, "value": 0,
+                            }
+                        ],
+                    }
+                ],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    },
+    "65/15": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 197, "col": 2, "value": 0}
+                },
+                "then": [{"action": "show", "node": 497}],
+                "else": [{"action": "show", "node": 498}],
+            },
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {"row": 197, "col": 2, "value": 0}
+                        },
+                        "then": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 2, "value": 1,
+                            }
+                        ],
+                        "else": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 2, "value": 0,
+                            }
+                        ],
+                    }
+                ],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    },
+    "65/16": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 197, "col": 3, "value": 0}
+                },
+                "then": [{"action": "show", "node": 497}],
+                "else": [{"action": "show", "node": 498}],
+            },
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {"row": 197, "col": 3, "value": 0}
+                        },
+                        "then": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 3, "value": 1,
+                            }
+                        ],
+                        "else": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 3, "value": 0,
+                            }
+                        ],
+                    }
+                ],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    },
+    "65/17": {
+        "condition": None,
+        "repeatable": True,
+        "actions": [
+            {
+                "action": "branch",
+                "condition": {
+                    "sdf_eq": {"row": 197, "col": 4, "value": 0}
+                },
+                "then": [{"action": "show", "node": 497}],
+                "else": [{"action": "show", "node": 498}],
+            },
+            {
+                "action": "branch",
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "then": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_eq": {"row": 197, "col": 4, "value": 0}
+                        },
+                        "then": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 4, "value": 1,
+                            }
+                        ],
+                        "else": [
+                            {
+                                "action": "set_sdf",
+                                "row": 197, "col": 4, "value": 0,
+                            }
+                        ],
+                    }
+                ],
+                "else": [],
+            },
+        ],
+        "writes": [],
+    },
 }
+
+
+# Town 70's handler default case (1030:5de8) shows the explosion message and
+# clears the triggering special tile.  Every id without an explicit case
+# reaches this path.
+TOWN70_EXPLOSION_SITES = {
+    "7": (9, 24),
+    "8": (11, 31),
+    "9": (16, 7),
+    "10": (18, 25),
+    "20": (21, 28),
+    "21": (23, 30),
+    "22": (35, 12),
+    "23": (35, 20),
+    "24": (38, 2),
+    "25": (39, 28),
+}
+for _sid, (_x, _y) in TOWN70_EXPLOSION_SITES.items():
+    EXTRA_RULES[f"70/{_sid}"] = {
+        "condition": None,
+        "actions": [{"action": "show", "node": 535}],
+        "writes": [{"change_ter": {"x": _x, "y": _y, "ter": 0}}],
+    }
 
 
 def apply_rules(data, rules):
@@ -325,6 +607,10 @@ def apply_rules(data, rules):
             )
         else:
             preserved_empty_writes.append(key)
+        if rule.get("repeatable"):
+            repeatable = data.setdefault("repeatable", {}).setdefault(town, [])
+            if sid not in repeatable:
+                repeatable.append(sid)
         applied += 1
     return applied, presets, preserved_empty_writes
 
@@ -340,6 +626,7 @@ def main():
     rules = json.loads(args.rules.read_text(encoding="utf-8"))
     data = json.loads(args.json.read_text(encoding="utf-8"))
     original = copy.deepcopy(data)
+    ensure_extra_state_words(data)
     rules = expand_blocked_rules(rules, data)
     rules.update(EXTRA_RULES)
     applied, presets, preserved = apply_rules(data, rules)
