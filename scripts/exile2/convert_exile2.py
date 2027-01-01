@@ -131,6 +131,14 @@ FIRST_SCENARIO_SPECIAL_ID = 73
 # Custom dialogue commands with decoded effects, keyed by town and command type.
 # The specials, messages, and reward-path writes are in town_events.json.
 # Commands with no decoded effects and unresolved helper effects stay deferred.
+DYNAMIC_DIALOGUE_COMMANDS = {
+    # town, command type: state selector and RT_STRING base/count for the
+    # dynamic message chosen by the original handler.
+    (8, 130): {"state": ("event_word", 19), "base": 0x5E, "count": 12},
+    (10, 134): {"state": ("sdf", 10, 9), "base": 0x67, "count": 29},
+    (28, 105): {"state": ("sdf", 28, 7), "base": 0x10, "count": 16},
+}
+
 DIALOGUE_SPECIALS = {
     (70, 100): 107,
     (71, 101): 119,
@@ -171,6 +179,9 @@ DIALOGUE_SPECIALS = {
     (55, 138): 144,
     (61, 141): 186,
     (13, 142): 113,
+    (8, 130): 192,
+    (10, 134): 130,
+    (28, 105): 165,
 }
 
 # Wandering encounters from the town wandering lists are converted.
@@ -508,12 +519,49 @@ def _sdf_row_col(sdf: int) -> tuple[int, int]:
     return sdf // 50, sdf % 50
 
 
+def _dynamic_dialogue_actions(spec: dict) -> list[dict]:
+    state = spec["state"]
+    base = spec["base"]
+    count = spec["count"]
+
+    def condition(offset: int) -> dict:
+        if state[0] == "event_word":
+            return {"event_word": {"index": state[1], "op": "==", "value": offset}}
+        return {
+            "sdf_eq": {
+                "row": state[1],
+                "col": state[2],
+                "value": offset,
+            }
+        }
+
+    def chain(offset: int) -> list[dict]:
+        if offset >= count:
+            return []
+        return [{
+            "action": "branch",
+            "condition": condition(offset),
+            "then": [{"action": "message", "string_id": base + offset}],
+            "else": chain(offset + 1),
+        }]
+
+    return chain(0)
+
+
 def _town_event_table(
     record: ex2.TownRecord | ex2.OutdoorRecord,
 ) -> dict[str, list[dict]]:
     if not isinstance(record, ex2.TownRecord):
         return {}
-    return TOWN_EVENTS.get(str(record.index), {})
+    events = dict(TOWN_EVENTS.get(str(record.index), {}))
+    for (town, command), spec in DYNAMIC_DIALOGUE_COMMANDS.items():
+        if town != record.index:
+            continue
+        sid = DIALOGUE_SPECIALS.get((town, command))
+        if sid is None:
+            continue
+        events[str(sid)] = _dynamic_dialogue_actions(spec)
+    return events
 
 
 def _normalize_event_condition(
@@ -639,42 +687,57 @@ def build_special_nodes(
             )
             # Each one-shot node checks its own SDF, so the whole chain must
             # share one marker to keep the event from running again.
-            actions: list[tuple[str, dict]] = []
-            for event in event_actions:
-                if event["action"] == "message":
-                    text = string_resources.get(event["string_id"], "")
-                    if not text:
-                        continue
-                    msg = convert_common.intern_scenario_string(
-                        strings, decode_special_text(text)
-                    )
-                    actions.append((
-                        "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
-                    ))
-                elif event["action"] == "show":
-                    node = node_table[event["node"]]
-                    for text in node.get("messages", []):
-                        msg = len(strings)
-                        strings.append(decode_special_text(text))
-                        actions.append((
+            def convert_event_actions(event_list):
+                if isinstance(event_list, dict):
+                    event_list = [event_list]
+                converted = []
+                for event in event_list:
+                    if event["action"] == "message":
+                        text = string_resources.get(event["string_id"], "")
+                        if not text:
+                            continue
+                        msg = convert_common.intern_scenario_string(
+                            strings, decode_special_text(text)
+                        )
+                        converted.append((
                             "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
                         ))
-                elif event["action"] == "give_item":
-                    if "name" in event:
-                        item_id = item_id_by_name.get(event["name"])
-                        if item_id is None:
-                            continue
-                    else:
-                        item_id = event["item"]
-                    actions.append((
-                        "give-item",
-                        {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
-                    ))
-                elif event["action"] == "activate":
-                    actions.append((
-                        "once-town-encounter",
-                        {"sdf": sdf, "ex1": (event["code"], -1, -1)},
-                    ))
+                    elif event["action"] == "show":
+                        node = node_table[event["node"]]
+                        for text in node.get("messages", []):
+                            msg = len(strings)
+                            strings.append(decode_special_text(text))
+                            converted.append((
+                                "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
+                            ))
+                    elif event["action"] == "give_item":
+                        if "name" in event:
+                            item_id = item_id_by_name.get(event["name"])
+                            if item_id is None:
+                                continue
+                        else:
+                            item_id = event["item"]
+                        converted.append((
+                            "give-item",
+                            {"ex1": (item_id, -1, -1), "ex2": (1, 0, 0)},
+                        ))
+                    elif event["action"] == "activate":
+                        converted.append((
+                            "once-town-encounter",
+                            {"sdf": sdf, "ex1": (event["code"], -1, -1)},
+                        ))
+                    elif event["action"] == "branch":
+                        converted.append((
+                            "branch",
+                            {
+                                "condition": event["condition"],
+                                "then": convert_event_actions(event.get("then", [])),
+                                "else": convert_event_actions(event.get("else", [])),
+                            },
+                        ))
+                return converted
+
+            actions = convert_event_actions(event_actions)
             condition = conditions.get(str(sid), {})
             normalized = (
                 _normalize_event_condition(condition, scenario_strings)
@@ -792,10 +855,44 @@ def write_special_xml(
 
         end_id = next_extra
         next_extra += 1
-        action_ids = [next_extra + i for i in range(len(actions))]
-        next_extra += len(actions)
+
+        def allocate_action_sequence(action_list, first_node_id=None):
+            nonlocal next_extra
+            planned = []
+            for action_index, (opcode, fields) in enumerate(action_list):
+                if action_index == 0 and first_node_id is not None:
+                    node_id = first_node_id
+                else:
+                    node_id = next_extra
+                    next_extra += 1
+                if opcode == "branch":
+                    planned.append((
+                        opcode,
+                        fields,
+                        node_id,
+                        allocate_action_sequence(fields["then"]),
+                        allocate_action_sequence(fields["else"]),
+                    ))
+                else:
+                    planned.append((opcode, fields, node_id, None, None))
+            return planned
+
+        first_fixed = None
+        if (
+            actions
+            and event_condition is None
+            and event_time is None
+            and not set_sdfs
+        ):
+            first_fixed = sid
+        planned = allocate_action_sequence(actions, first_fixed)
         write_start = next_extra if event_writes else None
         next_extra += len(event_writes)
+        first_target = (
+            planned[0][2]
+            if planned
+            else (write_start if event_writes else end_id)
+        )
         if event_condition is not None:
             first_guard = True
 
@@ -813,7 +910,7 @@ def write_special_xml(
             text_parts.extend(
                 convert_common.lower_condition(
                     event_condition,
-                    action_ids[0],
+                    first_target,
                     end_id,
                     alloc_guard,
                     strings=scenario_strings,
@@ -824,7 +921,7 @@ def write_special_xml(
             emit(
                 "if-time",
                 sid,
-                ex1=(event_time, action_ids[0], -1),
+                ex1=(event_time, first_target, -1),
                 jump=end_id,
             )
         elif set_sdfs:
@@ -833,25 +930,57 @@ def write_special_xml(
                 sid,
                 sdf=_sdf_row_col(set_sdfs[0]),
                 ex1=(1, end_id, -1),
-                ex2=(1, action_ids[0], -1),
+                ex2=(1, first_target, -1),
             )
-        else:
-            action_ids[0] = sid
 
-        for i, (opcode, fields) in enumerate(actions):
-            if i + 1 < len(action_ids):
-                jump = action_ids[i + 1]
-            else:
-                jump = write_start if event_writes else end_id
-            emit(
-                opcode,
-                action_ids[i],
-                sdf=fields.get("sdf", (-1, -1)),
-                msg=fields.get("msg", (-1, -1, -1)),
-                ex1=fields.get("ex1", (-1, -1, -1)),
-                ex2=fields.get("ex2", (-1, -1, -1)),
-                jump=jump,
-            )
+        def emit_action_sequence(planned_actions, continuation):
+            nonlocal next_extra
+            for i, (opcode, fields, node_id, then_plan, else_plan) in enumerate(
+                planned_actions
+            ):
+                jump = (
+                    planned_actions[i + 1][2]
+                    if i + 1 < len(planned_actions)
+                    else continuation
+                )
+                if opcode != "branch":
+                    emit(
+                        opcode,
+                        node_id,
+                        sdf=fields.get("sdf", (-1, -1)),
+                        msg=fields.get("msg", (-1, -1, -1)),
+                        ex1=fields.get("ex1", (-1, -1, -1)),
+                        ex2=fields.get("ex2", (-1, -1, -1)),
+                        jump=jump,
+                    )
+                    continue
+                then_target = then_plan[0][2] if then_plan else jump
+                else_target = else_plan[0][2] if else_plan else jump
+                first_branch_guard = True
+
+                def alloc_branch_guard() -> int:
+                    nonlocal first_branch_guard, next_extra
+                    if first_branch_guard:
+                        first_branch_guard = False
+                        return node_id
+                    guard_id = next_extra
+                    next_extra += 1
+                    return guard_id
+
+                text_parts.extend(
+                    convert_common.lower_condition(
+                        fields["condition"],
+                        then_target,
+                        else_target,
+                        alloc_branch_guard,
+                        strings=scenario_strings,
+                        town=record.index if isinstance(record, ex2.TownRecord) else None,
+                    )
+                )
+                emit_action_sequence(then_plan, jump)
+                emit_action_sequence(else_plan, jump)
+
+        emit_action_sequence(planned, write_start if event_writes else end_id)
         emit("nop", end_id, sdf=event_sdf)
         if event_writes:
             text_parts.extend(
