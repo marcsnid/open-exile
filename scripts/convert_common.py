@@ -1048,6 +1048,13 @@ MONSTER_NAME_ALIASES = {
     "nephar archer": "nephil archer",
     "nephar shaman": "nephil shaman",
     "nephar chieftain": "nephil chief",
+    "nephar chief": "nephil chief",
+    "slith chieftain": "slith chief",
+    "ogre zombie": "zombie",
+    "soul crystal": "crystal soul",
+    "aranea lord": "talking spider",
+    "fire hydra": "pyrohydra",
+    "ice hydra": "cryohydra",
     "poison fungus": "poison fungi",
     "lava bat": "bat",
     "eye beast": "eyebeast",
@@ -1071,6 +1078,12 @@ MONSTER_NAME_ALIASES = {
     "king micah": "townsperson",
     "prince chevyn": "townsperson",
     "chasm drake": "drake",
+    "garzahd": "lich",
+    "micah": "spirit",
+    "gaddika": "vahnatai lord",
+    "delrin": "crystal soul",
+    "limoncelli": "mage",
+    "elderan": "mage",
 }
 
 

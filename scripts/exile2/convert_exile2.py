@@ -57,6 +57,14 @@ GROUND_ZERO = {0, 1, 177, 198, 199, 200, 201, 202, 203, 204, 224, 231}
 ROAD_UNDERLAY = {204: 0}
 ENTRANCE_TERRAINS = {171, 172, 173, 174, 175, 176, 178, 179}
 # EXILE2.EXE resources 0..72 are the engine dialog block, not scenario nodes.
+ITEM_VARIETY_NAMES = (
+    "none", "weapon-1hand", "weapon-2hand", "gold", "bow", "arrow",
+    "thrown-missile", "potion", "scroll", "wand", "tool", "food",
+    "shield", "armor", "helm", "gloves", "shield2", "boots", "ring",
+    "necklace", "poison", "object", "pants", "crossbow", "bolts",
+    "missile", "special", "quest",
+)
+
 FIRST_SCENARIO_SPECIAL_ID = 73
 
 # Custom dialogue commands with decoded effects, keyed by town and command type.
@@ -952,6 +960,8 @@ def write_town_xml(
         item_id = item_id_by_name[item.full_name]
         text += f'  <item id="{i}">\n'
         text += f"    <type>{item_id}</type>\n"
+        if item.charges:
+            text += f"    <charges>{item.charges}</charges>\n"
         text += "  </item>\n"
 
     for i, creature in enumerate(town.creatures):
@@ -1451,8 +1461,35 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
             if event.get("action") == "give_item" and event.get("name")
         }
     )
+    item_overrides: dict[str, dict] = {}
+    stat_votes: dict[str, dict[tuple, int]] = {}
+    for town in data.towns:
+        for item in town.items:
+            if not item.full_name:
+                continue
+            key = (
+                item.variety, item.level, item.awkward, item.bonus,
+                item.protection, item.charges, item.value,
+            )
+            votes = stat_votes.setdefault(item.full_name, {})
+            votes[key] = votes.get(key, 0) + 1
+    for name, votes in stat_votes.items():
+        best = max(votes.items(), key=lambda pair: pair[1])[0]
+        variety, level, awkward, bonus, protection, charges, value = best
+        override = {
+            "level": level,
+            "awkward": awkward,
+            "bonus": bonus,
+            "protection": protection,
+            "charges": charges,
+            "value": value,
+        }
+        if 0 <= variety < len(ITEM_VARIETY_NAMES):
+            override["variety"] = ITEM_VARIETY_NAMES[variety]
+        item_overrides[name] = override
     convert_common.build_item_xml(
-        template_dir / "items.xml", out_dir / "items.xml", item_names
+        template_dir / "items.xml", out_dir / "items.xml", item_names,
+        stat_overrides=item_overrides,
     )
     item_id_by_name = {name: i for i, name in enumerate(item_names)}
     (

@@ -509,6 +509,20 @@ class TownItem:
     y: int
     full_name: str
     short_name: str
+    variety: int = 0
+    level: int = 0
+    awkward: int = 0
+    bonus: int = 0
+    protection: int = 0
+    charges: int = 0
+    weapon_type: int = 0
+    graphic_num: int = 0
+    ability: int = 0
+    ability_strength: int = 0
+    type_flag: int = 0
+    value: int = 0
+    identified: int = 0
+    magic: int = 0
 
 
 def special_message_string_id(base: int, special_id: int) -> int:
@@ -597,12 +611,27 @@ def read_town(town_data: bytes, index: int) -> TownRecord:
     for i in range(TOWN_ITEM_COUNT):
         p = TOWN_ITEM_OFFSET + i * TOWN_ITEM_RECORD_SIZE
         raw = rec[p : p + TOWN_ITEM_RECORD_SIZE]
+        stats = [be16(raw, j * 2) for j in range(14)]
         items.append(
             TownItem(
                 x=raw[28],
                 y=raw[29],
                 full_name=c_string(raw[30:55]),
                 short_name=c_string(raw[55:80]),
+                variety=stats[0],
+                level=stats[1],
+                awkward=stats[2],
+                bonus=stats[3],
+                protection=stats[4],
+                charges=stats[5],
+                weapon_type=stats[6],
+                graphic_num=stats[7],
+                ability=stats[8],
+                ability_strength=stats[9],
+                type_flag=stats[10],
+                value=stats[11],
+                identified=stats[12],
+                magic=stats[13],
             )
         )
 
