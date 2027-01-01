@@ -645,6 +645,12 @@ def _used_special_ids(
     record: ex2.TownRecord | ex2.OutdoorRecord, dim: int
 ) -> set[int]:
     events = _town_event_table(record)
+    if not isinstance(record, ex2.TownRecord):
+        return {
+            sid
+            for (x, y), sid in zip(record.special_locs, record.special_ids)
+            if sid and (x, y) != (0, 0) and 0 <= x < dim and 0 <= y < dim
+        }
     used = {
         sid
         for (x, y), sid in zip(record.special_locs, record.special_ids)
@@ -653,18 +659,17 @@ def _used_special_ids(
         and 0 <= x < dim
         and 0 <= y < dim
     }
-    if isinstance(record, ex2.TownRecord):
-        used.update(
-            sid
-            for (town, _command), sid in DIALOGUE_SPECIALS.items()
-            if town == record.index
-        )
-        # Exit specials are referenced by town XML even when no map tile uses
-        # them, so their nodes must be present in the generated specials element.
-        used.update(
-            sid for sid in record.exit_specs
-            if sid >= FIRST_SCENARIO_SPECIAL_ID or str(sid) in events
-        )
+    used.update(
+        sid
+        for (town, _command), sid in DIALOGUE_SPECIALS.items()
+        if town == record.index
+    )
+    # Exit specials are referenced by town XML even when no map tile uses
+    # them, so their nodes must be present in the generated specials element.
+    used.update(
+        sid for sid in record.exit_specs
+        if sid >= FIRST_SCENARIO_SPECIAL_ID or str(sid) in events
+    )
     return used
 
 
@@ -804,6 +809,20 @@ def build_special_nodes(
                         "change_ter": {"x": x, "y": y, "ter": 21}
                     })
             special_nodes[sid]["event_writes"] = wall_writes
+            continue
+
+        if not isinstance(record, ex2.TownRecord):
+            # Outdoor ids >= 100 use the sector's 0x3000 string bank; the
+            # 0x8005 node table is only valid for town specials.
+            if sid >= 100:
+                string_id = 3000 + record.index // 10 + (sid - 100)
+                text = string_resources.get(string_id, "")
+                if text:
+                    msg = convert_common.intern_scenario_string(
+                        strings, decode_special_text(text)
+                    )
+                    special_nodes[sid] = {key: [] for key in keys}
+                    special_nodes[sid]["messages"] = [msg]
             continue
 
         node = node_table[sid] if sid < len(node_table) else {}
