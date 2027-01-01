@@ -92,7 +92,9 @@ def _exile2_item_ability(code: int, strength: int, level: int) -> dict | None:
         36: ("prot-dmg", max(4, level), 5, "help-one"),
         37: ("use-spell", spell_strength, 54, "help-one"),
         39: ("use-spell", spell_strength, 12, "help-one"),
+        43: ("use-spell", 11, 62, "help-one"),
         44: ("use-spell", spell_strength, 132, "help-one"),
+        45: ("use-spell", 1, 155, "help-one"),
         46: ("regen", 0, 0, "help-one"),
         49: ("poison-aug", 3, 0, "help-one"),
         52: ("holly", 0, 0, "help-one"),
@@ -103,7 +105,13 @@ def _exile2_item_ability(code: int, strength: int, level: int) -> dict | None:
         57: ("ember", 0, 0, "help-one"),
         58: ("graymold", 0, 0, "help-one"),
         61: ("lockpick", 3, 0, "help-one"),
+        66: ("prot-dmg", 4, 5, "help-one"),
         68: ("smoky", 0, 0, "help-one"),
+        79: ("use-status", 8, 9, "help-one"),
+        80: ("use-spell", spell_strength, 117, "help-one"),
+        81: ("use-spell", 11, 51, "help-one"),
+        88: ("use-status", 9, 7, "help-one"),
+        90: ("use-spell", spell_strength, 44, "help-one"),
         92: ("weap-explode", 0, 0, "help-one"),
     }
     entry = mappings.get(code)
