@@ -148,6 +148,24 @@ def variables_in(body):
     return values
 
 
+def _resolve_goto_body(body, file_text):
+    match = re.search(r"goto\s+([A-Za-z_]\w*)\s*;", body)
+    if not match:
+        return body
+    label = match.group(1)
+    found = re.search(rf"^{re.escape(label)}:\s*$", file_text, re.M)
+    if not found:
+        return body
+    out = []
+    for line in file_text[found.end():].splitlines():
+        if re.match(r"^\s*case\s+", line):
+            break
+        out.append(line)
+        if re.search(r"\bbreak\s*;", line):
+            break
+    return body + "\n" + "\n".join(out)
+
+
 def build_rewards(paths, exe_path):
     import sys
 
@@ -163,33 +181,38 @@ def build_rewards(paths, exe_path):
 
     events = {}
     writes = {}
-    for (sector, sid), body in sorted(parse_cases(paths).items()):
-        found = find_call_args(body)
-        if not found:
+    for path in paths:
+        if not path.is_file():
             continue
-        args, before = found
-        variables = variables_in(before)
-        dialog = resolve_literals(args[2], variables)
-        action_code = resolve_literals(args[4], variables)
-        if dialog is None or action_code is None:
-            continue
-        actions = []
-        delta = None
-        if 1000 <= action_code < 2000:
-            delta = {"food": action_code - 1000}
-        elif 2000 <= action_code < 3000:
-            delta = {"gold": action_code - 2000}
-        elif 300 <= action_code < 400:
-            # Item reward: the state word points at an 80-byte item record.
-            # The outdoor item records are not decoded yet.
-            continue
-        if delta:
-            writes.setdefault(str(sector), {}).setdefault(str(sid), []).append(delta)
-        if dialog in node_by_dialog:
-            actions.append({"action": "show", "node": node_by_dialog[dialog]})
-        if not actions and not delta:
-            continue
-        events.setdefault(str(sector), {})[str(sid)] = actions
+        file_text = path.read_text(encoding="utf-8", errors="replace")
+        for (sector, sid), body in sorted(parse_cases([path]).items()):
+            resolved = _resolve_goto_body(body, file_text)
+            found = find_call_args(resolved)
+            if not found:
+                continue
+            args, before = found
+            variables = variables_in(before)
+            dialog = resolve_literals(args[2], variables)
+            action_code = resolve_literals(args[4], variables)
+            if dialog is None or action_code is None:
+                continue
+            actions = []
+            delta = None
+            if 1000 <= action_code < 2000:
+                delta = {"food": action_code - 1000}
+            elif 2000 <= action_code < 3000:
+                delta = {"gold": action_code - 2000}
+            elif 300 <= action_code < 400:
+                # Item reward: the state word points at an 80-byte item record.
+                # The outdoor item records are not decoded yet.
+                continue
+            if delta:
+                writes.setdefault(str(sector), {}).setdefault(str(sid), []).append(delta)
+            if dialog in node_by_dialog:
+                actions.append({"action": "show", "node": node_by_dialog[dialog]})
+            if not actions and not delta:
+                continue
+            events.setdefault(str(sector), {})[str(sid)] = actions
     return events, writes
 
 
