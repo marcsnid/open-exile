@@ -1533,6 +1533,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
                 item.variety, item.level, item.awkward, item.bonus,
                 item.protection, item.charges, item.value,
                 item.ability, item.ability_strength,
+                item.identified, item.magic,
             )
             votes = stat_votes.setdefault(item.full_name, {})
             votes[key] = votes.get(key, 0) + 1
@@ -1540,7 +1541,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         best = max(votes.items(), key=lambda pair: pair[1])[0]
         (
             variety, level, awkward, bonus, protection, charges, value,
-            ability_code, ability_strength,
+            ability_code, ability_strength, identified, magic,
         ) = best
         override = {
             "level": level,
@@ -1555,6 +1556,10 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path) -> None:
         ability = _exile2_item_ability(ability_code, ability_strength, level)
         if ability is not None:
             override["ability"] = ability
+        if identified:
+            override["identified"] = True
+        if magic:
+            override["magic"] = True
         item_overrides[name] = override
     convert_common.build_item_xml(
         template_dir / "items.xml", out_dir / "items.xml", item_names,

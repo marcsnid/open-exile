@@ -996,7 +996,7 @@ def build_item_xml(
                         block.insert(list(block).index(desc), elem)
                     else:
                         block.append(elem)
-            if "identified" in override or override.get("cursed"):
+            if "identified" in override or override.get("cursed") or override.get("magic"):
                 props = block.find("properties")
                 if props is None:
                     props = ET.SubElement(block, "properties")
@@ -1011,6 +1011,9 @@ def build_item_xml(
                     cursed = props.find("cursed")
                     if cursed is None:
                         ET.SubElement(props, "cursed").text = "true"
+                if override.get("magic"):
+                    if props.find("magic") is None:
+                        ET.SubElement(props, "magic").text = "true"
         new_root.append(block)
 
     ET.indent(new_root, space="    ")
