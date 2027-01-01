@@ -1223,6 +1223,7 @@ bool use_space(location where) {
 		univ.town.set_web(where.x,where.y,false);
 		return true;
 	}
+	bool pushed = false;
 	if(univ.town.is_crate(where.x,where.y)) {
 		to_loc = push_loc(from_loc,where);
 		if(from_loc == to_loc) {
@@ -1230,6 +1231,7 @@ bool use_space(location where) {
 			return false;
 		}
 		add_string_to_buf("  You push the crate.");
+		pushed = true;
 		univ.town.set_crate(where.x,where.y,false);
 		univ.town.set_crate(to_loc.x,to_loc.y,true);
 		for(short i = 0; i < univ.town.items.size(); i++)
@@ -1244,6 +1246,7 @@ bool use_space(location where) {
 			return false;
 		}
 		add_string_to_buf("  You push the barrel.");
+		pushed = true;
 		univ.town.set_barrel(where.x, where.y,false);
 		univ.town.set_barrel(to_loc.x,to_loc.y,true);
 		for(short i = 0; i < univ.town.items.size(); i++)
@@ -1258,6 +1261,7 @@ bool use_space(location where) {
 			return false;
 		}
 		add_string_to_buf("  You push the block.");
+		pushed = true;
 		univ.town.set_block(where.x,where.y,false);
 		univ.town.set_block(to_loc.x,to_loc.y,true);
 	}
@@ -1281,7 +1285,7 @@ bool use_space(location where) {
 		run_special(eSpecCtx::USE_SPACE, spec_type, univ.scenario.ter_types[ter].flag1, where);
 		return true;
 	}
-	add_string_to_buf("  Nothing to use.");
+	if(!pushed) add_string_to_buf("  Nothing to use.");
 	
 	return false;
 }
