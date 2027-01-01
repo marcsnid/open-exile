@@ -1518,6 +1518,8 @@ def write_town_xml(
         if 200 <= creature.encounter <= 204:
             # Dormant Exile II groups wake through a matching town event.
             text += f"    <encounter>{creature.encounter}</encounter>\n"
+        if 1 <= creature.spec1 < 120 and 0 <= creature.spec2 < 10:
+            text += f'    <sdf x="{creature.spec1}" y="{creature.spec2}" />\n'
         text += "  </creature>\n"
 
     text += "</town>\n"
