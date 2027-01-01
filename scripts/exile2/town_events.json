@@ -1279,6 +1279,20 @@
             }
           }
         ]
+      },
+      "12": {
+        "ter_equals": {
+          "x": 1,
+          "y": 28,
+          "ter": 27
+        }
+      },
+      "17": {
+        "ter_equals": {
+          "x": 21,
+          "y": 4,
+          "ter": 27
+        }
       }
     },
     "39": {
@@ -1663,6 +1677,50 @@
             }
           }
         ]
+      },
+      "14": {
+        "ter_equals": {
+          "x": 36,
+          "y": 44,
+          "ter": 42
+        }
+      },
+      "15": {
+        "ter_equals": {
+          "x": 38,
+          "y": 44,
+          "ter": 42
+        }
+      },
+      "25": {
+        "ter_equals": {
+          "x": 7,
+          "y": 25,
+          "ter": 42,
+          "not": true
+        }
+      },
+      "26": {
+        "ter_equals": {
+          "x": 7,
+          "y": 25,
+          "ter": 42
+        }
+      },
+      "27": {
+        "ter_equals": {
+          "x": 1,
+          "y": 23,
+          "ter": 42,
+          "not": true
+        }
+      },
+      "28": {
+        "ter_equals": {
+          "x": 1,
+          "y": 23,
+          "ter": 42
+        }
       }
     },
     "60": {
@@ -2495,6 +2553,46 @@
           "op": ">",
           "value": 0
         }
+      },
+      "21": {
+        "sdf_eq": {
+          "row": 90,
+          "col": 0,
+          "value": 21,
+          "not": true
+        }
+      },
+      "22": {
+        "sdf_eq": {
+          "row": 90,
+          "col": 0,
+          "value": 22,
+          "not": true
+        }
+      },
+      "23": {
+        "sdf_eq": {
+          "row": 90,
+          "col": 0,
+          "value": 23,
+          "not": true
+        }
+      },
+      "24": {
+        "sdf_eq": {
+          "row": 90,
+          "col": 0,
+          "value": 24,
+          "not": true
+        }
+      },
+      "26": {
+        "sdf_eq": {
+          "row": 90,
+          "col": 0,
+          "value": 26,
+          "not": true
+        }
       }
     },
     "91": {
@@ -2533,17 +2631,17 @@
         "and": [
           {
             "sdf_cmp": {
-              "row": 347,
-              "col": 7,
+              "row": 92,
+              "col": 4,
               "op": ">",
               "value": 0
             }
           },
           {
-            "sdf_eq": {
-              "row": 344,
-              "col": 23,
-              "value": 25
+            "ter_equals": {
+              "x": 12,
+              "y": 14,
+              "ter": 25
             }
           }
         ]
@@ -2794,10 +2892,18 @@
         }
       },
       "20": {
-        "sdf_eq": {
-          "row": 347,
-          "col": 12,
-          "value": 25
+        "ter_equals": {
+          "x": 21,
+          "y": 18,
+          "ter": 25
+        }
+      },
+      "6": {
+        "ter_equals": {
+          "x": 11,
+          "y": 7,
+          "ter": 77,
+          "not": true
         }
       }
     },
@@ -3617,34 +3723,6 @@
             "y": 32,
             "ter": 187
           }
-        },
-        {
-          "set_sdf": {
-            "row": 347,
-            "col": 8,
-            "value": 20
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 347,
-            "col": 9,
-            "value": 187
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 347,
-            "col": 10,
-            "value": 187
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 347,
-            "col": 11,
-            "value": 187
-          }
         }
       ]
     },
@@ -4332,6 +4410,24 @@
             "delta": 1
           }
         }
+      ],
+      "12": [
+        {
+          "change_ter": {
+            "x": 1,
+            "y": 28,
+            "ter": 28
+          }
+        }
+      ],
+      "17": [
+        {
+          "change_ter": {
+            "x": 21,
+            "y": 4,
+            "ter": 28
+          }
+        }
       ]
     },
     "39": {
@@ -4344,35 +4440,12 @@
           }
         }
       ],
-      "15": [
-        {
-          "change_ter": {
-            "x": 35,
-            "y": 23,
-            "ter": 19
-          }
-        },
-        {
-          "change_ter": {
-            "x": 35,
-            "y": 23,
-            "ter": 76
-          }
-        }
-      ],
       "14": [
         {
           "change_ter": {
             "x": 30,
             "y": 9,
             "ter": 167
-          }
-        },
-        {
-          "set_sdf": {
-            "row": 347,
-            "col": 6,
-            "value": 167
           }
         }
       ]
@@ -4837,6 +4910,60 @@
             "row": 59,
             "col": 5,
             "value": 20
+          }
+        }
+      ],
+      "14": [
+        {
+          "change_ter": {
+            "x": 36,
+            "y": 44,
+            "ter": 111
+          }
+        }
+      ],
+      "15": [
+        {
+          "change_ter": {
+            "x": 38,
+            "y": 44,
+            "ter": 111
+          }
+        }
+      ],
+      "25": [
+        {
+          "change_ter": {
+            "x": 7,
+            "y": 25,
+            "ter": 42
+          }
+        }
+      ],
+      "26": [
+        {
+          "change_ter": {
+            "x": 7,
+            "y": 25,
+            "ter": 111
+          }
+        }
+      ],
+      "27": [
+        {
+          "change_ter": {
+            "x": 1,
+            "y": 23,
+            "ter": 42
+          }
+        }
+      ],
+      "28": [
+        {
+          "change_ter": {
+            "x": 1,
+            "y": 23,
+            "ter": 111
           }
         }
       ]
@@ -5329,6 +5456,13 @@
             "col": 23,
             "value": 22
           }
+        },
+        {
+          "change_ter": {
+            "x": 12,
+            "y": 14,
+            "ter": 22
+          }
         }
       ]
     },
@@ -5665,10 +5799,28 @@
       ],
       "20": [
         {
-          "set_sdf": {
-            "row": 347,
-            "col": 12,
-            "value": 22
+          "change_ter": {
+            "x": 21,
+            "y": 18,
+            "ter": 22
+          }
+        }
+      ],
+      "6": [
+        {
+          "change_ter": {
+            "x": 11,
+            "y": 7,
+            "ter": 77
+          }
+        }
+      ],
+      "7": [
+        {
+          "change_ter": {
+            "x": 11,
+            "y": 7,
+            "ter": 19
           }
         }
       ]
@@ -5695,6 +5847,13 @@
           "set_sdf": {
             "row": 347,
             "col": 13,
+            "value": 1
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 124,
+            "col": 0,
             "value": 1
           }
         }
@@ -5860,22 +6019,6 @@
       ]
     },
     "38": {
-      "11": [
-        {
-          "change_ter": {
-            "x": 8,
-            "y": 13,
-            "ter": 28
-          }
-        },
-        {
-          "change_ter": {
-            "x": 8,
-            "y": 13,
-            "ter": 27
-          }
-        }
-      ],
       "12": [
         {
           "change_ter": {
@@ -6034,6 +6177,51 @@
             "x": 5,
             "y": 9,
             "ter": 51
+          }
+        }
+      ],
+      "21": [
+        {
+          "set_sdf": {
+            "row": 90,
+            "col": 0,
+            "value": 21
+          }
+        }
+      ],
+      "22": [
+        {
+          "set_sdf": {
+            "row": 90,
+            "col": 0,
+            "value": 22
+          }
+        }
+      ],
+      "23": [
+        {
+          "set_sdf": {
+            "row": 90,
+            "col": 0,
+            "value": 23
+          }
+        }
+      ],
+      "24": [
+        {
+          "set_sdf": {
+            "row": 90,
+            "col": 0,
+            "value": 24
+          }
+        }
+      ],
+      "26": [
+        {
+          "set_sdf": {
+            "row": 90,
+            "col": 0,
+            "value": 26
           }
         }
       ]
@@ -6891,38 +7079,6 @@
     },
     "3": {
       "1": [
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
-        {
-          "action": "message",
-          "string_id": 1259
-        },
         {
           "action": "message",
           "string_id": 1259
@@ -8912,33 +9068,138 @@
       ],
       "11": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 0
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 23,
+              "y": 12,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 23,
+              "y": 12,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 23,
+              "y": 12,
+              "ter": 50
+            }
+          ]
         }
       ],
       "12": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 0
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 23,
+              "y": 12,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 23,
+              "y": 12,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 23,
+              "y": 12,
+              "ter": 50
+            }
+          ]
         },
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 2
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 25,
+              "y": 12,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 25,
+              "y": 12,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 25,
+              "y": 12,
+              "ter": 50
+            }
+          ]
         }
       ],
       "14": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 1
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 24,
+              "y": 12,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 24,
+              "y": 12,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 24,
+              "y": 12,
+              "ter": 50
+            }
+          ]
         },
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 2
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 25,
+              "y": 12,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 25,
+              "y": 12,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 25,
+              "y": 12,
+              "ter": 50
+            }
+          ]
         }
       ],
       "17": [
@@ -9871,12 +10132,62 @@
     "38": {
       "11": [
         {
-          "action": "message",
-          "string_id": 1318
-        },
-        {
           "action": "show",
           "node": 277
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "dialog_result": {
+              "op": "!=",
+              "value": 1
+            }
+          },
+          "then": [
+            {
+              "action": "message",
+              "string_id": 1318
+            },
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 8,
+                  "y": 12,
+                  "ter": 27
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 8,
+                  "y": 12,
+                  "ter": 28
+                },
+                {
+                  "action": "change_ter",
+                  "x": 8,
+                  "y": 13,
+                  "ter": 28
+                }
+              ],
+              "else": [
+                {
+                  "action": "change_ter",
+                  "x": 8,
+                  "y": 12,
+                  "ter": 27
+                },
+                {
+                  "action": "change_ter",
+                  "x": 8,
+                  "y": 13,
+                  "ter": 27
+                }
+              ]
+            }
+          ],
+          "else": []
         }
       ],
       "14": [
@@ -9948,12 +10259,64 @@
       ],
       "15": [
         {
-          "action": "message",
-          "string_id": 1330
-        },
-        {
           "action": "show",
           "node": 277
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "and": [
+              {
+                "dialog_result": {
+                  "op": "==",
+                  "value": 2
+                }
+              },
+              {
+                "ter_equals": {
+                  "x": 34,
+                  "y": 24,
+                  "ter": 19
+                }
+              }
+            ]
+          },
+          "then": [
+            {
+              "action": "message",
+              "string_id": 1330
+            },
+            {
+              "action": "change_ter",
+              "x": 34,
+              "y": 24,
+              "ter": 76
+            },
+            {
+              "action": "change_ter",
+              "x": 35,
+              "y": 23,
+              "ter": 19
+            }
+          ],
+          "else": [
+            {
+              "action": "message",
+              "string_id": 1330
+            },
+            {
+              "action": "change_ter",
+              "x": 34,
+              "y": 24,
+              "ter": 19
+            },
+            {
+              "action": "change_ter",
+              "x": 35,
+              "y": 23,
+              "ter": 76
+            }
+          ]
         }
       ],
       "16": [
@@ -11623,8 +11986,8 @@
           "action": "branch",
           "condition": {
             "sdf_eq": {
-              "row": 347,
-              "col": 14,
+              "row": 178,
+              "col": 3,
               "value": 0
             }
           },
@@ -11651,8 +12014,8 @@
           "action": "branch",
           "condition": {
             "sdf_eq": {
-              "row": 347,
-              "col": 15,
+              "row": 178,
+              "col": 4,
               "value": 0
             }
           },
@@ -11686,11 +12049,58 @@
           "string_id": 1823
         }
       ],
-      "25": [],
-      "26": [],
-      "27": [],
-      "28": [],
-      "29": [],
+      "25": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
+      "26": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
+      "27": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
+      "28": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
+      "29": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 9,
+              "y": 28,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 9,
+              "y": 28,
+              "ter": 111
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 9,
+              "y": 28,
+              "ter": 42
+            }
+          ]
+        }
+      ],
       "30": [
         {
           "action": "message",
@@ -12322,10 +12732,6 @@
         },
         {
           "action": "message",
-          "string_id": 1939
-        },
-        {
-          "action": "message",
           "string_id": 1941
         },
         {
@@ -12925,10 +13331,6 @@
           "string_id": 1122
         },
         {
-          "action": "message",
-          "string_id": 1121
-        },
-        {
           "action": "show",
           "node": 434
         }
@@ -12941,10 +13343,6 @@
         {
           "action": "message",
           "string_id": 1122
-        },
-        {
-          "action": "message",
-          "string_id": 1121
         },
         {
           "action": "show",
@@ -12961,10 +13359,6 @@
           "string_id": 1122
         },
         {
-          "action": "message",
-          "string_id": 1121
-        },
-        {
           "action": "show",
           "node": 436
         }
@@ -12977,10 +13371,6 @@
         {
           "action": "message",
           "string_id": 1122
-        },
-        {
-          "action": "message",
-          "string_id": 1121
         },
         {
           "action": "show",
@@ -13061,45 +13451,306 @@
       ],
       "1": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 3
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 4,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 4,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 4,
+              "ter": 50
+            }
+          ]
         },
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 4
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 5,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 5,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 5,
+              "ter": 50
+            }
+          ]
         }
       ],
       "2": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 3
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 4,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 4,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 4,
+              "ter": 50
+            }
+          ]
         },
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 5
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 6,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 6,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 6,
+              "ter": 50
+            }
+          ]
         }
       ],
       "3": [
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 5
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 6,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 6,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 6,
+              "ter": 50
+            }
+          ]
         },
         {
-          "action": "flip_sdf",
-          "row": 347,
-          "col": 4
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 14,
+              "y": 5,
+              "ter": 50
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 5,
+              "ter": 51
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 5,
+              "ter": 50
+            }
+          ]
         }
       ],
-      "21": [],
-      "22": [],
-      "23": [],
-      "24": [],
-      "26": []
+      "21": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 17,
+              "y": 5,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 17,
+              "y": 5,
+              "ter": 122
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 17,
+              "y": 5,
+              "ter": 42
+            }
+          ]
+        }
+      ],
+      "22": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 11,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 11,
+              "ter": 122
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 21,
+              "y": 11,
+              "ter": 42
+            }
+          ]
+        }
+      ],
+      "23": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 17,
+              "y": 11,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 17,
+              "y": 11,
+              "ter": 122
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 17,
+              "y": 11,
+              "ter": 42
+            }
+          ]
+        }
+      ],
+      "24": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 19,
+              "y": 11,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 19,
+              "y": 11,
+              "ter": 122
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 19,
+              "y": 11,
+              "ter": 42
+            }
+          ]
+        }
+      ],
+      "26": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 20,
+              "y": 3,
+              "ter": 42
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 20,
+              "y": 3,
+              "ter": 122
+            }
+          ],
+          "else": [
+            {
+              "action": "change_ter",
+              "x": 20,
+              "y": 3,
+              "ter": 42
+            }
+          ]
+        }
+      ]
     },
     "91": {
       "2": [
@@ -13989,14 +14640,61 @@
           "string_id": 1795
         }
       ],
-      "5": [],
-      "6": [],
+      "5": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
+      "6": [
+        {
+          "action": "log_message",
+          "text": "Click."
+        }
+      ],
       "7": [],
       "20": [],
       "21": [
         {
-          "action": "message",
-          "string_id": 1798
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 21,
+              "y": 18,
+              "ter": 25
+            }
+          },
+          "then": [
+            {
+              "action": "branch",
+              "condition": {
+                "sdf_eq": {
+                  "row": 178,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              "then": [
+                {
+                  "action": "message",
+                  "string_id": 1797
+                }
+              ],
+              "else": [
+                {
+                  "action": "message",
+                  "string_id": 1798
+                },
+                {
+                  "action": "change_ter",
+                  "x": 21,
+                  "y": 18,
+                  "ter": 22
+                }
+              ]
+            }
+          ],
+          "else": []
         }
       ]
     },
@@ -14539,18 +15237,6 @@
       "writer": "10a8:1172 (town loader byte swap); 10a8:1408 (TOWN.DAT read)",
       "engine_side": true
     },
-    "1140:44d7": {
-      "row": 343,
-      "col": 0,
-      "width": 1,
-      "writer": "1070:0653 (town 2 id 15)"
-    },
-    "1140:49d7": {
-      "row": 343,
-      "col": 1,
-      "width": 1,
-      "writer": "1070:06d0 (town 2 id 18)"
-    },
     "1158:67da": {
       "row": 343,
       "col": 2,
@@ -14558,54 +15244,12 @@
       "writer": "10a8:2af2 and 10b8:0776 (engine)",
       "engine_side": true
     },
-    "1140:469d": {
-      "row": 343,
-      "col": 3,
-      "width": 1,
-      "writer": "1070:0bdd (town 3 id 3)"
-    },
     "1158:67e6": {
       "row": 343,
       "col": 4,
       "width": 2,
       "writer": "engine and combat writers",
       "engine_side": true
-    },
-    "1140:3d3e": {
-      "row": 343,
-      "col": 5,
-      "width": 1,
-      "writer": "1060:2d67 and 1060:2db2 (town 43 id 15)"
-    },
-    "1140:41a3": {
-      "row": 343,
-      "col": 6,
-      "width": 1,
-      "writer": "1060:5ec7 (town 61 id 12); 1060:5f1a (town 61 id 1)"
-    },
-    "1140:408b": {
-      "row": 343,
-      "col": 7,
-      "width": 1,
-      "writer": "1038:0355 (town 72 id 1)"
-    },
-    "1140:3fc5": {
-      "row": 343,
-      "col": 8,
-      "width": 1,
-      "writer": "1038:06a5 (town 78 id 3)"
-    },
-    "1140:3dbc": {
-      "row": 343,
-      "col": 9,
-      "width": 1,
-      "writer": "1038:2486 (town 99 id 11); 1038:26b3 (town 100 id 20)"
-    },
-    "1140:3d7e": {
-      "row": 343,
-      "col": 10,
-      "width": 1,
-      "writer": "1038:37d6 (town 123 id 11); 1038:3821 (town 123 id 12)"
     },
     "1140:3a73": {
       "row": 343,
@@ -14746,18 +15390,6 @@
       "width": 2,
       "writer": "1030:04ee (dialogue command 111)"
     },
-    "1140:3f89": {
-      "row": 344,
-      "col": 22,
-      "width": 1,
-      "writer": "1030:0523 (dialogue command 111)"
-    },
-    "1140:3e86": {
-      "row": 344,
-      "col": 23,
-      "width": 1,
-      "writer": "1030:0595 (dialogue command 112)"
-    },
     "1138:033e": {
       "row": 344,
       "col": 24,
@@ -14799,12 +15431,6 @@
       "col": 30,
       "width": 1,
       "writer": "1030:09a2 (dialogue command 122)"
-    },
-    "1140:3c5c": {
-      "row": 344,
-      "col": 31,
-      "width": 1,
-      "writer": "1030:09d2 (dialogue command 123)"
     },
     "1138:0404": {
       "row": 344,
@@ -14872,99 +15498,39 @@
       "width": 2,
       "writer": "1030:1239, 1030:125f, 1030:1294 (dialogue command 142)"
     },
-    "1140:4144": {
-      "row": 347,
-      "col": 0,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:41c4": {
-      "row": 347,
-      "col": 2,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:4184": {
-      "row": 347,
-      "col": 1,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:3efc": {
-      "row": 347,
-      "col": 3,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:3efd": {
-      "row": 347,
-      "col": 4,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:3efe": {
-      "row": 347,
-      "col": 5,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:4301": {
-      "row": 347,
-      "col": 6,
-      "width": 1,
-      "writer": "converted special state"
-    },
     "1138:0274": {
       "row": 347,
       "col": 8,
       "width": 1,
       "writer": "converted special state"
     },
-    "1140:4655": {
-      "row": 347,
-      "col": 9,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:4657": {
-      "row": 347,
-      "col": 10,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:4598": {
-      "row": 347,
-      "col": 11,
-      "width": 1,
-      "writer": "converted special state"
-    },
     "1138:0794": {
-      "row": 347,
-      "col": 7,
+      "row": 92,
+      "col": 4,
       "width": 1,
       "writer": "converted special state"
     },
     "1138:0a0c": {
-      "row": 347,
-      "col": 13,
-      "width": 1,
-      "writer": "converted special state"
-    },
-    "1140:40ca": {
-      "row": 347,
-      "col": 12,
+      "row": 124,
+      "col": 0,
       "width": 1,
       "writer": "converted special state"
     },
     "1138:0e4a": {
-      "row": 347,
-      "col": 14,
+      "row": 178,
+      "col": 3,
       "width": 1,
       "writer": "converted special state"
     },
     "1138:0e4c": {
-      "row": 347,
-      "col": 15,
+      "row": 178,
+      "col": 4,
+      "width": 1,
+      "writer": "converted special state"
+    },
+    "1138:0e54": {
+      "row": 178,
+      "col": 8,
       "width": 1,
       "writer": "converted special state"
     }

@@ -721,14 +721,31 @@ def build_special_nodes(
                         converted.append((
                             "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
                         ))
+                    elif event["action"] == "log_message":
+                        msg = convert_common.intern_scenario_string(
+                            strings, decode_special_text(event["text"])
+                        )
+                        converted.append((
+                            "disp-sm-msg", {"msg": (msg, -1, -1)}
+                        ))
                     elif event["action"] == "show":
                         node = node_table[event["node"]]
-                        for text in node.get("messages", []):
-                            msg = len(strings)
-                            strings.append(decode_special_text(text))
-                            converted.append((
-                                "disp-msg", {"msg": (msg, -1, -1), "sdf": sdf}
-                            ))
+                        texts = [
+                            decode_special_text(text)
+                            for text in node.get("messages", [])
+                        ] or [""]
+                        buttons = node.get("buttons", []) or ["OK"]
+                        msg_start = len(strings)
+                        strings.extend(texts)
+                        label_start = len(strings)
+                        strings.extend(buttons)
+                        converted.append((
+                            "choice-msg",
+                            {
+                                "msg": (msg_start, len(texts), label_start),
+                                "ex1": (len(buttons), -1, -1),
+                            },
+                        ))
                     elif event["action"] == "give_item":
                         if "name" in event:
                             item_id = item_id_by_name.get(event["name"])
