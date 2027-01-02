@@ -64,6 +64,20 @@ EVENTS = {
                 ],
             },
         },
+        # Sector 54 ids 11/12: dialog node 532, result 1 shows bank 85
+        # slot 4 (the time-independent branch).
+        "54": {
+            "11": {
+                "dialog_node": 532,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 85, "slot": 4}],
+            },
+            "12": {
+                "dialog_node": 532,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 85, "slot": 4}],
+            },
+        },
         # Sector 50 (0x32) id 6: 10d8:00ec selector 395 with dialog node 531.
         "50": {
             "6": {
@@ -79,6 +93,11 @@ EVENTS = {
         # Sector 84 (0x54) id 5: func_0x10d80044(slot1=0x3e, slot2=0, bank 84)
         # Sector 84 id 11: when 1150:849b is clear, display bank 88 slots 60/65.
         "84": {
+            "2": {
+                "dialog_node": 607,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 88, "slot": 0x3A}],
+            },
             "3": {
                 "dialog_node": 610,
                 "condition": {"dialog_result": {"op": ">", "value": 1}},
@@ -130,6 +149,19 @@ EVENTS = {
                 "dialog_node": 603,
                 "condition": {"dialog_result": {"op": "==", "value": 2}},
                 "actions": [{"action": "message", "bank": 88, "slot": 0x34}],
+            },
+        },
+        # Sector 85 ids 11/12: dialog node 611, result 1 gives bank 88 slot 71.
+        "85": {
+            "11": {
+                "dialog_node": 611,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 88, "slot": 0x47}],
+            },
+            "12": {
+                "dialog_node": 611,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 88, "slot": 0x47}],
             },
         },
         # Sector 89 (0x59) id 2: dialog node 622 plus 400 gold reward.

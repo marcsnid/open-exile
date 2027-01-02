@@ -107,6 +107,40 @@
         ]
       }
     },
+    "54": {
+      "11": {
+        "dialog_node": 532,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 85,
+            "slot": 4
+          }
+        ]
+      },
+      "12": {
+        "dialog_node": 532,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 85,
+            "slot": 4
+          }
+        ]
+      }
+    },
     "50": {
       "6": {
         "actions": [
@@ -152,6 +186,22 @@
       }
     },
     "84": {
+      "2": {
+        "dialog_node": 607,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 58
+          }
+        ]
+      },
       "3": {
         "dialog_node": 610,
         "condition": {
@@ -274,6 +324,40 @@
             "action": "message",
             "bank": 88,
             "slot": 52
+          }
+        ]
+      }
+    },
+    "85": {
+      "11": {
+        "dialog_node": 611,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 71
+          }
+        ]
+      },
+      "12": {
+        "dialog_node": 611,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 71
           }
         ]
       }
