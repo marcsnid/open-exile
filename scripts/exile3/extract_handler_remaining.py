@@ -60,6 +60,8 @@ NEW_STATE = {
     "1150:0a40": (348, 2),
     "1150:03df": (348, 3),
     "1150:04ce": (348, 4),
+    "1150:01f5": (348, 5),
+    "1150:04c7": (348, 6),
 }
 
 # (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
@@ -168,6 +170,23 @@ RULES[(109, 2)] = {
 RULES[(124, 1)] = {"actions": [local(10)]}
 RULES[(55, 14)] = {
     "writes": [{"set_sdf": {"row": 348, "col": 2, "value": 20}}],
+}
+
+RULES[(109, 1)] = {
+    "actions": [
+        {
+            "action": "branch",
+            "condition": {"sdf_cmp": {"row": 348, "col": 5, "op": ">=", "value": 2}},
+            "then": [
+                local(0x2F),
+                local(0x34),
+                {"action": "change_ter", "x": 13, "y": 18, "ter": 138},
+                {"action": "change_ter", "x": 14, "y": 18, "ter": 138},
+            ],
+            "else": [local(0x2E)],
+        }
+    ],
+    "writes": [{"set_sdf": {"row": 348, "col": 6, "value": 1}}],
 }
 
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:

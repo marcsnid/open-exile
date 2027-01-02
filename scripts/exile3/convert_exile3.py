@@ -2155,6 +2155,14 @@ def build_town_event_nodes(
                             "ex2": (event["bonus"], event["type"], -1),
                         },
                     ))
+                elif event["action"] == "change_ter":
+                    converted.append((
+                        "change-ter",
+                        {
+                            "ex1": (event["x"], event["y"], -1),
+                            "ex2": (event["ter"], -1, -1),
+                        },
+                    ))
                 elif event["action"] == "set_sdf":
                     converted.append((
                         "set-sdf",
@@ -2667,17 +2675,12 @@ def write_outdoor_spec(
             next_extra += len(rule_actions)
             condition = node.get("rule_condition")
             dialog_prompt = node.get("dialog_prompt")
-            guard_id = sid
-            if condition is not None or dialog_prompt is not None:
-                guard_id = next_extra
-                next_extra += 1
-            condition_head = action_ids[0]
-            if dialog_prompt is not None and condition is None:
-                condition_head = guard_id
-            if dialog_prompt is not None and condition is not None:
-                condition_head = next_extra
-                next_extra += 1
+            event_sdf = _sdf_row_col(node["set_sdfs"][0])
             if dialog_prompt is not None:
+                condition_head = action_ids[0]
+                if condition is not None:
+                    condition_head = next_extra
+                    next_extra += 1
                 emit(
                     "once-dlog",
                     sid,
@@ -2686,7 +2689,28 @@ def write_outdoor_spec(
                     ex2=(3, end_id, -1),
                     jump=end_id,
                 )
-            if condition is not None:
+                if condition is not None:
+                    first_guard = True
+                    def alloc_outdoor_guard():
+                        nonlocal first_guard, next_extra
+                        if first_guard:
+                            first_guard = False
+                            return condition_head
+                        node_id = next_extra
+                        next_extra += 1
+                        return node_id
+                    text_parts.extend(
+                        convert_common.lower_condition(
+                            condition,
+                            action_ids[0],
+                            end_id,
+                            alloc_outdoor_guard,
+                            strings=strings,
+                        )
+                    )
+            elif condition is not None:
+                condition_head = next_extra
+                next_extra += 1
                 first_guard = True
                 def alloc_outdoor_guard():
                     nonlocal first_guard, next_extra
@@ -2705,14 +2729,21 @@ def write_outdoor_spec(
                         strings=strings,
                     )
                 )
-            event_sdf = _sdf_row_col(node["set_sdfs"][0])
-            emit(
-                "if-sdf-eq",
-                guard_id,
-                sdf=event_sdf,
-                ex1=(250, end_id, -1),
-                jump=action_ids[0],
-            )
+                emit(
+                    "if-sdf-eq",
+                    sid,
+                    sdf=event_sdf,
+                    ex1=(250, end_id, -1),
+                    jump=condition_head,
+                )
+            else:
+                emit(
+                    "if-sdf-eq",
+                    sid,
+                    sdf=event_sdf,
+                    ex1=(250, end_id, -1),
+                    jump=action_ids[0],
+                )
             for i, (opcode, value) in enumerate(rule_actions):
                 jump = action_ids[i + 1] if i + 1 < len(action_ids) else marker_id
                 if opcode == "disp-msg":

@@ -567,6 +567,14 @@
     "1150:04ce": {
       "row": 348,
       "col": 4
+    },
+    "1150:01f5": {
+      "row": 348,
+      "col": 5
+    },
+    "1150:04c7": {
+      "row": 348,
+      "col": 6
     }
   },
   "conditions": {
@@ -18484,6 +18492,47 @@
           "code": 200,
           "attitude": 1
         }
+      ],
+      "1": [
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 5,
+              "op": ">=",
+              "value": 2
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 47
+            },
+            {
+              "action": "local_message",
+              "slot": 52
+            },
+            {
+              "action": "change_ter",
+              "x": 13,
+              "y": 18,
+              "ter": 138
+            },
+            {
+              "action": "change_ter",
+              "x": 14,
+              "y": 18,
+              "ter": 138
+            }
+          ],
+          "else": [
+            {
+              "action": "local_message",
+              "slot": 46
+            }
+          ]
+        }
       ]
     },
     "124": {
@@ -21350,6 +21399,17 @@
             "row": 348,
             "col": 2,
             "value": 20
+          }
+        }
+      ]
+    },
+    "109": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 6,
+            "value": 1
           }
         }
       ]
