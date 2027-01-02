@@ -154,12 +154,6 @@ TOWN_STAIR_NODES: dict[int, dict[int, tuple[tuple[int, int], int, tuple[int, int
     },
 }
 
-# TOWN.DAT slots that have no corresponding town-name record in EXILE3.EXE.
-# These are template/placeholder maps, not normal towns.
-DUMMY_TOWN_SLOTS = frozenset(
-    {20, 39, 67, 68, 69, 83, *range(112, 120)}
-)
-
 # Exile monster ids are not BoE monster ids.  They are mapped by name in
 # convert(); never write a raw Exile monster id into the scenario.
 CONVERT_CREATURES = True
@@ -892,41 +886,48 @@ def build_monster_xml(
 def build_town_meta(data: ex3.Exile3Data) -> list[ex3.ExeTownStrings | None]:
     """Map EXILE3.EXE town-name records onto TOWN.DAT slots.
 
-    The EXE string table has no records for the unnamed template slots in
-    ``DUMMY_TOWN_SLOTS``.  The map-bearing towns are stored first, in slot
-    order; the tail of the table belongs to the outdoor (mapless) town slots.
-    The outdoor town slots themselves come from the real outdoor entrance
-    destinations, so the split is derived from OUTDOOR.DAT rather than a
-    hard-coded record index.
+    The empty template maps have no name records.  The two Fort Emergence
+    maps (TOWN.DAT slot 20, the chunk library, and slot 21, the starting map)
+    share the same record.  The remaining map records are consumed in slot
+    order, and the final records belong to the surface towns in the real
+    outdoor entrance-destination order.
     """
     meta: list[ex3.ExeTownStrings | None] = [None] * 200
 
-    # Destinations >= 120 are the surface/outdoor towns that TOWN.DAT
-    # assembles from the template library.  The outdoor entrance table skips
-    # some town numbers (there can be more than one entrance to a town) and
-    # may contain an extra alias at the high end, so use the contiguous town
-    # slot range below the highest destination.  Those slot numbers are the
-    # values the original outdoor table uses.
-    surface_dests = [
+    template_slots = set()
+    for slot, town in enumerate(data.towns[:120]):
+        if town is None:
+            continue
+        if not any(town.area_desc) and not any(
+            loc != (0, 0) for loc in town.special_locs
+        ):
+            template_slots.add(slot)
+
+    # Destinations >= 120 are the surface/outdoor towns.  Use the actual
+    # entrance destinations, not a contiguous range, because the destination
+    # table skips gaps (for example slot 136).
+    surface_slots = sorted({
         dest
         for out in data.outdoors
         for _, _, dest in out.city_locs
         if 120 <= dest < 200
-    ]
-    surface_slots = list(range(120, max(surface_dests))) if surface_dests else []
+    })
     surface_record_count = min(len(surface_slots), len(data.exe_towns))
     map_record_count = max(0, len(data.exe_towns) - surface_record_count)
+    map_records = data.exe_towns[:map_record_count]
 
     record_index = 0
     for slot in range(120):
-        if slot in DUMMY_TOWN_SLOTS:
+        if slot in template_slots:
             continue
-        if record_index >= map_record_count:
+        if slot == 21 and meta[20] is not None:
+            meta[slot] = meta[20]
+            continue
+        if record_index >= len(map_records):
             break
-        meta[slot] = data.exe_towns[record_index]
+        meta[slot] = map_records[record_index]
         record_index += 1
 
-    # The final records describe the outdoor towns in destination order.
     surface_records = data.exe_towns[map_record_count:]
     for slot, record in zip(surface_slots, surface_records):
         meta[slot] = record
