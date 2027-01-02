@@ -19,6 +19,24 @@ OUT = Path(__file__).with_name("outdoor_events.json")
 
 EVENTS = {
     "events": {
+        # Sector 1 id 4: party-size branch selects bank 80 slot 40 or 39.
+        "1": {
+            "4": {
+                "condition": {
+                    "sdf_eq": {"row": 349, "col": 0, "value": 0},
+                },
+                "actions": [
+                    {
+                        "action": "branch",
+                        "condition": {
+                            "sdf_cmp": {"row": 349, "col": 1, "op": "<", "value": 4},
+                        },
+                        "then": [{"action": "message", "bank": 80, "slot": 40}],
+                        "else": [{"action": "message", "bank": 80, "slot": 39}],
+                    }
+                ],
+            },
+        },
         # Sector 66 (0x42) id 4: FUN_10b8443a displays bank 86 slot 11 and
         # triggers outdoor encounter group 2 for marker id 54.
         "66": {

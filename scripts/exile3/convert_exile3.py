@@ -2671,13 +2671,32 @@ def write_outdoor_spec(
             next_extra += 1
             marker_id = next_extra
             next_extra += 1
-            action_ids = [next_extra + i for i in range(len(rule_actions))]
-            next_extra += len(rule_actions)
             condition = node.get("rule_condition")
             dialog_prompt = node.get("dialog_prompt")
+
+            def allocate_plan(action_list):
+                nonlocal next_extra
+                planned = []
+                for opcode, value in action_list:
+                    node_id = next_extra
+                    next_extra += 1
+                    if opcode == "branch":
+                        planned.append((
+                            opcode,
+                            value,
+                            node_id,
+                            allocate_plan(value.get("then", [])),
+                            allocate_plan(value.get("else", [])),
+                        ))
+                    else:
+                        planned.append((opcode, value, node_id, None, None))
+                return planned
+
+            action_plan = allocate_plan(rule_actions)
+            first_target = action_plan[0][2] if action_plan else marker_id
             event_sdf = _sdf_row_col(node["set_sdfs"][0])
+            condition_head = first_target
             if dialog_prompt is not None:
-                condition_head = action_ids[0]
                 if condition is not None:
                     condition_head = next_extra
                     next_extra += 1
@@ -2702,7 +2721,7 @@ def write_outdoor_spec(
                     text_parts.extend(
                         convert_common.lower_condition(
                             condition,
-                            action_ids[0],
+                            first_target,
                             end_id,
                             alloc_outdoor_guard,
                             strings=strings,
@@ -2723,7 +2742,7 @@ def write_outdoor_spec(
                 text_parts.extend(
                     convert_common.lower_condition(
                         condition,
-                        action_ids[0],
+                        first_target,
                         end_id,
                         alloc_outdoor_guard,
                         strings=strings,
@@ -2742,30 +2761,57 @@ def write_outdoor_spec(
                     sid,
                     sdf=event_sdf,
                     ex1=(250, end_id, -1),
-                    jump=action_ids[0],
+                    jump=first_target,
                 )
-            for i, (opcode, value) in enumerate(rule_actions):
-                jump = action_ids[i + 1] if i + 1 < len(action_ids) else marker_id
-                if opcode == "disp-msg":
-                    emit("disp-msg", action_ids[i], msg=(value, -1, -1), jump=jump)
-                elif opcode == "give-item":
-                    emit("give-item", action_ids[i], ex1=(value, -1, -1), ex2=(1, 0, 0), jump=jump)
-                elif opcode in ("gold", "food", "hp"):
-                    emit(opcode, action_ids[i], ex1=(value, 0, -1), ex2=(-1, -1, -1), jump=jump)
-                elif opcode == "damage":
-                    dice, sides, bonus, dtype = value
-                    emit("damage", action_ids[i], ex1=(dice, sides, -1), ex2=(bonus, dtype, -1), jump=jump)
-                elif opcode == "once-out-encounter":
-                    emit("once-out-encounter", action_ids[i], ex1=(value, -1, -1), jump=jump)
-                elif opcode == "change-ter":
-                    x, y, terrain = value
-                    emit(
-                        "change-ter",
-                        action_ids[i],
-                        ex1=(x, y, -1),
-                        ex2=(terrain, -1, -1),
-                        jump=jump,
-                    )
+
+            def emit_plan(planned, continuation):
+                for index, (opcode, value, node_id, then_plan, else_plan) in enumerate(planned):
+                    jump = planned[index + 1][2] if index + 1 < len(planned) else continuation
+                    if opcode == "branch":
+                        then_target = then_plan[0][2] if then_plan else jump
+                        else_target = else_plan[0][2] if else_plan else jump
+                        first_branch_guard = True
+                        def alloc_branch_guard():
+                            nonlocal first_branch_guard, next_extra
+                            if first_branch_guard:
+                                first_branch_guard = False
+                                return node_id
+                            extra = next_extra
+                            next_extra += 1
+                            return extra
+                        text_parts.extend(
+                            convert_common.lower_condition(
+                                value["condition"],
+                                then_target,
+                                else_target,
+                                alloc_branch_guard,
+                                strings=strings,
+                            )
+                        )
+                        emit_plan(then_plan, jump)
+                        emit_plan(else_plan, jump)
+                        continue
+                    if opcode == "disp-msg":
+                        emit("disp-msg", node_id, msg=(value, -1, -1), jump=jump)
+                    elif opcode == "give-item":
+                        emit("give-item", node_id, ex1=(value, -1, -1), ex2=(1, 0, 0), jump=jump)
+                    elif opcode in ("gold", "food", "hp"):
+                        emit(opcode, node_id, ex1=(value, 0, -1), ex2=(-1, -1, -1), jump=jump)
+                    elif opcode == "damage":
+                        dice, sides, bonus, dtype = value
+                        emit("damage", node_id, ex1=(dice, sides, -1), ex2=(bonus, dtype, -1), jump=jump)
+                    elif opcode == "once-out-encounter":
+                        emit("once-out-encounter", node_id, ex1=(value, -1, -1), jump=jump)
+                    elif opcode == "change-ter":
+                        x, y, terrain = value
+                        emit(
+                            "change-ter",
+                            node_id,
+                            ex1=(x, y, -1),
+                            ex2=(terrain, -1, -1),
+                            jump=jump,
+                        )
+            emit_plan(action_plan, marker_id)
             emit("set-sdf", marker_id, sdf=event_sdf, ex1=(250, -1, -1), jump=end_id)
             emit("nop", end_id)
             continue
@@ -3373,38 +3419,54 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                         sector_strings.append(prompt_messages[0])
                         sector_strings.extend([""] * 5)
             if rule.get("actions"):
-                ops = []
-                for action in rule["actions"]:
-                    kind = action.get("action")
-                    if kind == "message":
-                        text = _rt_string_text(
-                            rt_string_blocks, action["bank"], action["slot"]
-                        )
-                        if text:
-                            ops.append(("msg", text))
-                    elif kind == "show":
-                        node_id = int(action["node"])
-                        if 0 <= node_id < len(data.special_nodes):
-                            for text in data.special_nodes[node_id].get("messages", []):
-                                ops.append(("msg", text))
-                    elif kind == "item":
-                        ops.append(("give-item", int(action["item"])))
-                    elif kind == "gold":
-                        ops.append(("gold", int(action["gold"])))
-                    elif kind == "food":
-                        ops.append(("food", int(action["food"])))
-                    elif kind == "hp":
-                        ops.append(("hp", int(action["hp"])))
-                    elif kind == "damage":
-                        ops.append(("damage", (int(action["dice"]), int(action["sides"]), int(action["bonus"]), int(action["type"]))))
-                    elif kind == "encounter":
-                        ops.append(("once-out-encounter", int(action["encounter"])))
-                    elif kind == "change_ter":
-                        ops.append((
-                            "change-ter",
-                            (int(action["x"]), int(action["y"]), int(action["ter"])),
-                        ))
-                node["rule_actions"] = ops
+                def compile_actions(action_list):
+                    ops = []
+                    for action in action_list:
+                        kind = action.get("action")
+                        if kind == "message":
+                            text = _rt_string_text(
+                                rt_string_blocks, action["bank"], action["slot"]
+                            )
+                            if text:
+                                index = len(sector_strings)
+                                sector_strings.append(text)
+                                ops.append(("disp-msg", index))
+                        elif kind == "show":
+                            node_id = int(action["node"])
+                            if 0 <= node_id < len(data.special_nodes):
+                                for text in data.special_nodes[node_id].get("messages", []):
+                                    index = len(sector_strings)
+                                    sector_strings.append(text)
+                                    ops.append(("disp-msg", index))
+                        elif kind == "item":
+                            ops.append(("give-item", int(action["item"])))
+                        elif kind == "gold":
+                            ops.append(("gold", int(action["gold"])))
+                        elif kind == "food":
+                            ops.append(("food", int(action["food"])))
+                        elif kind == "hp":
+                            ops.append(("hp", int(action["hp"])))
+                        elif kind == "damage":
+                            ops.append(("damage", (int(action["dice"]), int(action["sides"]), int(action["bonus"]), int(action["type"]))))
+                        elif kind == "encounter":
+                            ops.append(("once-out-encounter", int(action["encounter"])))
+                        elif kind == "change_ter":
+                            ops.append((
+                                "change-ter",
+                                (int(action["x"]), int(action["y"]), int(action["ter"])),
+                            ))
+                        elif kind == "branch":
+                            ops.append((
+                                "branch",
+                                {
+                                    "condition": action["condition"],
+                                    "then": compile_actions(action.get("then", [])),
+                                    "else": compile_actions(action.get("else", [])),
+                                },
+                            ))
+                    return ops
+
+                node["rule_actions"] = compile_actions(rule["actions"])
                 if rule.get("condition") is not None:
                     node["rule_condition"] = rule["condition"]
                 if not node.get("set_sdfs"):
@@ -3416,16 +3478,6 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 indexed.append(len(sector_strings))
                 sector_strings.append(text)
             node["messages"] = indexed
-            if node.get("rule_actions"):
-                resolved = []
-                for opcode, value in node["rule_actions"]:
-                    if opcode == "msg":
-                        index = len(sector_strings)
-                        sector_strings.append(value)
-                        resolved.append(("disp-msg", index))
-                    else:
-                        resolved.append((opcode, value))
-                node["rule_actions"] = resolved
         write_outdoor_xml(
             out_dir / "out", sector, sector_strings
         )

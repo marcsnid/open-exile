@@ -1,5 +1,43 @@
 {
   "events": {
+    "1": {
+      "4": {
+        "condition": {
+          "sdf_eq": {
+            "row": 349,
+            "col": 0,
+            "value": 0
+          }
+        },
+        "actions": [
+          {
+            "action": "branch",
+            "condition": {
+              "sdf_cmp": {
+                "row": 349,
+                "col": 1,
+                "op": "<",
+                "value": 4
+              }
+            },
+            "then": [
+              {
+                "action": "message",
+                "bank": 80,
+                "slot": 40
+              }
+            ],
+            "else": [
+              {
+                "action": "message",
+                "bank": 80,
+                "slot": 39
+              }
+            ]
+          }
+        ]
+      }
+    },
     "66": {
       "4": {
         "messages": [
