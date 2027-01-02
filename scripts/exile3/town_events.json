@@ -599,6 +599,26 @@
     "1150:6aad": {
       "row": 348,
       "col": 12
+    },
+    "1150:035c": {
+      "row": 348,
+      "col": 13
+    },
+    "1150:035b": {
+      "row": 348,
+      "col": 14
+    },
+    "1158:3028": {
+      "row": 348,
+      "col": 15
+    },
+    "1158:3068": {
+      "row": 348,
+      "col": 16
+    },
+    "1158:34ec": {
+      "row": 348,
+      "col": 17
     }
   },
   "conditions": {
@@ -4287,6 +4307,27 @@
           "op": ">",
           "value": 1
         }
+      },
+      "16": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 13,
+          "value": 1
+        }
+      },
+      "17": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 13,
+          "value": 0
+        }
+      },
+      "32": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 14,
+          "value": 0
+        }
       }
     },
     "73": {
@@ -6103,6 +6144,43 @@
             ]
           }
         ]
+      }
+    },
+    "59": {
+      "20": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 15,
+          "value": 194
+        }
+      },
+      "21": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 15,
+          "value": 193
+        }
+      },
+      "22": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 16,
+          "value": 194
+        }
+      },
+      "23": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 16,
+          "value": 193
+        }
+      },
+      "24": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 17,
+          "value": 117
+        }
       }
     }
   },
@@ -13024,7 +13102,12 @@
           "action": "local_message",
           "slot": 58
         }
-      ]
+      ],
+      "20": [],
+      "21": [],
+      "22": [],
+      "23": [],
+      "24": []
     },
     "56": {
       "2": [
@@ -13682,7 +13765,612 @@
           "slot": 57
         }
       ],
-      "29": []
+      "29": [],
+      "14": [],
+      "16": [],
+      "17": [],
+      "20": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 27,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 27,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 27,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 27,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 29,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 29,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 29,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 29,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "21": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 28,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 28,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 28,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 28,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 33,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 33,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 33,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 33,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "22": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 28,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 28,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 28,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 28,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 29,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 29,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 29,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 29,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "23": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 31,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 31,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 31,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 31,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 32,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 32,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 32,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 32,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 33,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 33,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 33,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 33,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "24": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 28,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 28,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 28,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 28,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 29,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 29,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 29,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 29,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "25": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 30,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 30,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 30,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 30,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "26": [
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 29,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 29,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 29,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 29,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 30,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 30,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 30,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 30,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        },
+        {
+          "action": "branch",
+          "condition": {
+            "ter_equals": {
+              "x": 31,
+              "y": 38,
+              "ter": 150
+            }
+          },
+          "then": [
+            {
+              "action": "change_ter",
+              "x": 31,
+              "y": 38,
+              "ter": 165
+            }
+          ],
+          "else": [
+            {
+              "action": "branch",
+              "condition": {
+                "ter_equals": {
+                  "x": 31,
+                  "y": 38,
+                  "ter": 165
+                }
+              },
+              "then": [
+                {
+                  "action": "change_ter",
+                  "x": 31,
+                  "y": 38,
+                  "ter": 150
+                }
+              ],
+              "else": []
+            }
+          ]
+        }
+      ],
+      "28": [],
+      "32": [],
+      "33": []
     },
     "73": {
       "1": [
@@ -21638,6 +22326,60 @@
             "ter": 0
           }
         }
+      ],
+      "14": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 13,
+            "value": 0
+          }
+        }
+      ],
+      "16": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 13,
+            "value": 2
+          }
+        }
+      ],
+      "17": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 13,
+            "value": 1
+          }
+        }
+      ],
+      "28": [
+        {
+          "change_ter": {
+            "x": 32,
+            "y": 13,
+            "ter": 95
+          }
+        }
+      ],
+      "32": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 14,
+            "value": 1
+          }
+        }
+      ],
+      "33": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 14,
+            "value": 2
+          }
+        }
       ]
     },
     "73": {
@@ -21883,6 +22625,53 @@
             "row": 348,
             "col": 12,
             "value": 0
+          }
+        }
+      ]
+    },
+    "59": {
+      "20": [
+        {
+          "change_ter": {
+            "x": 21,
+            "y": 42,
+            "ter": 193
+          }
+        }
+      ],
+      "21": [
+        {
+          "change_ter": {
+            "x": 21,
+            "y": 42,
+            "ter": 194
+          }
+        }
+      ],
+      "22": [
+        {
+          "change_ter": {
+            "x": 22,
+            "y": 42,
+            "ter": 193
+          }
+        }
+      ],
+      "23": [
+        {
+          "change_ter": {
+            "x": 22,
+            "y": 42,
+            "ter": 194
+          }
+        }
+      ],
+      "24": [
+        {
+          "change_ter": {
+            "x": 40,
+            "y": 46,
+            "ter": 193
           }
         }
       ]

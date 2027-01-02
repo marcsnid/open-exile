@@ -30,6 +30,25 @@ def item(item_id: int) -> dict[str, Any]:
     return {"action": "give_item", "item": item_id}
 
 
+def change_ter(x: int, y: int, ter: int) -> dict[str, Any]:
+    return {"action": "change_ter", "x": x, "y": y, "ter": ter}
+
+
+def toggle_ter(x: int, y: int, first: int, second: int) -> dict[str, Any]:
+    return {
+        "action": "branch",
+        "condition": {"ter_equals": {"x": x, "y": y, "ter": first}},
+        "then": [change_ter(x, y, second)],
+        "else": [
+            {
+                "action": "branch",
+                "condition": {"ter_equals": {"x": x, "y": y, "ter": second}},
+                "then": [change_ter(x, y, first)],
+                "else": [],
+            }
+        ],
+    }
+
 def set_sdf(row: int, col: int, value: int) -> dict[str, Any]:
     return {"action": "set_sdf", "row": row, "col": col, "value": value}
 
@@ -68,6 +87,11 @@ NEW_STATE = {
     "1150:6a99": (348, 10),
     "1150:6aa3": (348, 11),
     "1150:6aad": (348, 12),
+    "1150:035c": (348, 13),
+    "1150:035b": (348, 14),
+    "1158:3028": (348, 15),
+    "1158:3068": (348, 16),
+    "1158:34ec": (348, 17),
 }
 
 # (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
@@ -240,6 +264,60 @@ RULES[(137, 1)] = {
         {"set_sdf": {"row": 348, "col": 11, "value": 0}},
         {"set_sdf": {"row": 348, "col": 12, "value": 0}},
     ],
+}
+
+# Town 72 switch puzzle: state bytes 1150:035c and 1150:035b plus the
+# corridor terrain toggles at y=0x26.
+RULES[(72, 14)] = {"writes": [{"set_sdf": {"row": 348, "col": 13, "value": 0}}]}
+RULES[(72, 16)] = {
+    "condition": sdf_eq(348, 13, 1),
+    "writes": [{"set_sdf": {"row": 348, "col": 13, "value": 2}}],
+}
+RULES[(72, 17)] = {
+    "condition": sdf_eq(348, 13, 0),
+    "writes": [{"set_sdf": {"row": 348, "col": 13, "value": 1}}],
+}
+for sid, cells in {
+    20: [(0x1B, 0x26), (0x1D, 0x26)],
+    21: [(0x1C, 0x26), (0x21, 0x26)],
+    22: [(0x1C, 0x26), (0x1D, 0x26)],
+    23: [(0x1F, 0x26), (0x20, 0x26), (0x21, 0x26)],
+    24: [(0x1C, 0x26), (0x1D, 0x26)],
+    25: [(0x1E, 0x26)],
+    26: [(0x1D, 0x26), (0x1E, 0x26), (0x1F, 0x26)],
+}.items():
+    RULES[(72, sid)] = {
+        "actions": [toggle_ter(x, y, 0x96, 0xA5) for x, y in cells]
+    }
+RULES[(72, 28)] = {"writes": [{"change_ter": {"x": 0x20, "y": 0x0D, "ter": 0x5F}}]}
+RULES[(72, 29)] = {"writes": [{"change_ter": {"x": 0x20, "y": 0x0D, "ter": 0}}]}
+RULES[(72, 32)] = {
+    "condition": sdf_eq(348, 14, 0),
+    "writes": [{"set_sdf": {"row": 348, "col": 14, "value": 1}}],
+}
+RULES[(72, 33)] = {"writes": [{"set_sdf": {"row": 348, "col": 14, "value": 2}}]}
+
+# Town 59 hidden-statue terrain switches.  These compare the engine state
+# bytes at 1158:3028, 1158:3068, and 1158:34ec before changing a tile.
+RULES[(59, 20)] = {
+    "condition": sdf_eq(348, 15, 0xC2),
+    "writes": [{"change_ter": {"x": 0x15, "y": 0x2A, "ter": 0xC1}}],
+}
+RULES[(59, 21)] = {
+    "condition": sdf_eq(348, 15, 0xC1),
+    "writes": [{"change_ter": {"x": 0x15, "y": 0x2A, "ter": 0xC2}}],
+}
+RULES[(59, 22)] = {
+    "condition": sdf_eq(348, 16, 0xC2),
+    "writes": [{"change_ter": {"x": 0x16, "y": 0x2A, "ter": 0xC1}}],
+}
+RULES[(59, 23)] = {
+    "condition": sdf_eq(348, 16, 0xC1),
+    "writes": [{"change_ter": {"x": 0x16, "y": 0x2A, "ter": 0xC2}}],
+}
+RULES[(59, 24)] = {
+    "condition": sdf_eq(348, 17, 0x75),
+    "writes": [{"change_ter": {"x": 0x28, "y": 0x2E, "ter": 0xC1}}],
 }
 
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
