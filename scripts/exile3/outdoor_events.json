@@ -23,6 +23,36 @@
             "item": 395
           }
         ]
+      },
+      "14": {
+        "actions": [
+          {
+            "action": "change_ter",
+            "x": 39,
+            "y": 21,
+            "ter": 91
+          }
+        ]
+      },
+      "15": {
+        "actions": [
+          {
+            "action": "change_ter",
+            "x": 39,
+            "y": 19,
+            "ter": 91
+          }
+        ]
+      },
+      "16": {
+        "actions": [
+          {
+            "action": "change_ter",
+            "x": 41,
+            "y": 19,
+            "ter": 91
+          }
+        ]
       }
     },
     "84": {

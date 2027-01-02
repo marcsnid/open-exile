@@ -547,6 +547,18 @@
     "1150:02dd": {
       "row": 347,
       "col": 4
+    },
+    "1150:056e": {
+      "row": 348,
+      "col": 0
+    },
+    "1150:03de": {
+      "row": 348,
+      "col": 1
+    },
+    "1150:0a40": {
+      "row": 348,
+      "col": 2
     }
   },
   "conditions": {
@@ -5768,6 +5780,32 @@
           "value": 132
         }
       }
+    },
+    "107": {
+      "3": {
+        "dialog_result": {
+          "op": ">",
+          "value": 1
+        }
+      }
+    },
+    "125": {
+      "1": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 0,
+          "value": 0
+        },
+        "not": true
+      },
+      "2": {
+        "sdf_eq": {
+          "row": 348,
+          "col": 0,
+          "value": 0
+        },
+        "not": true
+      }
     }
   },
   "events": {
@@ -7631,6 +7669,24 @@
           "action": "local_message",
           "slot": 2
         }
+      ],
+      "2": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "3": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "4": [
+        {
+          "action": "show",
+          "node": 384
+        }
       ]
     },
     "18": {
@@ -7825,6 +7881,24 @@
           "action": "local_message",
           "slot": 2
         }
+      ],
+      "2": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "3": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "4": [
+        {
+          "action": "show",
+          "node": 384
+        }
       ]
     },
     "19": {
@@ -8018,6 +8092,24 @@
         {
           "action": "local_message",
           "slot": 2
+        }
+      ],
+      "2": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "3": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "4": [
+        {
+          "action": "show",
+          "node": 384
         }
       ]
     },
@@ -9113,6 +9205,24 @@
         {
           "action": "local_message",
           "slot": 2
+        }
+      ],
+      "2": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "3": [
+        {
+          "action": "show",
+          "node": 384
+        }
+      ],
+      "4": [
+        {
+          "action": "show",
+          "node": 384
         }
       ]
     },
@@ -11265,6 +11375,24 @@
         {
           "action": "show",
           "node": 266
+        }
+      ],
+      "1": [
+        {
+          "action": "show",
+          "node": 261
+        }
+      ],
+      "3": [
+        {
+          "action": "show",
+          "node": 261
+        }
+      ],
+      "4": [
+        {
+          "action": "show",
+          "node": 261
         }
       ]
     },
@@ -18230,6 +18358,66 @@
         {
           "action": "local_message",
           "slot": 5
+        }
+      ]
+    },
+    "85": {
+      "2": [
+        {
+          "action": "branch",
+          "condition": {
+            "sdf_eq": {
+              "row": 348,
+              "col": 1,
+              "value": 0
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 20
+            }
+          ],
+          "else": [
+            {
+              "action": "local_message",
+              "slot": 19
+            }
+          ]
+        }
+      ]
+    },
+    "107": {
+      "3": [
+        {
+          "action": "show",
+          "node": 373
+        },
+        {
+          "action": "show",
+          "node": 375
+        }
+      ]
+    },
+    "125": {
+      "1": [
+        {
+          "action": "show",
+          "node": 385
+        },
+        {
+          "action": "give_item",
+          "item": 376
+        }
+      ],
+      "2": [
+        {
+          "action": "show",
+          "node": 386
+        },
+        {
+          "action": "give_item",
+          "item": 373
         }
       ]
     }

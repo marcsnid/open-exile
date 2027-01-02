@@ -32,6 +32,9 @@ EVENTS = {
                     {"action": "item", "item": 395},
                 ],
             },
+            "14": {"actions": [{"action": "change_ter", "x": 39, "y": 21, "ter": 91}]},
+            "15": {"actions": [{"action": "change_ter", "x": 39, "y": 19, "ter": 91}]},
+            "16": {"actions": [{"action": "change_ter", "x": 41, "y": 19, "ter": 91}]},
         },
         # Sector 84 (0x54) id 5: func_0x10d80044(slot1=0x3e, slot2=0, bank 84)
         # Sector 84 id 11: when 1150:849b is clear, display bank 88 slots 60/65.

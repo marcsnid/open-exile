@@ -2709,6 +2709,15 @@ def write_outdoor_spec(
                     emit("damage", action_ids[i], ex1=(dice, sides, -1), ex2=(bonus, dtype, -1), jump=jump)
                 elif opcode == "once-out-encounter":
                     emit("once-out-encounter", action_ids[i], ex1=(value, -1, -1), jump=jump)
+                elif opcode == "change-ter":
+                    x, y, terrain = value
+                    emit(
+                        "change-ter",
+                        action_ids[i],
+                        ex1=(x, y, -1),
+                        ex2=(terrain, -1, -1),
+                        jump=jump,
+                    )
             emit("set-sdf", marker_id, sdf=event_sdf, ex1=(250, -1, -1), jump=end_id)
             emit("nop", end_id)
             continue
@@ -3334,6 +3343,11 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                         ops.append(("damage", (int(action["dice"]), int(action["sides"]), int(action["bonus"]), int(action["type"]))))
                     elif kind == "encounter":
                         ops.append(("once-out-encounter", int(action["encounter"])))
+                    elif kind == "change_ter":
+                        ops.append((
+                            "change-ter",
+                            (int(action["x"]), int(action["y"]), int(action["ter"])),
+                        ))
                 node["rule_actions"] = ops
                 if rule.get("condition") is not None:
                     node["rule_condition"] = rule["condition"]

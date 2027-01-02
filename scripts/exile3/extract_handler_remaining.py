@@ -55,6 +55,9 @@ NEW_STATE = {
     "1150:0279": (347, 2),
     "1150:0281": (347, 3),
     "1150:02dd": (347, 4),
+    "1150:056e": (348, 0),
+    "1150:03de": (348, 1),
+    "1150:0a40": (348, 2),
 }
 
 # (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
@@ -114,6 +117,36 @@ RULES: dict[tuple[int, int], dict[str, Any]] = {
     (171, 1): {"actions": [show(383)]},
 }
 
+
+# Additional direct rules from the remaining switch handlers.
+for town in (16, 17, 18, 19):
+    for sid in (2, 3, 4):
+        RULES[(town, sid)] = {"actions": [show(384)]}
+RULES[(45, 1)] = {"actions": [show(261)]}
+RULES[(45, 3)] = {"actions": [show(261)]}
+RULES[(45, 4)] = {"actions": [show(261)]}
+RULES[(107, 3)] = {
+    "condition": {"dialog_result": {"op": ">", "value": 1}},
+    "actions": [show(373), show(375)],
+}
+RULES[(125, 1)] = {
+    "condition": sdf_eq(348, 0, 0, not_=True),
+    "actions": [show(385), item(376)],
+}
+RULES[(125, 2)] = {
+    "condition": sdf_eq(348, 0, 0, not_=True),
+    "actions": [show(386), item(373)],
+}
+RULES[(85, 2)] = {
+    "actions": [
+        {
+            "action": "branch",
+            "condition": sdf_eq(348, 1, 0),
+            "then": [local(0x14)],
+            "else": [local(0x13)],
+        }
+    ]
+}
 
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
     values = data[section]
