@@ -11,6 +11,102 @@
         "encounter": 2
       }
     },
+    "10": {
+      "2": {
+        "dialog_node": 436,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 80,
+            "slot": 42
+          },
+          {
+            "action": "encounter",
+            "encounter": 3
+          }
+        ]
+      }
+    },
+    "32": {
+      "4": {
+        "dialog_node": 491,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 83,
+            "slot": 36
+          }
+        ]
+      },
+      "5": {
+        "dialog_node": 491,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 83,
+            "slot": 37
+          }
+        ]
+      },
+      "6": {
+        "dialog_node": 491,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 83,
+            "slot": 38
+          },
+          {
+            "action": "encounter",
+            "encounter": 2
+          }
+        ]
+      },
+      "7": {
+        "dialog_node": 491,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 83,
+            "slot": 38
+          },
+          {
+            "action": "encounter",
+            "encounter": 2
+          }
+        ]
+      }
+    },
     "50": {
       "6": {
         "actions": [
@@ -56,6 +152,46 @@
       }
     },
     "84": {
+      "3": {
+        "dialog_node": 610,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 61
+          },
+          {
+            "action": "encounter",
+            "encounter": 2
+          }
+        ]
+      },
+      "4": {
+        "dialog_node": 609,
+        "condition": {
+          "dialog_result": {
+            "op": ">",
+            "value": 1
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 61
+          },
+          {
+            "action": "encounter",
+            "encounter": 1
+          }
+        ]
+      },
       "5": {
         "messages": [
           [
@@ -82,6 +218,62 @@
             "action": "message",
             "bank": 88,
             "slot": 65
+          }
+        ]
+      }
+    },
+    "70": {
+      "11": {
+        "dialog_node": 568,
+        "condition": {
+          "dialog_result": {
+            "op": "==",
+            "value": 2
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 87,
+            "slot": 15
+          },
+          {
+            "action": "hp",
+            "hp": 50
+          }
+        ]
+      }
+    },
+    "83": {
+      "11": {
+        "dialog_node": 602,
+        "condition": {
+          "dialog_result": {
+            "op": "==",
+            "value": 2
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 49
+          }
+        ]
+      },
+      "14": {
+        "dialog_node": 603,
+        "condition": {
+          "dialog_result": {
+            "op": "==",
+            "value": 2
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 52
           }
         ]
       }

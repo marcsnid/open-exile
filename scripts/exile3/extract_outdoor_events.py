@@ -24,6 +24,46 @@ EVENTS = {
         "66": {
             "4": {"messages": [[86, 0xB]], "encounter": 2},
         },
+        # Sector 10 id 2: dialog node 436 then bank 80 slot 42 and group 3.
+        "10": {
+            "2": {
+                "dialog_node": 436,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [
+                    {"action": "message", "bank": 80, "slot": 42},
+                    {"action": "encounter", "encounter": 3},
+                ],
+            },
+        },
+        # Sector 32 ids 4-7 all follow dialog node 491 and show different text.
+        "32": {
+            "4": {
+                "dialog_node": 491,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 83, "slot": 36}],
+            },
+            "5": {
+                "dialog_node": 491,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [{"action": "message", "bank": 83, "slot": 37}],
+            },
+            "6": {
+                "dialog_node": 491,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [
+                    {"action": "message", "bank": 83, "slot": 38},
+                    {"action": "encounter", "encounter": 2},
+                ],
+            },
+            "7": {
+                "dialog_node": 491,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [
+                    {"action": "message", "bank": 83, "slot": 38},
+                    {"action": "encounter", "encounter": 2},
+                ],
+            },
+        },
         # Sector 50 (0x32) id 6: 10d8:00ec selector 395 with dialog node 531.
         "50": {
             "6": {
@@ -39,6 +79,22 @@ EVENTS = {
         # Sector 84 (0x54) id 5: func_0x10d80044(slot1=0x3e, slot2=0, bank 84)
         # Sector 84 id 11: when 1150:849b is clear, display bank 88 slots 60/65.
         "84": {
+            "3": {
+                "dialog_node": 610,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [
+                    {"action": "message", "bank": 88, "slot": 0x3D},
+                    {"action": "encounter", "encounter": 2},
+                ],
+            },
+            "4": {
+                "dialog_node": 609,
+                "condition": {"dialog_result": {"op": ">", "value": 1}},
+                "actions": [
+                    {"action": "message", "bank": 88, "slot": 0x3D},
+                    {"action": "encounter", "encounter": 1},
+                ],
+            },
             "5": {"messages": [[88, 0x3E]]},
             "11": {
                 "condition": {
@@ -48,6 +104,32 @@ EVENTS = {
                     {"action": "message", "bank": 88, "slot": 0x3C},
                     {"action": "message", "bank": 88, "slot": 0x41},
                 ],
+            },
+        },
+        # Sector 70 id 11: dialog node 568, result 2 gives bank 87 slot 15
+        # and 50 HP.
+        "70": {
+            "11": {
+                "dialog_node": 568,
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "actions": [
+                    {"action": "message", "bank": 87, "slot": 15},
+                    {"action": "hp", "hp": 50},
+                ],
+            },
+        },
+        # Sector 83 id 11: dialog node 602, result 2 gives bank 88 slot 49.
+        # Sector 83 id 14: dialog node 603, result 2 gives bank 88 slot 52.
+        "83": {
+            "11": {
+                "dialog_node": 602,
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "actions": [{"action": "message", "bank": 88, "slot": 0x31}],
+            },
+            "14": {
+                "dialog_node": 603,
+                "condition": {"dialog_result": {"op": "==", "value": 2}},
+                "actions": [{"action": "message", "bank": 88, "slot": 0x34}],
             },
         },
         # Sector 89 (0x59) id 2: dialog node 622 plus 400 gold reward.

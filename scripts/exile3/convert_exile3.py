@@ -2666,10 +2666,27 @@ def write_outdoor_spec(
             action_ids = [next_extra + i for i in range(len(rule_actions))]
             next_extra += len(rule_actions)
             condition = node.get("rule_condition")
+            dialog_prompt = node.get("dialog_prompt")
+            guard_id = sid
+            if condition is not None or dialog_prompt is not None:
+                guard_id = next_extra
+                next_extra += 1
             condition_head = action_ids[0]
-            if condition is not None:
+            if dialog_prompt is not None and condition is None:
+                condition_head = guard_id
+            if dialog_prompt is not None and condition is not None:
                 condition_head = next_extra
                 next_extra += 1
+            if dialog_prompt is not None:
+                emit(
+                    "once-dlog",
+                    sid,
+                    msg=(dialog_prompt, -1, -1),
+                    ex1=(2, condition_head, -1),
+                    ex2=(3, end_id, -1),
+                    jump=end_id,
+                )
+            if condition is not None:
                 first_guard = True
                 def alloc_outdoor_guard():
                     nonlocal first_guard, next_extra
@@ -2691,10 +2708,10 @@ def write_outdoor_spec(
             event_sdf = _sdf_row_col(node["set_sdfs"][0])
             emit(
                 "if-sdf-eq",
-                sid,
+                guard_id,
                 sdf=event_sdf,
                 ex1=(250, end_id, -1),
-                jump=condition_head,
+                jump=action_ids[0],
             )
             for i, (opcode, value) in enumerate(rule_actions):
                 jump = action_ids[i + 1] if i + 1 < len(action_ids) else marker_id
@@ -3316,6 +3333,14 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 if not node.get("set_sdfs"):
                     row, col = _allocate_encounter_sdf()
                     node["set_sdfs"] = [row * 50 + col]
+            if rule.get("dialog_node") is not None:
+                node_id = int(rule["dialog_node"])
+                if 0 <= node_id < len(data.special_nodes):
+                    prompt_messages = data.special_nodes[node_id].get("messages", [])
+                    if prompt_messages:
+                        node["dialog_prompt"] = len(sector_strings)
+                        sector_strings.append(prompt_messages[0])
+                        sector_strings.extend([""] * 5)
             if rule.get("actions"):
                 ops = []
                 for action in rule["actions"]:
