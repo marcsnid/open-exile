@@ -27,7 +27,6 @@ GATED_MESSAGE_CALL = "10d8:0044"
 # belong to a different control-flow path.
 CONTROL_FLOW = frozenset(
     {
-        "jmp",
         "je",
         "jne",
         "jg",
