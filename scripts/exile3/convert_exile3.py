@@ -664,16 +664,13 @@ def build_terrain_xml(
         map_elem.text = "-1"
 
         # Exile III's tiles are complete 28x36 pieces with their own edges.
-        # BoE's trim/frill system overlays the *base game's* wall, walkway
-        # and city sprites on top of terrain, which makes custom Exile art
-        # look like a jumble of unrelated/misaligned tiles.  Exile never
-        # auto-trims, so force trim off and remove editor frills.
+        # In particular, water ids 50..62 are distinct baked shore/corner
+        # tiles, so adding BoE fluid frills would draw a second shore mask on
+        # top of the baked art (edges appearing on the neighboring grass).
+        # Exile never auto-trims, so force trim off and remove editor frills.
         trim_type = "none"
         trim_for = -1
-        if name in ("Water", "Lava", "Small Pool", "Pit/Combat Border"):
-            # Exile draws shore frills for fluids; BoE has the same trim mask.
-            trim_type = "frills"
-        elif name == "Walkway":
+        if name == "Walkway":
             # Exile has two walkway terrains with different ground under the
             # path.  The corner art confirms it: 245's corner tiles have the
             # cyan Cave Floor edges, 246's have the green Grass edges.  BoE's
@@ -1415,13 +1412,8 @@ def write_town_xml(
     text += f"  <difficulty>{int(difficulty)}</difficulty>\n"
     text += f"  <lighting>{light}</lighting>\n"
 
-    # In Exile III, 0 means "no on-entry special".  BoE uses -1 for that;
-    # emitting <onenter>0</onenter> for the 168 towns with no entry special
-    # makes them all run node 0 on entry.
-    if town.spec_on_entry > 0:
-        text += f'  <onenter condition="alive">{town.spec_on_entry}</onenter>\n'
-    if town.spec_on_entry_if_dead > 0:
-        text += f'  <onenter condition="dead">{town.spec_on_entry_if_dead}</onenter>\n'
+    # Town-entry text is a separate message bank/slot pair, not a node id.
+    # write_town_spec appends the converted <onenter> nodes.
 
     # Exile III stores exit_locs in N,S,E,W order; BoE's XML names those
     # same sides n,s,e,w (the engine stores them as n,w,s,e internally).
@@ -1670,7 +1662,22 @@ def _spec_node(
     )
 
 
-def _write_specials_xml(path: Path, text_parts: list[str]) -> None:
+def _rt_string_text(
+    blocks: dict[int, list[str]], bank: int, slot: int
+) -> str:
+    if bank <= 0 or slot < 0:
+        return ""
+    string_id = bank * 300 + slot
+    block = blocks.get(string_id // 16 + 1)
+    if block is None:
+        return ""
+    index = string_id % 16
+    return block[index] if index < len(block) else ""
+
+
+def _write_specials_xml(
+    path: Path, text_parts: list[str], extra_xml: str = ""
+) -> None:
     """Insert serialized special nodes into a town XML document."""
     nodes: list[str] = []
     for part in text_parts:
@@ -1685,7 +1692,7 @@ def _write_specials_xml(path: Path, text_parts: list[str]) -> None:
             + " ".join(f'{key}="{value}"' for key, value in attrs.items())
             + " />\n"
         )
-    specials = "  <specials>\n" + "".join(nodes) + "  </specials>\n"
+    specials = extra_xml + "  <specials>\n" + "".join(nodes) + "  </specials>\n"
     text = path.read_text(encoding="utf-8")
     # Generated documents end with their root closing tag.
     closing = text.rfind("</")
@@ -2202,6 +2209,7 @@ def write_town_spec(
     encounter_codes: dict[int, int] | None = None,
     special_nodes: dict[int, dict] | None = None,
     scenario_strings: list[str] | None = None,
+    entry_messages: dict[str, int] | None = None,
 ) -> None:
     """Write town special nodes into the town XML document.
 
@@ -2212,15 +2220,7 @@ def write_town_spec(
     dim = town.layout.dim
     node_messages = node_messages or {}
     special_nodes = special_nodes or {}
-    referenced_ids = {
-        sid
-        for sid in (
-            *town.exit_specs,
-            town.spec_on_entry,
-            town.spec_on_entry_if_dead,
-        )
-        if sid > 0
-    }
+    referenced_ids = {sid for sid in town.exit_specs if sid > 0}
     max_id = max(
         _max_spec_id(town.special_locs, town.spec_id),
         max(special_nodes, default=0),
@@ -2296,6 +2296,18 @@ def write_town_spec(
 
     def emit(opcode, node_id, sdf=(-1, -1), msg=(-1, -1, -1), ex1=(-1, -1, -1), ex2=(-1, -1, -1), jump=-1):
         text_parts.append(_spec_node(opcode, node_id, ex1, ex2, msg, jump, sdf))
+
+    entry_xml_parts: list[str] = []
+    for condition in ("alive", "dead"):
+        text_index = (entry_messages or {}).get(condition)
+        if text_index is None:
+            continue
+        node_id = next_extra
+        next_extra += 1
+        emit("disp-msg", node_id, msg=(text_index, -1, -1))
+        entry_xml_parts.append(
+            f'  <onenter condition="{condition}">{node_id}</onenter>\n'
+        )
 
     # Decoded 0x8005 node scripts.  These are the real Exile special-node
     # actions: 0_N sets SDF N, 1_N gives item N, and the prose is the message.
@@ -2605,7 +2617,7 @@ def write_town_spec(
             emit("nop", sid)
 
     emit("nop", next_extra)
-    _write_specials_xml(path, text_parts)
+    _write_specials_xml(path, text_parts, "".join(entry_xml_parts))
 
 
 def write_outdoor_spec(
@@ -3157,6 +3169,16 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 scenario_strings
             )
         )
+        entry_messages: dict[str, int] = {}
+        for condition, bank, slot in (
+            ("alive", town.entry_bank, town.spec_on_entry),
+            ("dead", town.spec_on_entry_if_dead, town.entry_dead_slot),
+        ):
+            text = _rt_string_text(rt_string_blocks, bank, slot)
+            if not text:
+                continue
+            entry_messages[condition] = len(town_strings)
+            town_strings.append(text)
         write_town_xml(
             out_dir / "towns",
             town,
@@ -3181,6 +3203,7 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
             build_town_encounter_codes(town),
             town_special_nodes,
             scenario_strings,
+            entry_messages,
         )
         write_talk_xml(
             out_dir / "towns",

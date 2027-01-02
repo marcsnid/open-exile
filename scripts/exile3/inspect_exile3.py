@@ -40,7 +40,8 @@ def print_layouts() -> None:
 def print_town(town: ex3.TownRecord) -> None:
     print(f"\nTown {town.index}: {town.layout.dim}x{town.layout.dim}, "
           f"chop {town.chop_time}/{town.chop_key}, lighting {town.lighting_type}, "
-          f"entry specs {town.spec_on_entry}/{town.spec_on_entry_if_dead}")
+          f"entry text bank/slot {town.entry_bank}/{town.spec_on_entry} "
+          f"dead {town.spec_on_entry_if_dead}/{town.entry_dead_slot}")
     print(f"  bounds: {town.in_town_rect}")
     print(f"  start locs: {town.start_locs}")
     print(f"  exits: {town.exit_locs}, specs {town.exit_specs}")

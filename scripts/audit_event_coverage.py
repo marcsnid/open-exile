@@ -110,8 +110,6 @@ def exit_entry_metrics(game, towns, town_nodes):
         if town is None:
             continue
         values = list(getattr(town, "exit_specs", []))
-        if game == 3:
-            values += [town.spec_on_entry, town.spec_on_entry_if_dead]
         refs.extend((town.index, sid) for sid in values if sid != 0)
     missing = sum(sid not in town_nodes.get(t, {}) or town_nodes[t][sid] == "nop" for t, sid in refs)
     return {"parsed": True, "total_refs": len(refs), "uncovered": missing}

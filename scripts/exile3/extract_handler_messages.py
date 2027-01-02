@@ -92,10 +92,9 @@ def extract_handlers(
 
     for handler in handlers:
         instructions: list[Instruction] = handler.get("instructions", [])
-        target_to_id = {
-            target["target"]: target["id"]
-            for target in handler.get("targets", [])
-        }
+        target_to_ids = {}
+        for target in handler.get("targets", []):
+            target_to_ids.setdefault(target["target"], []).append(target["id"])
         towns = handler.get("handler", {}).get("towns", [])
 
         for index, instruction in enumerate(instructions):
@@ -116,14 +115,15 @@ def extract_handlers(
                 ):
                     counts["skipped_dynamic"] += 1
                     continue
-                sid = target_to_id.get(instruction.get("case_target"))
-                if sid is None:
+                sids = target_to_ids.get(instruction.get("case_target"))
+                if not sids:
                     counts["skipped_unattributed"] += 1
                     continue
                 counts["extracted_0044"] += 1
-                for town in towns:
-                    records.append((town, sid, slot1))
-                    records.append((town, sid, slot2))
+                for sid in sids:
+                    for town in towns:
+                        records.append((town, sid, slot1))
+                        records.append((town, sid, slot2))
                 continue
             if call == OTHER_MESSAGE_CALL:
                 counts["calls_3812"] += 1
@@ -145,15 +145,16 @@ def extract_handlers(
                     counts["skipped_dynamic"] += 1
                     continue
 
-                sid = target_to_id.get(instruction.get("case_target"))
-                if sid is None:
+                sids = target_to_ids.get(instruction.get("case_target"))
+                if not sids:
                     counts["skipped_unattributed"] += 1
                     continue
 
                 counts["extracted_3812"] += 1
-                for town in towns:
-                    records.append((town, sid, slot1))
-                    records.append((town, sid, slot2))
+                for sid in sids:
+                    for town in towns:
+                        records.append((town, sid, slot1))
+                        records.append((town, sid, slot2))
                 continue
             if call != MESSAGE_CALL:
                 continue
@@ -171,19 +172,26 @@ def extract_handlers(
                 counts["skipped_dynamic"] += 1
                 continue
 
-            sid = target_to_id.get(instruction.get("case_target"))
-            if sid is None:
+            sids = target_to_ids.get(instruction.get("case_target"))
+            if not sids:
                 counts["skipped_unattributed"] += 1
                 continue
 
             counts["extracted"] += 1
-            for town in towns:
-                records.append((town, sid, slot))
+            for sid in sids:
+                for town in towns:
+                    records.append((town, sid, slot))
 
-    return records, counts
+    deduped = []
+    seen = set()
+    for record in records:
+        if record not in seen:
+            seen.add(record)
+            deduped.append(record)
+    return deduped, counts
 
 
-def apply_messages(path: Path, records: list[Record]) -> tuple[int, int, int, int]:
+def apply_messages(path: Path, records: list[Record], add_only: bool = False) -> tuple[int, int, int, int]:
     """Write extracted local-message actions while preserving existing keys."""
     data = json.loads(path.read_text(encoding="utf-8"))
     events = data["events"]
@@ -209,6 +217,8 @@ def apply_messages(path: Path, records: list[Record]) -> tuple[int, int, int, in
             events[town_key] = {}
         town_events = events[town_key]
         if sid_key in town_events:
+            if add_only:
+                continue
             events_updated += 1
         else:
             town_events[sid_key] = []
@@ -251,6 +261,11 @@ def parse_args() -> argparse.Namespace:
         help="event JSON path to update with --apply",
     )
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument(
+        "--add-only",
+        action="store_true",
+        help="skip town/special ids that already exist in the event table",
+    )
     return parser.parse_args()
 
 
@@ -275,7 +290,7 @@ def main() -> None:
         return
 
     towns_updated, events_updated, new_events, messages_written = apply_messages(
-        args.json, records
+        args.json, records, args.add_only
     )
     print(
         f"summary: towns_updated={towns_updated} events_updated={events_updated} "

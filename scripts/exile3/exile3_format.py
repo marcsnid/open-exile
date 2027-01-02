@@ -47,9 +47,10 @@ big-endian on disk).  Reconstructed header layout (file offsets):
     0x34e  int16  max_num_monst (?)       (not currently used)
     0x350  int16  (unused)
     0x354  preset_field[50] (4 bytes each: int16 type, location)
-    0x41c  int16  spec_on_entry
-    0x41e  int16  spec_on_entry_if_dead
-    0x420  int16  difficulty (unused; the EXE carries the real difficulty)
+    0x41a  int16  entry_bank        (message bank for the alive entry text)
+    0x41c  int16  spec_on_entry    (message slot for the alive entry text)
+    0x41e  int16  spec_on_entry_if_dead (message bank for the dead entry text)
+    0x420  int16  entry_dead_slot  (message slot for the dead entry text)
     0x422  end of header
 
 The size-specific block has this layout (offsets relative to block start):
@@ -336,8 +337,10 @@ class TownRecord:
     chop_time: int
     chop_key: int
     lighting_type: int
+    entry_bank: int
     spec_on_entry: int
     spec_on_entry_if_dead: int
+    entry_dead_slot: int
     difficulty: int
     chunks: list[ChunkPlacement] = field(default_factory=list)
     mapless_areas: list[MaplessArea] = field(default_factory=list)
@@ -537,8 +540,10 @@ def read_town(town_data: bytes, index: int) -> TownRecord | None:
         chop_time=be16(rec, 0x000),
         chop_key=be16(rec, 0x002),
         lighting_type=be16(rec, 0x0AC),
+        entry_bank=be16(rec, 0x41A),
         spec_on_entry=be16(rec, 0x41C),
         spec_on_entry_if_dead=be16(rec, 0x41E),
+        entry_dead_slot=be16(rec, 0x420),
         difficulty=be16(rec, 0x420),
         chunks=chunks,
         mapless_areas=mapless_areas,
