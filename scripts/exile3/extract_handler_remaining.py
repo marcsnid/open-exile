@@ -320,6 +320,15 @@ RULES[(59, 24)] = {
     "writes": [{"change_ter": {"x": 0x28, "y": 0x2E, "ter": 0xC1}}],
 }
 
+# Town 63's 20..29 handlers only trigger a visual helper (1090:6e17) and its
+# sound effect.  Keep the placement as an explicit no-op node.
+for sid in range(20, 30):
+    RULES[(63, sid)] = {"actions": []}
+# Handler cases with no matching branch are no-ops in the original.
+RULES[(46, 21)] = {"actions": []}
+RULES[(49, 89)] = {"actions": []}
+RULES[(154, 8)] = {"actions": []}
+
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
     values = data[section]
     new_towns = sorted(set(values) - set(original), key=int)
@@ -345,10 +354,10 @@ def apply_rules(data: dict[str, Any]) -> tuple[int, int]:
     for (town, sid), rule in sorted(RULES.items()):
         town_key, sid_key = str(town), str(sid)
         actions = rule.get("actions", [])
-        if actions and sid_key not in events.get(town_key, {}):
+        if "actions" in rule and sid_key not in events.get(town_key, {}):
             events.setdefault(town_key, {})[sid_key] = actions
             added_events += 1
-        elif actions:
+        elif "actions" in rule:
             events[town_key].setdefault(sid_key, actions)
         if rule.get("writes"):
             target = writes.setdefault(town_key, {}).setdefault(sid_key, [])
