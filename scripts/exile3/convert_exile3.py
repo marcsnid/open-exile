@@ -183,6 +183,11 @@ TOWN_EVENTS = TOWN_EVENT_DATA["events"]
 TOWN_EVENT_CONDITIONS = TOWN_EVENT_DATA["conditions"]
 TOWN_EVENT_WRITES = TOWN_EVENT_DATA["writes"]
 
+OUTDOOR_EVENT_DATA = json.loads(
+    Path(__file__).with_name("outdoor_events.json").read_text(encoding="utf-8")
+)
+OUTDOOR_SCRIPT_EVENTS = OUTDOOR_EVENT_DATA.get("events", {})
+
 
 def mapped_monster_id(exile_id: int) -> int:
     # Exile III monster ids are 1-based: id 0 is the empty creature slot.
@@ -2533,6 +2538,8 @@ def write_town_spec(
             }))
         for msg in messages:
             actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+        if node.get("encounter") is not None:
+            actions.append(("once-out-encounter", {"ex1": (node["encounter"], -1, -1)}))
 
         if not actions and not writes:
             emit("nop", end_id)
@@ -2649,7 +2656,8 @@ def write_outdoor_spec(
         set_sdfs = node.get("set_sdfs", [])
         give_items = node.get("give_items", [])
         messages = node.get("messages", [])
-        if not (set_sdfs or give_items or messages):
+        encounter = node.get("encounter")
+        if not (set_sdfs or give_items or messages or encounter is not None):
             continue
         end_id = next_extra
         next_extra += 1
@@ -2660,6 +2668,8 @@ def write_outdoor_spec(
             actions.append(("set-sdf", {"sdf": _sdf_row_col(sdf), "ex1": (1, -1, -1)}))
         for msg in messages:
             actions.append(("disp-msg", {"msg": (msg, -1, -1)}))
+        if encounter is not None:
+            actions.append(("once-out-encounter", {"ex1": (encounter, -1, -1)}))
         if not actions:
             emit("nop", end_id)
             continue
@@ -3227,6 +3237,21 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
     for sector in data.outdoors:
         sector_strings = list(outdoor_texts[sector.index])
         sector_special_nodes = build_outdoor_special_nodes(sector, data.special_nodes)
+        for sid_text, rule in OUTDOOR_SCRIPT_EVENTS.get(str(sector.index), {}).items():
+            sid = int(sid_text)
+            node = sector_special_nodes.setdefault(sid, {})
+            messages = []
+            for bank, slot in rule.get("messages", []):
+                text = _rt_string_text(rt_string_blocks, bank, slot)
+                if text:
+                    messages.append(text)
+            if messages:
+                node.setdefault("messages", []).extend(messages)
+            if rule.get("encounter") is not None:
+                node["encounter"] = int(rule["encounter"])
+                if not node.get("set_sdfs"):
+                    row, col = _allocate_encounter_sdf()
+                    node["set_sdfs"] = [row * 50 + col]
         for sid, node in sector_special_nodes.items():
             indexed = []
             for text in node.get("messages", []):
