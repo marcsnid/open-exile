@@ -2653,10 +2653,65 @@ def write_outdoor_spec(
 
     for sid in sorted(special_nodes):
         node = special_nodes[sid]
+        rule_actions = node.get("rule_actions") or []
         set_sdfs = node.get("set_sdfs", [])
         give_items = node.get("give_items", [])
         messages = node.get("messages", [])
         encounter = node.get("encounter")
+        if rule_actions:
+            end_id = next_extra
+            next_extra += 1
+            marker_id = next_extra
+            next_extra += 1
+            action_ids = [next_extra + i for i in range(len(rule_actions))]
+            next_extra += len(rule_actions)
+            condition = node.get("rule_condition")
+            condition_head = action_ids[0]
+            if condition is not None:
+                condition_head = next_extra
+                next_extra += 1
+                first_guard = True
+                def alloc_outdoor_guard():
+                    nonlocal first_guard, next_extra
+                    if first_guard:
+                        first_guard = False
+                        return condition_head
+                    node_id = next_extra
+                    next_extra += 1
+                    return node_id
+                text_parts.extend(
+                    convert_common.lower_condition(
+                        condition,
+                        action_ids[0],
+                        end_id,
+                        alloc_outdoor_guard,
+                        strings=strings,
+                    )
+                )
+            event_sdf = _sdf_row_col(node["set_sdfs"][0])
+            emit(
+                "if-sdf-eq",
+                sid,
+                sdf=event_sdf,
+                ex1=(250, end_id, -1),
+                jump=condition_head,
+            )
+            for i, (opcode, value) in enumerate(rule_actions):
+                jump = action_ids[i + 1] if i + 1 < len(action_ids) else marker_id
+                if opcode == "disp-msg":
+                    emit("disp-msg", action_ids[i], msg=(value, -1, -1), jump=jump)
+                elif opcode == "give-item":
+                    emit("give-item", action_ids[i], ex1=(value, -1, -1), ex2=(1, 0, 0), jump=jump)
+                elif opcode in ("gold", "food", "hp"):
+                    emit(opcode, action_ids[i], ex1=(value, 0, -1), ex2=(-1, -1, -1), jump=jump)
+                elif opcode == "damage":
+                    dice, sides, bonus, dtype = value
+                    emit("damage", action_ids[i], ex1=(dice, sides, -1), ex2=(bonus, dtype, -1), jump=jump)
+                elif opcode == "once-out-encounter":
+                    emit("once-out-encounter", action_ids[i], ex1=(value, -1, -1), jump=jump)
+            emit("set-sdf", marker_id, sdf=event_sdf, ex1=(250, -1, -1), jump=end_id)
+            emit("nop", end_id)
+            continue
         if not (set_sdfs or give_items or messages or encounter is not None):
             continue
         end_id = next_extra
@@ -3252,12 +3307,55 @@ def convert(game_dir: Path, out_dir: Path, template_dir: Path, max_towns: int) -
                 if not node.get("set_sdfs"):
                     row, col = _allocate_encounter_sdf()
                     node["set_sdfs"] = [row * 50 + col]
+            if rule.get("actions"):
+                ops = []
+                for action in rule["actions"]:
+                    kind = action.get("action")
+                    if kind == "message":
+                        text = _rt_string_text(
+                            rt_string_blocks, action["bank"], action["slot"]
+                        )
+                        if text:
+                            ops.append(("msg", text))
+                    elif kind == "show":
+                        node_id = int(action["node"])
+                        if 0 <= node_id < len(data.special_nodes):
+                            for text in data.special_nodes[node_id].get("messages", []):
+                                ops.append(("msg", text))
+                    elif kind == "item":
+                        ops.append(("give-item", int(action["item"])))
+                    elif kind == "gold":
+                        ops.append(("gold", int(action["gold"])))
+                    elif kind == "food":
+                        ops.append(("food", int(action["food"])))
+                    elif kind == "hp":
+                        ops.append(("hp", int(action["hp"])))
+                    elif kind == "damage":
+                        ops.append(("damage", (int(action["dice"]), int(action["sides"]), int(action["bonus"]), int(action["type"]))))
+                    elif kind == "encounter":
+                        ops.append(("once-out-encounter", int(action["encounter"])))
+                node["rule_actions"] = ops
+                if rule.get("condition") is not None:
+                    node["rule_condition"] = rule["condition"]
+                if not node.get("set_sdfs"):
+                    row, col = _allocate_encounter_sdf()
+                    node["set_sdfs"] = [row * 50 + col]
         for sid, node in sector_special_nodes.items():
             indexed = []
             for text in node.get("messages", []):
                 indexed.append(len(sector_strings))
                 sector_strings.append(text)
             node["messages"] = indexed
+            if node.get("rule_actions"):
+                resolved = []
+                for opcode, value in node["rule_actions"]:
+                    if opcode == "msg":
+                        index = len(sector_strings)
+                        sector_strings.append(value)
+                        resolved.append(("disp-msg", index))
+                    else:
+                        resolved.append((opcode, value))
+                node["rule_actions"] = resolved
         write_outdoor_xml(
             out_dir / "out", sector, sector_strings
         )

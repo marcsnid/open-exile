@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Add remaining decoded Exile III town handler events.
+
+The rules here cover the direct handler branches and dialog/reward helpers
+whose behavior is already decoded.  Rules are keyed by town and special id
+and are merged into ``town_events.json``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+
+def local(slot: int) -> dict[str, Any]:
+    return {"action": "local_message", "slot": slot}
+
+
+def show(node: int) -> dict[str, Any]:
+    return {"action": "show", "node": node}
+
+
+def activate(code: int, attitude: int = 1) -> dict[str, Any]:
+    return {"action": "activate", "code": code, "attitude": attitude}
+
+
+def item(item_id: int) -> dict[str, Any]:
+    return {"action": "give_item", "item": item_id}
+
+
+def set_sdf(row: int, col: int, value: int) -> dict[str, Any]:
+    return {"action": "set_sdf", "row": row, "col": col, "value": value}
+
+
+def sdf_eq(row: int, col: int, value: int, *, not_: bool = False) -> dict[str, Any]:
+    cond: dict[str, Any] = {
+        "sdf_eq": {"row": row, "col": col, "value": value},
+    }
+    if not_:
+        cond["not"] = True
+    return cond
+
+
+def dialog_eq(value: int) -> dict[str, Any]:
+    return {"dialog_result": {"op": "==", "value": value}}
+
+
+# New runtime state bytes used by the remaining rules.  They live in the free
+# SDF rows above the existing handler/talk flag allocations.
+NEW_STATE = {
+    "1158:3015": (347, 0),
+    "1150:03af": (347, 1),
+    "1150:0279": (347, 2),
+    "1150:0281": (347, 3),
+    "1150:02dd": (347, 4),
+}
+
+# (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
+# an optional ``condition`` for the whole event.
+RULES: dict[tuple[int, int], dict[str, Any]] = {
+    (45, 16): {"actions": [show(266)]},
+    (47, 11): {
+        "actions": [show(261), item(355), activate(202)],
+        "writes": [
+            {"change_ter": {"x": 10, "y": 20, "ter": 117}},
+            {"change_ter": {"x": 1, "y": 21, "ter": 118}},
+        ],
+    },
+    (60, 1): {
+        "actions": [show(305), set_sdf(347, 4, 20)],
+    },
+    (65, 2): {"actions": [local(35), activate(200)]},
+    (65, 3): {"actions": [local(36), activate(201)]},
+    (65, 4): {"actions": [local(37), activate(202)]},
+    (81, 1): {
+        "condition": dialog_eq(2),
+        "actions": [show(331), local(21), local(22), activate(200)],
+        "writes": [{"set_sdf": {"row": 347, "col": 1, "value": 20}}],
+    },
+    (94, 1): {"actions": [local(40), local(41)]},
+    (94, 11): {"actions": [local(44)]},
+    (106, 1): {"actions": [local(42)]},
+    (106, 2): {"actions": [local(42)]},
+    (110, 1): {
+        "condition": sdf_eq(347, 0, 0x84),
+        "actions": [local(1)],
+        "writes": [
+            {"change_ter": {"x": 21, "y": 23, "ter": 0}},
+            {"change_ter": {"x": 22, "y": 22, "ter": 0}},
+        ],
+    },
+    (110, 2): {"condition": sdf_eq(347, 0, 0x84), "actions": [local(3)]},
+    (111, 2): {"actions": [local(5)]},
+    (122, 2): {"actions": [show(382)]},
+    (122, 3): {"actions": [show(382)]},
+    (122, 4): {"actions": [show(383)]},
+    (122, 5): {"actions": [show(383)]},
+    (122, 6): {"actions": [local(6), local(7)]},
+    (123, 1): {"actions": [show(383)]},
+    (138, 3): {"actions": [show(382)]},
+    (138, 4): {"actions": [show(383)]},
+    (138, 6): {"actions": [show(384)]},
+    (139, 2): {"actions": [show(382)]},
+    (139, 3): {"actions": [show(382)]},
+    (139, 4): {"actions": [show(383)]},
+    (141, 3): {"actions": [show(382)]},
+    (151, 3): {"actions": [show(384)]},
+    (151, 4): {"actions": [show(384)]},
+    (151, 5): {"actions": [show(384)]},
+    (151, 6): {"actions": [show(263)]},
+    (156, 2): {"actions": [show(382)]},
+    (171, 1): {"actions": [show(383)]},
+}
+
+
+def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
+    values = data[section]
+    new_towns = sorted(set(values) - set(original), key=int)
+    ordered = {}
+    for town in list(original) + new_towns:
+        old_sids = original.get(town, [])
+        new_sids = sorted(set(values[town]) - set(old_sids), key=int)
+        ordered[town] = {sid: values[town][sid] for sid in old_sids + new_sids}
+    data[section] = ordered
+
+
+def apply_rules(data: dict[str, Any]) -> tuple[int, int]:
+    events = data.setdefault("events", {})
+    conditions = data.setdefault("conditions", {})
+    writes = data.setdefault("writes", {})
+    state_map = data.setdefault("state_byte_map", {})
+    original = {
+        section: {town: list(sids) for town, sids in data.get(section, {}).items()}
+        for section in ("events", "conditions", "writes")
+    }
+    added_events = 0
+    added_writes = 0
+    for (town, sid), rule in sorted(RULES.items()):
+        town_key, sid_key = str(town), str(sid)
+        actions = rule.get("actions", [])
+        if actions and sid_key not in events.get(town_key, {}):
+            events.setdefault(town_key, {})[sid_key] = actions
+            added_events += 1
+        elif actions:
+            events[town_key].setdefault(sid_key, actions)
+        if rule.get("writes"):
+            target = writes.setdefault(town_key, {}).setdefault(sid_key, [])
+            for write in rule["writes"]:
+                if write not in target:
+                    target.append(write)
+                    added_writes += 1
+            if sid_key not in events.get(town_key, {}):
+                events.setdefault(town_key, {})[sid_key] = []
+        if rule.get("condition") is not None:
+            conditions.setdefault(town_key, {})[sid_key] = rule["condition"]
+    for key, (row, col) in NEW_STATE.items():
+        state_map.setdefault(key, {"row": row, "col": col})
+    for section, old in original.items():
+        reorder(data, section, old)
+    return added_events, added_writes
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--json",
+        type=Path,
+        default=Path("scripts/exile3/town_events.json"),
+    )
+    parser.add_argument("--apply", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    data = json.loads(args.json.read_text(encoding="utf-8"))
+    added_events, added_writes = apply_rules(data)
+    if args.apply and (added_events or added_writes):
+        args.json.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(
+        f"summary: added_events={added_events} added_writes={added_writes} "
+        f"applied={str(args.apply).lower()}"
+    )
+
+
+if __name__ == "__main__":
+    main()

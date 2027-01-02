@@ -11,6 +11,20 @@
         "encounter": 2
       }
     },
+    "50": {
+      "6": {
+        "actions": [
+          {
+            "action": "show",
+            "node": 531
+          },
+          {
+            "action": "item",
+            "item": 395
+          }
+        ]
+      }
+    },
     "84": {
       "5": {
         "messages": [
@@ -19,9 +33,50 @@
             62
           ]
         ]
+      },
+      "11": {
+        "condition": {
+          "sdf_eq": {
+            "row": 347,
+            "col": 5,
+            "value": 0
+          }
+        },
+        "actions": [
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 60
+          },
+          {
+            "action": "message",
+            "bank": 88,
+            "slot": 65
+          }
+        ]
       }
     },
     "89": {
+      "2": {
+        "actions": [
+          {
+            "action": "show",
+            "node": 622
+          },
+          {
+            "action": "gold",
+            "gold": 400
+          }
+        ]
+      },
+      "3": {
+        "actions": [
+          {
+            "action": "show",
+            "node": 576
+          }
+        ]
+      },
       "4": {
         "messages": [
           [
