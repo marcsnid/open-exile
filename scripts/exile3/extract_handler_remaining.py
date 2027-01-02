@@ -62,6 +62,9 @@ NEW_STATE = {
     "1150:04ce": (348, 4),
     "1150:01f5": (348, 5),
     "1150:04c7": (348, 6),
+    "1150:027e": (348, 7),
+    "1150:027f": (348, 8),
+    "1150:0280": (348, 9),
 }
 
 # (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
@@ -188,6 +191,29 @@ RULES[(109, 1)] = {
     ],
     "writes": [{"set_sdf": {"row": 348, "col": 6, "value": 1}}],
 }
+
+RULES[(50, 1)] = {
+    "condition": sdf_eq(347, 3, 0),
+    "actions": [local(2)],
+    "writes": [{"set_sdf": {"row": 347, "col": 2, "value": 20}}],
+}
+RULES[(50, 2)] = {"actions": [local(3)]}
+for sid in range(14, 22):
+    RULES[(50, sid)] = {
+        "condition": {
+            "and": [
+                {"sdf_cmp": {"row": 348, "col": 7, "op": "<", "value": 12}},
+                {
+                    "or": [
+                        {"sdf_eq": {"row": 348, "col": 8, "value": 0}},
+                        {"sdf_eq": {"row": 348, "col": 9, "value": 0}},
+                    ]
+                },
+            ]
+        },
+        "actions": [local(4)],
+        "writes": [{"inc_sdf": {"row": 348, "col": 7, "delta": 1}}],
+    }
 
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
     values = data[section]

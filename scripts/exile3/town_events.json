@@ -575,6 +575,18 @@
     "1150:04c7": {
       "row": 348,
       "col": 6
+    },
+    "1150:027e": {
+      "row": 348,
+      "col": 7
+    },
+    "1150:027f": {
+      "row": 348,
+      "col": 8
+    },
+    "1150:0280": {
+      "row": 348,
+      "col": 9
     }
   },
   "conditions": {
@@ -5830,6 +5842,255 @@
           "col": 4,
           "value": 1
         }
+      }
+    },
+    "50": {
+      "1": {
+        "sdf_eq": {
+          "row": 347,
+          "col": 3,
+          "value": 0
+        }
+      },
+      "14": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "15": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "16": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "17": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "18": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "19": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "20": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "21": {
+        "and": [
+          {
+            "sdf_cmp": {
+              "row": 348,
+              "col": 7,
+              "op": "<",
+              "value": 12
+            }
+          },
+          {
+            "or": [
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 8,
+                  "value": 0
+                }
+              },
+              {
+                "sdf_eq": {
+                  "row": 348,
+                  "col": 9,
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
       }
     }
   },
@@ -18542,6 +18803,68 @@
           "slot": 10
         }
       ]
+    },
+    "50": {
+      "1": [
+        {
+          "action": "local_message",
+          "slot": 2
+        }
+      ],
+      "2": [
+        {
+          "action": "local_message",
+          "slot": 3
+        }
+      ],
+      "14": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "15": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "16": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "17": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "18": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "19": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "20": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ],
+      "21": [
+        {
+          "action": "local_message",
+          "slot": 4
+        }
+      ]
     }
   },
   "writes": {
@@ -21410,6 +21733,89 @@
             "row": 348,
             "col": 6,
             "value": 1
+          }
+        }
+      ]
+    },
+    "50": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 347,
+            "col": 2,
+            "value": 20
+          }
+        }
+      ],
+      "14": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "15": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "16": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "17": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "18": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "19": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "20": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
+          }
+        }
+      ],
+      "21": [
+        {
+          "inc_sdf": {
+            "row": 348,
+            "col": 7,
+            "delta": 1
           }
         }
       ]
