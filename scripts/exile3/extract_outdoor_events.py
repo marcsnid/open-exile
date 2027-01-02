@@ -19,6 +19,11 @@ OUT = Path(__file__).with_name("outdoor_events.json")
 
 EVENTS = {
     "events": {
+        # Sector 66 (0x42) id 4: FUN_10b8443a displays bank 86 slot 11 and
+        # triggers outdoor encounter group 2 for marker id 54.
+        "66": {
+            "4": {"messages": [[86, 0xB]], "encounter": 2},
+        },
         # Sector 84 (0x54) id 5: func_0x10d80044(slot1=0x3e, slot2=0, bank 84)
         "84": {
             "5": {"messages": [[88, 0x3E]]},

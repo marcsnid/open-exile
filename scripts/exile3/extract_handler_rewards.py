@@ -60,6 +60,13 @@ AUDITED_REWARDS: dict[str, list[dict[str, Any]]] = {
         {"action": "spell", "school": "priest", "spell": 57},
         {"action": "spell", "school": "priest", "spell": 58},
     ],
+    # Direct 10d8:00ec calls whose item selectors were not in the reward dump.
+    # Instruction citations: towns 24/2 and 49/5-6 at 1070:1e74 / 1070:1485,
+    # town 153/7 at 1080:2dae.
+    "24/2": [{"action": "give_item", "item": 330}],
+    "49/5": [{"action": "give_item", "item": 306}],
+    "49/6": [{"action": "give_item", "item": 348}],
+    "153/7": [{"action": "give_item", "item": 162}],
 }
 
 
