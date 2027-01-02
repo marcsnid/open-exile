@@ -587,6 +587,18 @@
     "1150:0280": {
       "row": 348,
       "col": 9
+    },
+    "1150:6a99": {
+      "row": 348,
+      "col": 10
+    },
+    "1150:6aa3": {
+      "row": 348,
+      "col": 11
+    },
+    "1150:6aad": {
+      "row": 348,
+      "col": 12
     }
   },
   "conditions": {
@@ -16444,7 +16456,8 @@
           "action": "local_message",
           "slot": 0
         }
-      ]
+      ],
+      "1": []
     },
     "147": {
       "2": [
@@ -18651,6 +18664,35 @@
         {
           "action": "local_message",
           "slot": 5
+        }
+      ],
+      "1": [
+        {
+          "action": "branch",
+          "condition": {
+            "skill": {
+              "stat": "mage_lore",
+              "op": ">=",
+              "value": 20
+            }
+          },
+          "then": [
+            {
+              "action": "local_message",
+              "slot": 6
+            },
+            {
+              "action": "spell",
+              "school": "mage",
+              "spell": 33
+            }
+          ],
+          "else": [
+            {
+              "action": "local_message",
+              "slot": 7
+            }
+          ]
         }
       ]
     },
@@ -21816,6 +21858,31 @@
             "row": 348,
             "col": 7,
             "delta": 1
+          }
+        }
+      ]
+    },
+    "137": {
+      "1": [
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 10,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 11,
+            "value": 0
+          }
+        },
+        {
+          "set_sdf": {
+            "row": 348,
+            "col": 12,
+            "value": 0
           }
         }
       ]
