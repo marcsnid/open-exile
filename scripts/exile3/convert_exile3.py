@@ -248,8 +248,7 @@ TALK_NODE_TYPE_NAMES = {
     2: "set-sdf",
     3: "inn",
     4: "if-time",
-    5: "if-event",
-    6: "if-town",
+    6: "sell-prot",
     8: "sell-weap",
     9: "train",
     10: "buy-info",
@@ -295,6 +294,30 @@ def _weapon_stock(item_names: list[str], level: int) -> list[int]:
     return ids
 
 
+ARMOR_ITEM_NAMES = (
+    "armor", "shield", "helm", "gloves", "gauntlets", "boots",
+)
+
+
+def _armor_stock(item_names: list[str], level: int) -> list[int]:
+    ids = []
+    tiers = ("Leather", "Bronze", "Iron", "Steel", "Magic")
+    max_tier = max(0, min(len(tiers) - 1, level - 1))
+    for item_id in range(125, 175):
+        name = item_names[item_id] if item_id < len(item_names) else ""
+        low = name.lower()
+        if not any(word in low for word in ARMOR_ITEM_NAMES):
+            continue
+        tier = 0
+        for index, prefix in enumerate(tiers):
+            if low.startswith(prefix.lower()):
+                tier = index
+                break
+        if tier <= max_tier:
+            ids.append(item_id)
+    return ids
+
+
 def _general_stock(item_names: list[str], level: int) -> list[int]:
     ids = []
     for item_id in range(len(item_names)):
@@ -311,8 +334,66 @@ def _general_stock(item_names: list[str], level: int) -> list[int]:
     return ids
 
 
+TALK_FLAG_SDF_ROW = 346
+TALK_FLAG_SDF_COLUMNS = 50
+
+
+def _talk_flag_index(node: dict) -> int:
+    """Return an Exile III talk flag as its flat state-byte index.
+
+    Talk node flags are stored as two coordinates on the game's 10-column
+    state-byte bank (the same bank the map handlers address as
+    ``es:[0x84 + 10 * town + special_id]``).  ``extras[0] * 10 + extras[1]``
+    is the byte offset used by the map handlers.
+    """
+    extras = list(node.get("extras", [])) + [0, 0, 0, 0]
+    return extras[0] * 10 + extras[1]
+
+
+def build_talk_flag_map(data: ex3.Exile3Data) -> dict[int, tuple[int, int]]:
+    """Map Exile III talk flags to BoE SDF coordinates.
+
+    Reuse the handler state-byte mapping so a talk condition and a map event
+    refer to the same BoE SDF.  Flags only referenced by dialogue are placed
+    in the free rows above the state-byte and encounter allocations.
+    """
+    existing: dict[int, tuple[int, int]] = {}
+    for address, value in TOWN_EVENT_DATA.get("state_byte_map", {}).items():
+        if not address.startswith("1150:"):
+            continue
+        try:
+            offset = int(address[5:], 16)
+        except ValueError:
+            continue
+        existing[offset] = (int(value["row"]), int(value["col"]))
+    used = {
+        _talk_flag_index(node)
+        for nodes in data.talk_nodes.values()
+        for node in nodes
+        if node.get("type") in (1, 2)
+    }
+    mapping: dict[int, tuple[int, int]] = {}
+    for flag in sorted(used):
+        if flag in existing:
+            mapping[flag] = existing[flag]
+    slot = 0
+    for flag in sorted(used):
+        if flag in mapping:
+            continue
+        row = TALK_FLAG_SDF_ROW + slot // TALK_FLAG_SDF_COLUMNS
+        if row >= 350:
+            raise ValueError("ran out of SDF rows for talk flags")
+        mapping[flag] = (row, slot % TALK_FLAG_SDF_COLUMNS)
+        slot += 1
+    return mapping
+
+
 def _convert_talk_node(
-    node: dict, shops: convert_common.ShopRegistry, item_names: list[str]
+    node: dict,
+    shops: convert_common.ShopRegistry,
+    item_names: list[str],
+    talk_flag_map: dict[int, tuple[int, int]],
+    unknown_text: str = "",
 ) -> dict | None:
     node_type = node.get("type")
     extras = list(node.get("extras", [0, 0, 0, 0]))
@@ -328,9 +409,11 @@ def _convert_talk_node(
     name = (text or "").strip() or "Shop"
     level = extras[0] if extras and extras[0] > 0 else 1
 
-    if node_type in (7, 11, 12, 17):
+    if node_type in (5, 7, 11, 12, 17):
         if node_type == 11:
             item_ids = [1, 2, 3]
+        elif node_type == 5:
+            item_ids = _armor_stock(item_names, level)
         elif node_type == 7:
             item_ids = _weapon_stock(item_names, level)
         else:
@@ -356,8 +439,10 @@ def _convert_talk_node(
         type_name = "shop"
         params = [0, shop_index]
     elif node_type == 2:
+        flag = _talk_flag_index(node)
+        row, col = talk_flag_map[flag]
         type_name = "set-sdf"
-        params = [extras[0], extras[1], 1]
+        params = [row, col, 1]
     elif node_type == 10:
         type_name = "buy-info"
         params = [extras[0]]
@@ -372,18 +457,21 @@ def _convert_talk_node(
     elif node_type in (21, 22, 24):
         type_name = "buy-town"
         params = [extras[0], extras[1]]
-    elif node_type in (1, 3, 4, 5, 6, 26, 27, 28, 29, 30):
+    elif node_type == 1:
+        flag = _talk_flag_index(node)
+        row, col = talk_flag_map[flag]
+        type_name = "if-sdf"
+        params = [row, col, extras[2]]
+        # The Exile node text is the answer shown when the flag is set; BoE
+        # selects the second string when the if-sdf condition passes.
+        text1 = unknown_text
+        text2 = text
+    elif node_type in (3, 4, 6, 26, 27, 28, 29, 30):
         type_name = TALK_NODE_TYPE_NAMES[node_type]
         params = [value for value in extras if value != 0] or []
-        if node_type == 1:
-            params = extras[:3]
-        elif node_type == 3:
+        if node_type == 3:
             params = extras[:4]
         elif node_type == 4:
-            params = [extras[0]]
-        elif node_type == 5:
-            params = extras[:2]
-        elif node_type == 6:
             params = [extras[0]]
     elif node_type in (0, 23, 25):
         type_name = "reg"
@@ -1490,6 +1578,7 @@ def build_talk_personalities(
     talk_id_to_pid = {
         talk_id: slot_index for slot_index, talk_id in enumerate(talk_ids)
     }
+    talk_flag_map = build_talk_flag_map(data)
     personalities_by_town: dict[int, dict[int, dict]] = {}
     for talk_id, pid in talk_id_to_pid.items():
         resource = talk_resource_index(talk_id, data)
@@ -1510,7 +1599,9 @@ def build_talk_personalities(
         unknown = strings[3] if len(strings) > 3 else "I don't know about that."
         nodes = []
         for raw_node in data.talk_nodes.get(talk_id, []):
-            converted = _convert_talk_node(raw_node, shops, data.item_names)
+            converted = _convert_talk_node(
+                raw_node, shops, data.item_names, talk_flag_map, unknown
+            )
             if converted is not None:
                 nodes.append(converted)
         person = {
