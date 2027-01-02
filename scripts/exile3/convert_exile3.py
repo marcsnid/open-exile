@@ -2631,6 +2631,23 @@ def write_town_spec(
         if sid not in nodes and sid not in special_nodes and sid not in node_messages:
             emit("nop", sid)
 
+    defined_ids = set()
+    for part in text_parts:
+        first_line = part.splitlines()[0]
+        if " = " in first_line:
+            try:
+                defined_ids.add(int(first_line.split(" = ", 1)[1]))
+            except ValueError:
+                pass
+    used_ids = {
+        sid for loc, sid in zip(town.special_locs, town.spec_id)
+        if loc != (0, 0) and sid >= 0
+    }
+    for sid in sorted(used_ids - defined_ids):
+        end_id = next_extra
+        next_extra += 1
+        emit("disp-msg", sid, msg=(-1, -1, -1), jump=end_id)
+        emit("nop", end_id)
     emit("nop", next_extra)
     _write_specials_xml(path, text_parts, "".join(entry_xml_parts))
 
@@ -2868,6 +2885,19 @@ def write_outdoor_spec(
             continue
         emit("disp-msg", sid, msg=(sid - 1, -1, -1))
 
+    defined_ids = set()
+    for part in text_parts:
+        first_line = part.splitlines()[0]
+        if " = " in first_line:
+            try:
+                defined_ids.add(int(first_line.split(" = ", 1)[1]))
+            except ValueError:
+                pass
+    for sid in sorted(used_ids - defined_ids):
+        end_id = next_extra
+        next_extra += 1
+        emit("disp-msg", sid, msg=(-1, -1, -1), jump=end_id)
+        emit("nop", end_id)
     emit("nop", next_extra)
     path.write_text("".join(text_parts), encoding="utf-8")
 
