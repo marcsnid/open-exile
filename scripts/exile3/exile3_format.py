@@ -738,6 +738,12 @@ class OutdoorRecord:
     # the corresponding text from the EXE sign table.
     sign_locs: list[tuple[int, int]]
     sign_texts: list[str] = field(default_factory=list)
+    # Four 24-byte encounter groups at meta+0x5E: 7 hostile and 3 friendly
+    # monster ids.  The same four groups drive wandering and scripted outdoor
+    # encounters in the original engine.
+    encounters: list[tuple[list[int], list[int]]] = field(default_factory=list)
+    # Four wandering monster spawn locations at meta+0xBE.
+    wandering_locs: list[tuple[int, int]] = field(default_factory=list)
 
 
 def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
@@ -792,6 +798,19 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
             city_locs.append((x, y, dest))
     # Keep all eight entries so the sign-text mapping stays aligned.
     sign_locs = [loc(meta, 78 + i * 2) for i in range(8)]
+    encounters = []
+    for group in range(4):
+        base = 94 + group * 24
+        monsters = [
+            meta[base + i] for i in range(7)
+            if meta[base + i] not in (0, 255)
+        ]
+        friendly = [
+            meta[base + 7 + i] for i in range(3)
+            if meta[base + 7 + i] not in (0, 255)
+        ]
+        encounters.append((monsters, friendly))
+    wandering_locs = [loc(meta, 190 + i * 2) for i in range(4)]
     return OutdoorRecord(
         index=index,
         terrain=terrain,
@@ -802,6 +821,8 @@ def read_outdoor(outdoor_data: bytes, index: int) -> OutdoorRecord:
         name=name,
         city_locs=city_locs,
         sign_locs=sign_locs,
+        encounters=encounters,
+        wandering_locs=wandering_locs,
     )
 
 

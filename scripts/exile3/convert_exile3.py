@@ -2745,6 +2745,10 @@ def write_outdoor_map(
         features.setdefault((x, y), []).append(f":{special}")
     for (x, y), sign in signs.items():
         features.setdefault((x, y), []).append(f"!{sign}")
+    if CONVERT_WANDERING:
+        for i, (x, y) in enumerate(sector.wandering_locs):
+            if (x, y) != (0, 0):
+                features.setdefault((x, y), []).append(f"*{i}")
     if road_cells:
         for x, y in road_cells:
             features.setdefault((x, y), []).append("&25")
@@ -2771,11 +2775,20 @@ def write_outdoor_xml(
             f'  <area top="{top}" left="{left}" bottom="{bottom}" right="{right}">'
             f"{esc(desc)}</area>\n"
         )
-    # The 20-byte groups at OUTDOOR.DAT meta+0x5E are *outdoor object
-    # placements* (wall paintings, crossed weapons, doors, etc.), not wandering
-    # monster groups.  Emitting them as <wandering> spawned those objects as
-    # monsters.  Leave them out until the real outdoor encounter table is
-    # decoded; town wandering groups are unaffected.
+    if CONVERT_WANDERING:
+        for monsters, friendly in sector.encounters:
+            if not monsters and not friendly:
+                continue
+            for tag in ("wandering", "encounter"):
+                text += f"  <{tag}>\n"
+                for monster in monsters:
+                    text += f"    <monster>{mapped_monster_id(monster)}</monster>\n"
+                for monster in friendly:
+                    text += (
+                        f'    <monster friendly="true">{mapped_monster_id(monster)}'
+                        "</monster>\n"
+                    )
+                text += f"  </{tag}>\n"
     for i, value in enumerate(strings or []):
         if value:
             text += f'  <string id="{i}">{esc(value)}</string>\n'
