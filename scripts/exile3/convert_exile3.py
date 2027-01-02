@@ -302,7 +302,7 @@ def _armor_stock(item_names: list[str], level: int) -> list[int]:
     ids = []
     tiers = ("Leather", "Bronze", "Iron", "Steel", "Magic")
     max_tier = max(0, min(len(tiers) - 1, level - 1))
-    for item_id in range(125, 175):
+    for item_id in range(124, 175):
         name = item_names[item_id] if item_id < len(item_names) else ""
         low = name.lower()
         if not any(word in low for word in ARMOR_ITEM_NAMES):
@@ -317,8 +317,11 @@ def _armor_stock(item_names: list[str], level: int) -> list[int]:
     return ids
 
 
-def _general_stock(item_names: list[str], level: int) -> list[int]:
+def _general_stock(
+    item_names: list[str], level: int, item_values: list[int] | None = None
+) -> list[int]:
     ids = []
+    max_price = max(1, level) * 100
     for item_id in range(len(item_names)):
         name = item_names[item_id]
         if not name:
@@ -326,10 +329,20 @@ def _general_stock(item_names: list[str], level: int) -> list[int]:
         low = name.lower()
         if any(word in low for word in WEAPON_ITEM_NAMES):
             continue
+        if any(word in low for word in ARMOR_ITEM_NAMES):
+            continue
         if low in ("gold", "food") and item_id > 3:
             continue
-        if item_id <= 30 or 124 <= item_id <= 183 or 256 <= item_id <= 279:
-            ids.append(item_id)
+        if not (
+            item_id <= 34
+            or 175 <= item_id <= 255
+            or 256 <= item_id <= 279
+        ):
+            continue
+        if item_values is not None and item_id < len(item_values):
+            if item_values[item_id] > max_price:
+                continue
+        ids.append(item_id)
     return ids
 
 
@@ -393,6 +406,7 @@ def _convert_talk_node(
     item_names: list[str],
     talk_flag_map: dict[int, tuple[int, int]],
     unknown_text: str = "",
+    item_values: list[int] | None = None,
 ) -> dict | None:
     node_type = node.get("type")
     extras = list(node.get("extras", [0, 0, 0, 0]))
@@ -416,7 +430,9 @@ def _convert_talk_node(
         elif node_type == 7:
             item_ids = _weapon_stock(item_names, level)
         else:
-            item_ids = _general_stock(item_names, level)
+            if node_type == 17:
+                level = max(extras[0], extras[1], 1)
+            item_ids = _general_stock(item_names, level, item_values)
         shop_index = shops.item_shop(name, item_ids)
         type_name = "shop"
         params = [0, shop_index]
@@ -453,7 +469,10 @@ def _convert_talk_node(
     elif node_type == 20:
         type_name = "ench"
         params = [extras[0], extras[1], extras[2]]
-    elif node_type in (21, 22, 24):
+    elif node_type == 21:
+        type_name = "buy-spec-item"
+        params = [extras[1], extras[0]]
+    elif node_type in (22, 24):
         type_name = "buy-town"
         params = [extras[0], extras[1]]
     elif node_type == 1:
@@ -1577,6 +1596,7 @@ def build_talk_personalities(
         talk_id: slot_index for slot_index, talk_id in enumerate(talk_ids)
     }
     talk_flag_map = build_talk_flag_map(data)
+    item_values = ex3.read_exe_item_values(data.exe_bytes)
     personalities_by_town: dict[int, dict[int, dict]] = {}
     for talk_id, pid in talk_id_to_pid.items():
         resource = talk_resource_index(talk_id, data)
@@ -1598,7 +1618,8 @@ def build_talk_personalities(
         nodes = []
         for raw_node in data.talk_nodes.get(talk_id, []):
             converted = _convert_talk_node(
-                raw_node, shops, data.item_names, talk_flag_map, unknown
+                raw_node, shops, data.item_names, talk_flag_map, unknown,
+                item_values,
             )
             if converted is not None:
                 nodes.append(converted)

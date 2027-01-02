@@ -1389,6 +1389,17 @@ def read_exe_item_names(exe_data: bytes) -> list[str]:
     return names
 
 
+def read_exe_item_values(exe_data: bytes) -> list[int]:
+    """Read each item's base gold value from the 9-byte stat block."""
+    values: list[int] = []
+    for i in range(ITEM_RECORD_COUNT):
+        start = ITEM_TABLE_OFFSET + i * ITEM_RECORD_SIZE
+        if start + ITEM_RECORD_SIZE > len(exe_data):
+            break
+        values.append(int.from_bytes(exe_data[start + 53 : start + 55], "little"))
+    return values
+
+
 def read_exe_special_nodes(exe_data: bytes) -> list[dict]:
     """Decode the 0x8005 special-node action records.
 
