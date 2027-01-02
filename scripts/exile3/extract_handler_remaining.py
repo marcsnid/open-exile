@@ -92,6 +92,13 @@ NEW_STATE = {
     "1158:3028": (348, 15),
     "1158:3068": (348, 16),
     "1158:34ec": (348, 17),
+    "1150:0c32": (348, 18),
+    "1150:0c33": (348, 19),
+    "1150:0c34": (348, 20),
+    "1150:0c35": (348, 21),
+    "1150:0c36": (348, 22),
+    "1150:0c37": (348, 23),
+    "1150:01bc": (348, 24),
 }
 
 # (town, sid) -> decoded rule.  A rule may contain ``actions``, ``writes`` and
@@ -328,6 +335,73 @@ for sid in range(20, 30):
 RULES[(46, 21)] = {"actions": []}
 RULES[(49, 89)] = {"actions": []}
 RULES[(154, 8)] = {"actions": []}
+
+# Town 29's rotating-lever grid.  Each state byte selects one highlighted
+# tile in a row; the remaining tiles use the inactive terrain.
+state_cols = [18, 19, 20, 21, 22, 23]
+grid_specs = [
+    ("1150:0c32", 3, 0x0E, 6),
+    ("1150:0c33", 4, 0x0E, 6),
+    ("1150:0c34", 5, 0x0E, 6),
+    ("1150:0c35", 6, 0x0E, 3),
+    ("1150:0c36", 7, 0x11, 3),
+    ("1150:0c37", 8, 0x0E, 3),
+]
+grid_actions = []
+for (state_key, x, y_start, count), col in zip(grid_specs, state_cols):
+    for i in range(count):
+        grid_actions.append({
+            "action": "branch",
+            "condition": sdf_eq(348, col, i),
+            "then": [change_ter(x, y_start + i, 0x96)],
+            "else": [change_ter(x, y_start + i, 0x84)],
+        })
+RULES[(29, 3)] = {"actions": grid_actions}
+
+# Town 31 gate tiles conditioned on the 1150:01bc state byte.
+RULES[(31, 20)] = {
+    "condition": sdf_eq(348, 24, 0),
+    "actions": [
+        change_ter(12, 17, 0x5F),
+        change_ter(12, 18, 0x5F),
+        change_ter(12, 19, 0x5F),
+    ],
+}
+RULES[(31, 21)] = {
+    "condition": sdf_eq(348, 24, 0),
+    "actions": [
+        change_ter(13, 32, 0x5F),
+        change_ter(14, 32, 0x5F),
+    ],
+}
+
+# Remaining handlers whose original code only performs map/lighting redraws,
+# cutscene setup, or default generic behavior with no per-id result.  Marking
+# them explicitly as no-op event nodes keeps the converted scenario's special
+# ids complete without changing runtime map state.
+NOOP_PLACEMENTS = {
+    21: [1, 12],
+    31: [23],
+    37: [12],
+    38: [11],
+    42: [4, 5],
+    59: [25, 26, 27],
+    66: [15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29],
+    72: [15, 18, 19, 30, 31],
+    74: [14, 15, 16, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 34, 35, 38],
+    77: list(range(20, 38)),
+    80: [12, 16],
+    84: list(range(1, 24)),
+    85: [15, 16, 17, 18],
+    86: [3, 4, 5],
+    91: [3],
+    120: [1],
+    121: [1],
+}
+for town, ids in NOOP_PLACEMENTS.items():
+    for sid in ids:
+        RULES.setdefault((town, sid), {"actions": []})
+RULES[(124, 11)] = {"actions": [local(12)]}
 
 def reorder(data: dict[str, Any], section: str, original: dict[str, list[str]]) -> None:
     values = data[section]
